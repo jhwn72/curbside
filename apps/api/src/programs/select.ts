@@ -3,12 +3,12 @@ import type { HelpProgram } from "./types.js";
 
 export type ProgramForOwner = {
   program: HelpProgram;
-  /** Plain "Check whether ..." lines for what the profile can't answer. Never says the owner qualifies. */
+  /** What the profile can't answer, each worded to follow "Check whether ", which the web app adds in the owner's language. Never says the owner qualifies. */
   notes: string[];
 };
 
 const same = (a: string, b: string) => a.replace(/,.*$/, "").trim().toLowerCase() === b.trim().toLowerCase();
-const note = (check: string) => `Check whether ${check.trim().replace(/^check whether\s+/i, "").replace(/\.$/, "")}.`;
+const note = (check: string) => `${check.trim().replace(/^check whether\s+/i, "").replace(/\.$/, "")}.`;
 
 /** Programs for one owner: hides those a known fact rules out, and adds a note for each fact we don't know. */
 export function programsFor(profile: BusinessProfile, programs: HelpProgram[]): ProgramForOwner[] {

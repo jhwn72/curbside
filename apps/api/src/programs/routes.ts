@@ -1,10 +1,10 @@
 // GET  /v1/programs?city=              help programs; with a city, only its own plus state and federal ones
-// GET  /v1/programs?relevant=1         those that fit the signed-in business, each with "Check whether ..." notes
+// GET  /v1/programs?relevant=1         those that fit the signed-in business, with notes on what to check
 // GET  /v1/programs                    the same when signed in, else every program
 // POST /v1/admin/programs/refresh?city= re-read the official pages (admin); with a city, skips the other cities
 //
 // Each program has id, title, summary_plain and sources[]. For the panel, also:
-//   notes         "Check whether ..." lines (only for a signed-in business)
+//   notes         what to check, worded to follow "Check whether ", which the web app adds (only for a signed-in business)
 //   amount_text?  what it is worth, in words, e.g. to show after "Amount:"
 //   deadline?     last day to apply, YYYY-MM-DD
 //   deadline_text? instead of deadline when the page prints a range or a partial date; show it as is

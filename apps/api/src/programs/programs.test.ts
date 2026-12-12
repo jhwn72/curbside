@@ -155,15 +155,15 @@ describe("programsFor", () => {
   it("keeps it with a note when a fact is unknown", () => {
     const [match] = pick({ city: undefined, employees: undefined, owns_building: null });
     expect(match!.notes).toEqual([
-      "Check whether your business is in Tustin.",
-      "Check whether your shop has 11 or fewer workers.",
-      "Check whether you need to own the building to apply.",
+      "your business is in Tustin.",
+      "your shop has 11 or fewer workers.",
+      "you need to own the building to apply.",
     ]);
   });
 
   it("doesn't hide a bigger business when the page has another way in", () => {
     const open = record({ max_employees: { ...found().max_employees!, only_test: false } });
-    expect(pick({ employees: 12 }, open)[0]!.notes).toContain("Check whether your shop has 11 or fewer workers.");
+    expect(pick({ employees: 12 }, open)[0]!.notes).toContain("your shop has 11 or fewer workers.");
   });
 });
 
@@ -316,7 +316,7 @@ describe("routes", () => {
       const res = await app.request(path, { headers: { authorization: `Bearer ${sessionToken(ctx.env, "b1")}` } });
       const body = (await res.json()) as { programs: { id: string; notes: string[] }[] };
       expect(body.programs.map((p) => p.id)).toEqual([program.id]);
-      expect(body.programs[0]!.notes).toContain("Check whether you need to own the building to apply.");
+      expect(body.programs[0]!.notes).toContain("you need to own the building to apply.");
     }
     expect((await app.request("/v1/programs?relevant=1")).status).toBe(401);
     expect((await app.request("/v1/programs?relevant=1&business_id=b1")).status).toBe(401);
