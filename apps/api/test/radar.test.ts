@@ -3,19 +3,22 @@
 // (example.com / example.org hosts, "Placeholder" names, case numbers in the 99999 range). None of it
 // is lawsuit data and none of it ships: it never reaches the store used by the app.
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import { z } from "zod";
-import { BudgetExhausted, CourtListenerClient, parseSearchHit, splitCaseName, Throttle } from "./courtlistener";
-import { isRejection, keywordIssues, lawsCited, numberedSources, validateExtracted, type Extracted } from "./extract";
-import { checkRecords } from "./linkcheck";
-import { normCaseNumber, partyCounts, stableId, upsert } from "./merge";
-import { normalizeOcCity } from "./oc";
-import type { LlmClient, SearchHit, WebSearch } from "./providers";
-import { handleAdminRefresh } from "./route";
-import { refreshLawsuits } from "./run";
-import type { Candidate } from "./schema";
-import { canonicalUrl, collectCourtListener, isUsableUrl, parseCcdaPage } from "./sources";
-import { MemoryStore } from "./store";
+import { BudgetExhausted, CourtListenerClient, parseSearchHit, splitCaseName, Throttle } from "../src/radar/courtlistener.js";
+import { isRejection, keywordIssues, lawsCited, numberedSources, validateExtracted, type Extracted } from "../src/radar/extract.js";
+import { checkRecords } from "../src/radar/linkcheck.js";
+import { normCaseNumber, partyCounts, stableId, upsert } from "../src/radar/merge.js";
+import { normalizeOcCity } from "../src/radar/oc.js";
+import type { LlmClient, SearchHit, WebSearch } from "../src/radar/providers.js";
+import { createApp } from "../src/app.js";
+import { openDb } from "../src/db/index.js";
+import { discoverModules } from "../src/modules.js";
+import { testContext } from "./helpers.js";
+import { refreshLawsuits } from "../src/radar/run.js";
+import type { Candidate } from "../src/radar/schema.js";
+import { canonicalUrl, collectCourtListener, isUsableUrl, parseCcdaPage } from "../src/radar/sources.js";
+import { SqliteRadarStore } from "../src/radar/store.js";
 
 const NOW = "2026-12-12T12:00:00.000Z";
 
@@ -305,34 +308,48 @@ function fakeSearch(): WebSearch {
 
 describe("refresh job", () => {
   it("creates records, and a second run creates no duplicates", async () => {
-    const store = new MemoryStore();
+    const db = openDb(":memory:");
+    const store = new SqliteRadarStore(db);
     const llm = fakeLlm();
-    const deps = { store, llm, search: fakeSearch(), fetchImpl: async () => new Response(null, { status: 200 }), now: () => new Date(NOW) };
+    const deps = {
+      store, llm, search: fakeSearch(), fetchImpl: async () => new Response(null, { status: 200 }), now: () => new Date(NOW),
+      geocode: async () => ({ lat: 33.75, lng: -117.99 }),
+    };
     const r1 = await refreshLawsuits(deps, { months: 24 });
     assert.equal(r1.totals.records, 1);
     assert.equal(r1.totals.created_this_run, 1);
     assert.equal(r1.sources.find((s) => s.source === "courtlistener")?.skipped, "COURTLISTENER_TOKEN missing");
-    const rec = Object.values(store.state.records)[0]!;
+    const state = await store.load();
+    const rec = Object.values(state.records)[0]!;
     assert.deepEqual(rec.issues, ["parking", "restroom"]);
     assert.equal(rec.sources[0]!.url, "https://news.example.com/placeholder-story");
-    assert.equal(store.state.cursors.tavily_news?.last_seen, "2026-11-05");
+    assert.equal(rec.lat, 33.75); // from the fake geocoder
+    assert.equal(state.cursors.tavily_news?.last_seen, "2026-11-05");
+    assert.equal((db.prepare("SELECT link_status FROM lawsuit_sources").get() as any).link_status, "ok");
+    assert.equal((db.prepare("SELECT name FROM firms").get() as any).name, "Example Access Law Group");
 
     const callsBefore = llm.calls.length;
     const r2 = await refreshLawsuits(deps, { months: 24 });
     assert.equal(r2.totals.records, 1);
     assert.equal(r2.totals.created_this_run, 0);
     assert.equal(llm.calls.length, callsBefore, "seen items are not re-sent to Claude");
+    assert.equal((db.prepare("SELECT count(*) AS n FROM lawsuits").get() as any).n, 1);
+    assert.equal((db.prepare("SELECT count(*) AS n FROM lawsuit_sources").get() as any).n, 1);
   });
 
-  it("admin route checks the token and the job", async () => {
-    const deps = { store: new MemoryStore(), now: () => new Date(NOW) };
-    const req = (q: string, auth?: string) => new Request(`http://localhost/v1/admin/refresh${q}`, { method: "POST", headers: auth ? { authorization: auth } : {} });
-    assert.equal((await handleAdminRefresh(req("?job=lawsuits"), deps, "secret")).status, 401);
-    assert.equal((await handleAdminRefresh(req("?job=lawsuits", "Bearer wrong!"), deps, "secret")).status, 401);
-    assert.equal((await handleAdminRefresh(req("?job=rules", "Bearer secret"), deps, "secret")).status, 400);
-    const ok = await handleAdminRefresh(req("?job=lawsuits", "Bearer secret"), deps, "secret");
+  it("admin route checks the token, runs job=lawsuits and passes other jobs on", async () => {
+    const ctx = testContext({ ADMIN_TOKEN: "secret" });
+    const app = createApp(ctx, await discoverModules());
+    const post = (q: string, auth?: string) =>
+      app.request(`/v1/admin/refresh${q}`, { method: "POST", headers: auth ? { authorization: auth } : {} });
+    assert.equal((await post("?job=lawsuits")).status, 401);
+    assert.equal((await post("?job=lawsuits", "Bearer wrong")).status, 401);
+    assert.equal((await post("", "Bearer secret")).status, 400);
+    assert.equal((await post("?job=not-a-job", "Bearer secret")).status, 404); // no other module claims it here
+    const ok = await post("?job=lawsuits&sources=ccda", "Bearer secret");
     assert.equal(ok.status, 200);
-    const body = await ok.json();
-    assert.equal(body.sources.length, 4);
+    const body = (await ok.json()) as any;
+    assert.equal(body.sources.length, 1);
+    assert.equal(body.sources[0].skipped, "TAVILY_API_KEY missing");
   });
 });

@@ -5,8 +5,8 @@
 // (apiVerifiedUrls: the authenticated CourtListener API or Tavily returned its content), or was
 // live within the last 30 days and is only blocked to our checker now.
 import type { LawsuitRecord } from "@curbside/shared";
-import type { FetchLike } from "./providers";
-import type { RecordMeta } from "./store";
+import type { FetchLike } from "./providers.js";
+import type { RecordMeta } from "./store.js";
 
 export type LinkStatus = { status: "live" | "dead" | "unverified"; http?: number };
 

@@ -1,7 +1,12 @@
 // CourtListener REST v4 client (see SOURCES.md section 1). Token auth, rolling-window throttle
 // persisted across runs (default 5/min, 50/hour, 125/day), cursor pagination.
-import { MissingKeyError, type FetchLike } from "./providers";
-import type { DocketFacts } from "./schema";
+import { MissingKeyError } from "../lib/provider.js";
+import type { FetchLike } from "./providers.js";
+import type { DocketFacts } from "./schema.js";
+
+/** Wraps a live call; in the app this is ProviderRuntime.call (cache, usage log, fixtures). */
+export type CallFn = <T>(operation: string, request: unknown, live: () => Promise<T>, ttlHours?: number | null) => Promise<T>;
+const direct: CallFn = (_op, _req, live) => live();
 
 export const CL_BASE = "https://www.courtlistener.com";
 export const CL_API = `${CL_BASE}/api/rest/v4`;
@@ -119,21 +124,21 @@ export class CourtListenerClient {
     private token: string | undefined,
     private throttle: Throttle,
     private fetchImpl: FetchLike = fetch,
+    private call: CallFn = direct,
   ) {}
 
-  static fromEnv(throttle: Throttle, fetchImpl?: FetchLike): CourtListenerClient {
-    return new CourtListenerClient(process.env.COURTLISTENER_TOKEN, throttle, fetchImpl);
-  }
-
-  private async get(url: string): Promise<any> {
-    if (!this.token) throw new MissingKeyError("COURTLISTENER_TOKEN");
-    await this.throttle.take();
-    const res = await this.fetchImpl(url, {
-      headers: { Authorization: `Token ${this.token}`, Accept: "application/json", "User-Agent": "curbside-radar/0.1" },
-    });
-    if (res.status === 429) throw new BudgetExhausted("server-side", new Date(Date.now() + 3_600_000));
-    if (!res.ok) throw new Error(`CourtListener ${res.status} for ${url.replace(CL_API, "")}`);
-    return res.json();
+  /** GET through the provider runtime. The throttle and the token are only used on live calls. */
+  private get(operation: string, url: string, ttlHours: number | null): Promise<any> {
+    return this.call(operation, { url: url.replace(CL_API, "") }, async () => {
+      if (!this.token) throw new MissingKeyError("COURTLISTENER_TOKEN");
+      await this.throttle.take();
+      const res = await this.fetchImpl(url, {
+        headers: { Authorization: `Token ${this.token}`, Accept: "application/json", "User-Agent": "curbside-radar/0.1" },
+      });
+      if (res.status === 429) throw new BudgetExhausted("server-side", new Date(Date.now() + 3_600_000));
+      if (!res.ok) throw new Error(`CourtListener ${res.status} for ${url.replace(CL_API, "")}`);
+      return res.json();
+    }, ttlHours);
   }
 
   /** One page of ADA (NOS 446) dockets in C.D. Cal., newest first. Pass `next` to continue. */
@@ -145,7 +150,8 @@ export class CourtListenerClient {
         order_by: "dateFiled desc",
         q: searchQuery(args.from, args.to),
       })}`;
-    const body = await this.get(url);
+    // Search pages change as new cases are filed: cache 6 hours. Complaint text never changes.
+    const body = await this.get("search", url, 6);
     const hits = (body.results ?? []).map(parseSearchHit).filter(Boolean) as ClSearchHit[];
     return { hits, next: body.next ?? undefined, count: body.count };
   }
@@ -153,11 +159,14 @@ export class CourtListenerClient {
   /** Complaint text (document 1) if it is in RECAP, else null. */
   async complaintText(docketId: number): Promise<{ text: string; url: string; description?: string } | null> {
     const body = await this.get(
+      "complaint",
       `${CL_API}/recap-documents/?${new URLSearchParams({
         docket_entry__docket: String(docketId),
         document_number: "1",
         fields: "plain_text,is_available,description,absolute_url",
       })}`,
+      // A complaint may be added to RECAP later; recheck after a week.
+      24 * 7,
     );
     const doc = (body.results ?? []).find((d: any) => d?.is_available && typeof d.plain_text === "string" && d.plain_text.trim().length > 200);
     if (!doc) return null;

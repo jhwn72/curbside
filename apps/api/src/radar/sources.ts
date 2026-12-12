@@ -1,10 +1,10 @@
 // Source adapters. Each turns one provider into Candidates (for extraction) or ContextStats (CCDA).
 // Query lists come from the live checks in SOURCES.md.
 import { createHash } from "node:crypto";
-import { BudgetExhausted, CourtListenerClient, docketFacts } from "./courtlistener";
-import { CACD_SOUTHERN_PREFIX, OC_CITIES } from "./oc";
-import type { SearchHit, WebSearch } from "./providers";
-import type { Candidate, ContextStat, SourceCursor, SourceDoc } from "./schema";
+import { BudgetExhausted, CourtListenerClient, docketFacts } from "./courtlistener.js";
+import { CACD_SOUTHERN_PREFIX, OC_CITIES } from "./oc.js";
+import type { SearchHit, WebSearch } from "./providers.js";
+import type { Candidate, ContextStat, SourceCursor, SourceDoc } from "./schema.js";
 
 export type AdapterResult = {
   candidates: Candidate[];

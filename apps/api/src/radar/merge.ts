@@ -1,8 +1,8 @@
 // Stable ids, duplicate merging and firm/plaintiff counts (brief 4.1 rules).
 import { createHash } from "node:crypto";
 import type { IssueCategory, LawsuitRecord } from "@curbside/shared";
-import type { Draft } from "./extract";
-import { canonicalUrl } from "./sources";
+import type { Draft } from "./extract.js";
+import { canonicalUrl } from "./sources.js";
 
 const norm = (s: string | undefined) =>
   (s ?? "")

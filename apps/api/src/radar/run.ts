@@ -1,17 +1,19 @@
 // The lawsuit radar job: sweep sources, triage, extract, validate, merge, link-check, save.
 // Used by `pnpm backfill --months 24`, `POST /v1/admin/refresh?job=lawsuits` and the 6-hour cron.
 import type { IssueCategory, LawsuitRecord } from "@curbside/shared";
-import { CourtListenerClient, limitsFromEnv, Throttle } from "./courtlistener";
-import { extractRecords, isRejection, normalizeIssues, triage, validateExtracted, type Draft } from "./extract";
-import { checkRecords } from "./linkcheck";
-import { normCaseNumber, partyCounts, upsert } from "./merge";
-import { anthropicLlm, MissingKeyError, tavilySearch, tvlyCliSearch, type FetchLike, type LlmClient, type WebSearch } from "./providers";
-import { LawsuitRecordSchema, SOURCE_IDS, type Candidate, type SourceId } from "./schema";
+import type { AppContext } from "../context.js";
+import { MissingKeyError } from "../lib/provider.js";
+import { CourtListenerClient, limitsFromEnv, Throttle, type CallFn } from "./courtlistener.js";
+import { extractRecords, isRejection, normalizeIssues, triage, validateExtracted, type Draft } from "./extract.js";
+import { checkRecords } from "./linkcheck.js";
+import { normCaseNumber, partyCounts, upsert } from "./merge.js";
+import { llmFromClaude, searchFromTavily, tvlyCliSearch, type FetchLike, type LlmClient, type WebSearch } from "./providers.js";
+import { LawsuitRecordSchema, SOURCE_IDS, type Candidate, type SourceId } from "./schema.js";
 import {
   collectCcda, collectCourtListener, collectTavilyNews, collectTavilyTracking,
   type AdapterCtx, type AdapterResult,
-} from "./sources";
-import { getCursor, markSeen, type RadarStore } from "./store";
+} from "./sources.js";
+import { getCursor, markSeen, SqliteRadarStore, type RadarStore } from "./store.js";
 
 export type RadarDeps = {
   store: RadarStore;
@@ -20,6 +22,8 @@ export type RadarDeps = {
   search?: WebSearch;
   courtListener?: (throttle: Throttle) => CourtListenerClient | undefined;
   fetchImpl?: FetchLike;
+  /** Coordinates for map pins; city-precision records get the city's center (shown as approximate). */
+  geocode?: (query: string) => Promise<{ lat: number; lng: number } | null>;
   now?: () => Date;
   log?: (msg: string) => void;
 };
@@ -49,21 +53,30 @@ export type RunReport = {
   sample: LawsuitRecord[];
 };
 
-/** Builds deps from env; providers whose key is missing are left undefined. */
-export function depsFromEnv(store: RadarStore, log = console.log): RadarDeps {
-  const tryMake = <T>(f: () => T): T | undefined => {
-    try {
-      return f();
-    } catch (e) {
-      if (e instanceof MissingKeyError) return undefined;
-      throw e;
-    }
-  };
+/**
+ * Builds deps from the app context. A provider whose key is missing (and that can't replay
+ * fixtures) is left out, so its sources show "skipped: KEY missing" in the run report.
+ */
+export function depsFromContext(ctx: AppContext, log: (msg: string) => void = console.log): RadarDeps {
+  const { env } = ctx;
+  const replay = env.CURBSIDE_FIXTURES === "1";
+  const has = (key: "ANTHROPIC_API_KEY" | "TAVILY_API_KEY" | "COURTLISTENER_TOKEN") => replay || Boolean(env[key]);
+  const call: CallFn = async (operation, request, live, ttlHours) =>
+    (await ctx.providers.call({ provider: "courtlistener", operation, request, ttlHours, live: async () => ({ value: await live() }) })).value;
+  const cliSearch = process.env.RADAR_SEARCH === "tvly-cli" && !env.CURBSIDE_FIXTURES.match(/^(1|record)$/);
   return {
-    store,
-    llm: tryMake(() => anthropicLlm()),
-    search: process.env.RADAR_SEARCH === "tvly-cli" ? tvlyCliSearch() : tryMake(() => tavilySearch()),
-    courtListener: (throttle) => (process.env.COURTLISTENER_TOKEN ? CourtListenerClient.fromEnv(throttle) : undefined),
+    store: new SqliteRadarStore(ctx.db),
+    llm: has("ANTHROPIC_API_KEY") ? llmFromClaude(ctx.claude) : undefined,
+    search: cliSearch ? tvlyCliSearch() : has("TAVILY_API_KEY") ? searchFromTavily(ctx.tavily) : undefined,
+    courtListener: (throttle) => (has("COURTLISTENER_TOKEN") ? new CourtListenerClient(env.COURTLISTENER_TOKEN, throttle, fetch, call) : undefined),
+    geocode: async (q) => {
+      try {
+        return await ctx.geocoder.geocode(q);
+      } catch (e) {
+        if (e instanceof MissingKeyError) return null;
+        throw e;
+      }
+    },
     log,
   };
 }
@@ -150,10 +163,7 @@ async function runOnce(deps: RadarDeps, opts: RunOpts): Promise<RunReport> {
           const draft: Draft & { issues: IssueCategory[] } = { ...v, issues: await normalizeIssues(deps.llm!, v.issues_quoted) };
           attachPendingDocket(draft, state.cursors.courtlistener?.pending);
           const id = upsertValidated(state.records, draft, nowIso, rep);
-          if (id) {
-            touched.add(id);
-            if (draft.docket_id) state.meta[id] = { ...state.meta[id], docket_id: draft.docket_id };
-          }
+          if (id) touched.add(id);
         }
         markSeen(cursor, c.key);
       } catch (e: any) {
@@ -183,6 +193,7 @@ async function runOnce(deps: RadarDeps, opts: RunOpts): Promise<RunReport> {
     delete state.meta[d.id];
   }
   for (const r of lc.kept) state.records[r.id] = r;
+  if (deps.geocode) await geocodeRecords(Object.values(state.records), deps.geocode, log);
   state.courtlistener_requests = throttle.timestamps;
   await deps.store.save(state);
 
@@ -204,6 +215,25 @@ async function runOnce(deps: RadarDeps, opts: RunOpts): Promise<RunReport> {
     top_firms: partyCounts(all, "plaintiff_firm").slice(0, 5).map(({ name, total }) => ({ name, total })),
     sample: sample.length ? sample : all.slice(0, 3),
   };
+}
+
+/** Adds lat/lng to records that lack them. Address-level when we have one, else the city center. */
+async function geocodeRecords(records: LawsuitRecord[], geocode: NonNullable<RadarDeps["geocode"]>, log: (m: string) => void) {
+  for (const r of records) {
+    if (r.lat !== undefined && r.lng !== undefined) continue;
+    const query = r.address && r.location_precision !== "city" ? `${r.address}, ${r.city}, CA${r.zip ? ` ${r.zip}` : ""}` : `${r.city}, Orange County, CA`;
+    try {
+      let g = await geocode(query);
+      if (!g && r.location_precision !== "city") {
+        // Address not found: pin at the city center and say so.
+        g = await geocode(`${r.city}, Orange County, CA`);
+        if (g) r.location_precision = "city";
+      }
+      if (g) Object.assign(r, { lat: g.lat, lng: g.lng });
+    } catch (e: any) {
+      log(`  geocode failed for ${r.id}: ${e.message}`);
+    }
+  }
 }
 
 /** Search results may carry only a snippet: read the full page before extraction (kept items only). */

@@ -1,21 +1,19 @@
-// Small provider interfaces the radar codes against. api-foundation (branch john/api-foundation)
-// is building the real Claude/Tavily clients (cache, usage log, fixture mode) in src/lib.
-// When those land, swap the default implementations below for adapters over src/lib; the radar
-// itself only sees these interfaces, so nothing else changes.
-import Anthropic from "@anthropic-ai/sdk";
-import { tavily } from "@tavily/core";
-import { z } from "zod";
+// The two small interfaces the radar codes against, and adapters onto the shared clients in
+// src/lib (cache, usage log and fixture mode come from there). Tests pass fakes.
+import type { z } from "zod";
+import { MODELS as LIB_MODELS, type ClaudeClient, type ClaudeModel } from "../lib/claude.js";
+import type { TavilyClient } from "../lib/tavily.js";
 
 export const MODELS = {
-  triage: "claude-haiku-5-5",
-  extract: "claude-sonnet-5-5",
-  normalize: "claude-haiku-5-5",
+  triage: LIB_MODELS.haiku,
+  extract: LIB_MODELS.sonnet,
+  normalize: LIB_MODELS.haiku,
 } as const;
 
 export interface LlmClient {
   /** Structured output via a forced tool call, Zod-validated, retried once on invalid output. */
   structured<S extends z.ZodType>(opts: {
-    model: string;
+    model: ClaudeModel;
     system: string;
     prompt: string;
     schema: S;
@@ -52,58 +50,28 @@ export interface WebSearch {
 
 export type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
 
-/** Thrown when a provider needs a key that is not configured. */
-export class MissingKeyError extends Error {
-  constructor(public readonly envVar: string) {
-    super(`${envVar} is not set; add it to apps/api/.env`);
-  }
-}
-
-// ---------- default implementations (replace with src/lib adapters) ----------
-
-export function anthropicLlm(apiKey = process.env.ANTHROPIC_API_KEY): LlmClient {
-  if (!apiKey) throw new MissingKeyError("ANTHROPIC_API_KEY");
-  const client = new Anthropic({ apiKey });
+export function llmFromClaude(claude: ClaudeClient): LlmClient {
   return {
-    async structured({ model, system, prompt, schema, toolName, toolDescription, maxTokens = 4096 }) {
-      const input_schema = z.toJSONSchema(schema, { target: "draft-7" }) as Anthropic.Tool.InputSchema;
-      const messages: Anthropic.MessageParam[] = [{ role: "user", content: prompt }];
-      for (let attempt = 0; attempt < 2; attempt++) {
-        const res = await client.messages.create({
-          model,
-          max_tokens: maxTokens,
-          system,
-          messages,
-          tools: [{ name: toolName, description: toolDescription, input_schema }],
-          tool_choice: { type: "tool", name: toolName },
-        });
-        const call = res.content.find((b): b is Anthropic.ToolUseBlock => b.type === "tool_use");
-        const parsed = schema.safeParse(call?.input);
-        if (parsed.success) return parsed.data;
-        if (attempt === 0 && call) {
-          messages.push({ role: "assistant", content: res.content });
-          messages.push({
-            role: "user",
-            content: [{
-              type: "tool_result",
-              tool_use_id: call.id,
-              is_error: true,
-              content: `Invalid output: ${parsed.error.message.slice(0, 1500)}. Call ${toolName} again with valid input.`,
-            }],
-          });
-        }
-      }
-      throw new Error(`${toolName}: model output failed validation twice`);
+    async structured({ model, system, prompt, schema, toolName, toolDescription, maxTokens }) {
+      const res = await claude.structured({
+        model,
+        system,
+        prompt,
+        maxTokens,
+        tool: { name: toolName, description: toolDescription, schema },
+        // Keyed by the full prompt; keep a week so reruns of the same item cost nothing.
+        ttlHours: 24 * 7,
+      });
+      return res.data as z.infer<typeof schema>;
     },
   };
 }
 
-export function tavilySearch(apiKey = process.env.TAVILY_API_KEY): WebSearch {
-  if (!apiKey) throw new MissingKeyError("TAVILY_API_KEY");
-  const client = tavily({ apiKey });
+export function searchFromTavily(tavily: TavilyClient): WebSearch {
   return {
     async search(query, opts = {}) {
-      const res = await client.search(query, { ...opts });
+      // Results change between runs, so search responses are cached for 6 hours only.
+      const res = await tavily.search(query, { ...opts, ttlHours: 6 });
       return res.results.map((r) => ({
         url: r.url,
         title: r.title,
@@ -115,7 +83,7 @@ export function tavilySearch(apiKey = process.env.TAVILY_API_KEY): WebSearch {
     },
     async extract(urls) {
       if (urls.length === 0) return [];
-      const res = await client.extract(urls, { format: "markdown" });
+      const res = await tavily.extract(urls, { format: "markdown", ttlHours: 24 * 7 });
       return res.results.map((r) => ({ url: r.url, title: r.title, rawContent: r.rawContent }));
     },
   };
@@ -124,6 +92,7 @@ export function tavilySearch(apiKey = process.env.TAVILY_API_KEY): WebSearch {
 /**
  * Dev-only WebSearch over the signed-in `tvly` CLI (RADAR_SEARCH=tvly-cli). Lets the Tavily and
  * CCDA adapters run live on a machine where the CLI is logged in but no key is in apps/api/.env.
+ * Bypasses the cache, usage log and fixtures, so it is never used when CURBSIDE_FIXTURES is set.
  */
 export function tvlyCliSearch(bin = "tvly"): WebSearch {
   const run = async (args: string[]): Promise<any> => {

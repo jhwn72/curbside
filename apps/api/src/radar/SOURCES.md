@@ -73,10 +73,10 @@ pnpm backfill --months 24                                   # from the repo root
 pnpm --filter @curbside/api radar refresh --months 1        # what the 6-hour job runs
 pnpm --filter @curbside/api radar refresh --sources ccda    # one source
 pnpm --filter @curbside/api radar refresh --collect-only    # adapters only, no Claude, nothing saved
-pnpm --filter @curbside/api test
+pnpm --filter @curbside/api test                            # radar tests: apps/api/test/radar.test.ts
 ```
 
-`POST /v1/admin/refresh?job=lawsuits` (header `Authorization: Bearer $ADMIN_TOKEN`) runs the same job via `handleAdminRefresh` in `route.ts`; the Hono server mounts it. Data goes to `apps/api/data/radar.json` (gitignored) until the SQLite store from api-foundation replaces `JsonFileStore`.
+`POST /v1/admin/refresh?job=lawsuits[&months=][&sources=]` (header `Authorization: Bearer $ADMIN_TOKEN`) runs the same job; it lives in `routes.ts` and is mounted automatically. Other `job=` values fall through to the next module (Jerry's rule radar). While the server runs, the job repeats every 6 hours (`RADAR_SCHEDULE=0` turns that off). Records go to the core `lawsuits`, `lawsuit_sources`, `firms`, `plaintiffs` and `source_cursors` tables; CCDA stats and link-check history to `radar_context_stats` and `radar_link_checks` (`src/radar/migrations`). Claude, Tavily and CourtListener calls all go through `ProviderRuntime`, so they are cached, logged in `usage` and replayable with `CURBSIDE_FIXTURES`.
 
 Live-checked on 2026-12-12 without API keys (via `RADAR_SEARCH=tvly-cli`):
 - CCDA: 116 context stats parsed from dgs.ca.gov (top-ten violation tables and complaint counts).

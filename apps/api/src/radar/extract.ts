@@ -3,12 +3,12 @@
 // maps them back to the URLs the providers returned. Every quote is checked against the source text.
 import { z } from "zod";
 import type { BusinessType, IssueCategory } from "@curbside/shared";
-import { MODELS, type LlmClient } from "./providers";
-import { normalizeOcCity } from "./oc";
+import { MODELS, type LlmClient } from "./providers.js";
+import { normalizeOcCity } from "./oc.js";
 import {
   BUSINESS_TYPES, ISSUE_CATEGORIES, MIN_RECORD_CONFIDENCE,
   type Candidate, type DocketFacts, type SourceDoc,
-} from "./schema";
+} from "./schema.js";
 
 // ---------------- numbered sources ----------------
 
