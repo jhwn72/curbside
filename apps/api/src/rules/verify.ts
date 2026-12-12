@@ -1,9 +1,7 @@
 import { createHash } from "node:crypto";
-import type { RuleChange } from "@curbside/shared";
-import type { Page } from "./collect";
-import type { FoundChange } from "./extract";
-
-export const MIN_CONFIDENCE = 0.7;
+import { MIN_RECORD_CONFIDENCE, type RuleChange } from "@curbside/shared";
+import type { Page } from "./collect.js";
+import type { FoundChange } from "./extract.js";
 
 // Markdown marks, curly quotes and spacing differ between a page and a faithful quote of it.
 const normalize = (s: string) =>
@@ -33,6 +31,12 @@ export function printsDate(text: string, iso: string): boolean {
 const pad = (n: number) => String(n).padStart(2, "0");
 const dayString = (d: Date) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
 
+/** The calendar decides between "passed" and "effective", not the model, so a stored rule moves on by itself. */
+export function statusOn(status: RuleChange["status"], effectiveDate: string | undefined, now: Date): RuleChange["status"] {
+  if (!effectiveDate || (status !== "passed" && status !== "effective")) return status;
+  return effectiveDate > dayString(now) ? "passed" : "effective";
+}
+
 /** Checks one finding against the pages it came from. Returns a record, or the reason it was dropped. */
 export function toRuleChange(found: FoundChange, pages: Page[], now: Date, monthsBack: number): RuleChange | { dropped: string } {
   const quoted = ({ source, quote }: { source: number; quote: string }) => {
@@ -44,7 +48,7 @@ export function toRuleChange(found: FoundChange, pages: Page[], now: Date, month
 
   const cited = [...new Set(found.evidence.flatMap((e) => quoted(e) ?? []))];
   if (!cited.length) return { dropped: "no quote found in its source" };
-  if (found.confidence < MIN_CONFIDENCE) return { dropped: `low confidence (${found.confidence})` };
+  if (found.confidence < MIN_RECORD_CONFIDENCE) return { dropped: `low confidence (${found.confidence})` };
   const identifier = normalize(found.identifier);
   if (!identifier || !pages.some((p) => normalize(p.text).includes(identifier))) return { dropped: "official name not found in the sources" };
 
@@ -58,16 +62,12 @@ export function toRuleChange(found: FoundChange, pages: Page[], now: Date, month
     if (newest < dayString(start)) return { dropped: `too old (${newest})` };
   }
 
-  // The calendar decides between "passed" and "effective", not the model.
-  let { status } = found;
-  if (effective && (status === "passed" || status === "effective")) status = effective > dayString(now) ? "passed" : "effective";
-
   return {
     id: createHash("sha256").update(`${found.jurisdiction}|${identifier.replace(/[^a-z0-9]/g, "")}`).digest("hex").slice(0, 16),
     title: found.title,
     jurisdiction: found.jurisdiction,
     kind: found.kind,
-    status,
+    status: statusOn(found.status, effective, now),
     ...(effective && { effective_date: effective }),
     summary_plain: found.summary_plain,
     affects_business_types: found.affects_all_business_types || !found.affects_business_types.length ? "all" : [...new Set(found.affects_business_types)],

@@ -1,11 +1,16 @@
 // Tests the plumbing with [placeholder] text. No real or made-up rules appear here.
 import assert from "node:assert/strict";
-import { test } from "node:test";
-import type { Page } from "./collect";
-import type { FoundChange } from "./extract";
-import { runRuleRadar } from "./radar";
-import { publisherOf, searches } from "./sources";
-import { mergeChanges, printsDate, toRuleChange } from "./verify";
+import { BusinessProfileSchema } from "@curbside/shared";
+import { test } from "vitest";
+import { testContext } from "../../test/helpers.js";
+import { createApp } from "../app.js";
+import type { Page } from "./collect.js";
+import type { FoundChange } from "./extract.js";
+import { runRuleRadar } from "./radar.js";
+import rulesModule from "./routes.js";
+import { publisherOf, searches } from "./sources.js";
+import { listRules, refreshIsDue, refreshRules, rulesFor, saveRules } from "./store.js";
+import { mergeChanges, printsDate, toRuleChange } from "./verify.js";
 
 const now = new Date("2026-12-12T12:00:00Z");
 const page: Page = {
@@ -24,7 +29,7 @@ const check = (changes: Partial<FoundChange>) => toRuleChange({ ...found, ...cha
 test("a supported change keeps the page's own URL, and the calendar sets its status", () => {
   const record = check({});
   assert.ok(!("dropped" in record));
-  assert.equal(record.sources[0].url, page.url);
+  assert.equal(record.sources[0]!.url, page.url);
   assert.equal(record.status, "passed"); // the model said effective, but the date is in the future
 });
 
@@ -53,10 +58,10 @@ test("old changes are dropped", () => {
 test("the same rule from two pages becomes one record with both sources", () => {
   const a = check({});
   assert.ok(!("dropped" in a));
-  const b = { ...a, confidence: 0.95, sources: [{ ...a.sources[0], url: "https://www.ada.gov/placeholder" }] };
+  const b = { ...a, confidence: 0.95, sources: [{ ...a.sources[0]!, url: "https://www.ada.gov/placeholder" }] };
   const merged = mergeChanges([a, b, a]);
   assert.equal(merged.length, 1);
-  assert.equal(merged[0].sources.length, 2);
+  assert.equal(merged[0]!.sources.length, 2);
 });
 
 test("only official sites count, including lookalikes", () => {
@@ -80,7 +85,7 @@ function fakes({ status = 200, failTopics = 0 } = {}) {
       extract: async () => ({ results: [], failedResults: [] }),
     } as any,
     claude: {
-      messages: { parse: async () => (asked++, { stop_reason: "end_turn", usage: { input_tokens: 1, output_tokens: 1 }, parsed_output: { changes: [found] } }) },
+      structured: async () => (asked++, { data: { changes: [found] }, source: "live", attempts: 1 }),
     } as any,
   };
 }
@@ -91,7 +96,7 @@ test("end to end: one page found by every topic is read once, and a failed topic
   const second = await runRuleRadar(fakes());
   assert.equal(deps.asked(), 1);
   assert.equal(first.records.length, 1);
-  assert.equal(first.records[0].id, second.records[0].id);
+  assert.equal(first.records[0]!.id, second.records[0]!.id);
   assert.equal(first.topics.filter((t) => t.error).length, 1);
 });
 
@@ -99,4 +104,50 @@ test("dead links are removed, and a total outage is an error", async () => {
   assert.equal((await runRuleRadar(fakes({ status: 404 }))).records.length, 0);
   assert.equal((await runRuleRadar(fakes({ status: 403 }))).records.length, 1);
   await assert.rejects(runRuleRadar(fakes({ failTopics: 99 })), /Every topic failed/);
+});
+
+test("a second run adds nothing, keeps earlier sources and dates, and isn't due again for a day", async () => {
+  const { tavily, claude, fetch } = fakes();
+  const ctx = Object.assign(testContext(), { tavily, claude });
+  assert.ok(refreshIsDue(ctx.db));
+  assert.equal((await refreshRules(ctx, { fetch, now })).added, 1);
+  const again = await refreshRules(ctx, { fetch, now });
+  assert.deepEqual([again.added, again.updated], [0, 1]);
+  assert.ok(!refreshIsDue(ctx.db));
+  assert.ok(refreshIsDue(ctx.db, new Date(Date.now() + 25 * 3_600_000)));
+
+  const { effective_date: _, ...undated } = again.records[0]!;
+  saveRules(ctx.db, [{ ...undated, sources: [{ ...undated.sources[0]!, url: "https://www.ada.gov/placeholder" }] }]);
+  const [stored] = listRules(ctx.db, now);
+  assert.equal(stored!.effective_date, "2027-01-01");
+  assert.equal(stored!.sources.length, 2);
+});
+
+test("a passed rule becomes effective when its date arrives", () => {
+  const record = check({});
+  assert.ok(!("dropped" in record));
+  const { db } = testContext();
+  saveRules(db, [record]);
+  assert.equal(listRules(db, now)[0]!.status, "passed");
+  assert.equal(listRules(db, new Date("2027-01-02T12:00:00Z"))[0]!.status, "effective");
+});
+
+test("routes: everyone sees all rules, relevant ones need a known business, refresh needs an admin", async () => {
+  const record = check({});
+  assert.ok(!("dropped" in record));
+  const ctx = testContext({ ADMIN_TOKEN: "test" });
+  saveRules(ctx.db, [record, { ...record, id: "other-city", jurisdiction: "Irvine", affects_business_types: ["hotel_motel"] }]);
+  const profile = BusinessProfileSchema.parse({
+    id: "b1", business_type: "restaurant", city: "Westminster", facility: {}, online: {}, languages: [], owner_language: "en", source_quotes: {}, confidence: {},
+  });
+  ctx.db.prepare("INSERT INTO businesses (id, profile) VALUES (?, ?)").run(profile.id, JSON.stringify(profile));
+  const app = createApp(ctx, [rulesModule]);
+  const rules = async (path: string) => ((await (await app.request(path)).json()) as { rules: { id: string }[] }).rules;
+
+  assert.equal((await rules("/v1/rules")).length, 2);
+  const relevant = await rules("/v1/rules?relevant=1&business_id=b1");
+  assert.deepEqual(relevant.map((r) => r.id), rulesFor(profile, listRules(ctx.db)).map((r) => r.id));
+  assert.ok(!relevant.some((r) => r.id === "other-city"));
+  assert.equal((await app.request("/v1/rules?relevant=1")).status, 401);
+  assert.equal((await app.request("/v1/admin/refresh?job=rules", { method: "POST" })).status, 401);
 });
