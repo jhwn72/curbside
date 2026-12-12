@@ -9,8 +9,8 @@ import type { FoundChange } from "./extract.js";
 import { runRuleRadar } from "./radar.js";
 import rulesModule from "./routes.js";
 import { publisherOf, searches } from "./sources.js";
-import { listRules, refreshIsDue, refreshRules, rulesFor, saveRules } from "./store.js";
-import { mergeChanges, printsDate, toRuleChange } from "./verify.js";
+import { listRules, refreshIsDue, refreshRules, removeDeadBills, rulesFor, saveRules } from "./store.js";
+import { mergeChanges, printsDate, sessionStart, toRuleChange } from "./verify.js";
 
 const now = new Date("2026-12-12T12:00:00Z");
 const page: Page = {
@@ -54,6 +54,27 @@ test("old changes are dropped", () => {
   const old = { ...page, text: page.text.replace("2027", "2019") };
   const result = toRuleChange({ ...found, effective_date: "2019-01-01", effective_date_quote: { source: 1, quote: "It takes effect January 1, 2019." } }, [old], now, 24);
   assert.match((result as { dropped: string }).dropped, /too old/);
+});
+
+test("California bills that were only proposed when their session ended are dead", () => {
+  assert.equal(sessionStart(new Date("2026-11-30T12:00:00Z")), "2024-12-01");
+  assert.equal(sessionStart(now), "2026-12-01");
+  assert.equal(sessionStart(new Date("2027-06-01T12:00:00Z")), "2026-12-01");
+
+  const text = "[Placeholder Rule 1] is a [placeholder sentence]. Amended May 1, 2026.";
+  const bill = { ...found, kind: "bill" as const, status: "proposed" as const, effective_date: null, effective_date_quote: null, latest_action_date: "2026-05-01", latest_action_quote: { source: 1, quote: "Amended May 1, 2026." } };
+  const on = (day: string, changes: Partial<FoundChange> = {}) => toRuleChange({ ...bill, ...changes }, [{ ...page, text }], new Date(day), 24);
+  assert.match((on("2026-12-12") as { dropped: string }).dropped, /session that has ended/);
+  assert.ok(!("dropped" in on("2026-12-12", { status: "passed" })));
+  assert.ok(!("dropped" in on("2026-12-12", { kind: "amendment" })));
+
+  const record = on("2026-06-01");
+  assert.ok(!("dropped" in record));
+  const { db } = testContext();
+  saveRules(db, [record], "2026-06-01T00:00:00Z");
+  assert.equal(removeDeadBills(db, new Date("2026-11-30T12:00:00Z")), 0);
+  assert.equal(removeDeadBills(db, now), 1);
+  assert.equal(listRules(db, now).length, 0);
 });
 
 test("the same rule from two pages becomes one record with both sources", () => {
