@@ -6,7 +6,8 @@ import { alertItemsFor, markAlerted } from "../src/matching/alerts.js";
 import { setApplicabilityProvider, type ApplicabilityProvider } from "../src/matching/applicability.js";
 import { getMatchesFor, matchBusiness, runMatching } from "../src/matching/job.js";
 import { testContext } from "./helpers.js";
-import { HOME, MILE, NOW, daysAgo, insertBusiness, insertLawsuit, insertRule, lawsuit, profile, rule } from "./matching-fixtures.js";
+import { HOME, MILE, NOW, bearer, daysAgo, insertBusiness, insertLawsuit, insertRule, lawsuit, profile, rule, sessionCookie } from "./matching-fixtures.js";
+import { SESSION_COOKIE, sessionToken } from "../src/onboarding/session.js";
 
 afterEach(() => setApplicabilityProvider(undefined));
 
@@ -183,7 +184,8 @@ describe("GET /v1/feed/near-me", () => {
   it("needs a business", async () => {
     const ctx = testContext();
     expect((await app(ctx).request("/v1/feed/near-me")).status).toBe(401);
-    expect((await app(ctx).request("/v1/feed/near-me", { headers: { "x-curbside-business": "nope" } })).status).toBe(404);
+    // A valid session whose profile was deleted.
+    expect((await app(ctx).request("/v1/feed/near-me", { headers: bearer(ctx, "nope") })).status).toBe(404);
   });
 
   it("returns the top 5 lawsuits regardless of threshold, matching on first request", async () => {
@@ -193,7 +195,7 @@ describe("GET /v1/feed/near-me", () => {
     insertLawsuit(ctx.db, lawsuit({ business_type: "gym_studio", city: "Othertown", lat: HOME.lat + 30 * MILE, issues: [] }));
     insertRule(ctx.db, rule());
     setApplicabilityProvider(null);
-    const res = await app(ctx).request("/v1/feed/near-me", { headers: { "x-curbside-business": "biz-test-1" } });
+    const res = await app(ctx).request("/v1/feed/near-me", { headers: bearer(ctx) });
     expect(res.status).toBe(200);
     const body = (await res.json()) as { items: { kind: string; score: number; applicability_status: string; applicability?: unknown }[]; disclaimer: string };
     expect(body.items).toHaveLength(5);
@@ -208,7 +210,7 @@ describe("GET /v1/feed/near-me", () => {
     const s = insertLawsuit(ctx.db, lawsuit());
     const { p, calls } = countingProvider();
     setApplicabilityProvider(p);
-    const get = () => app(ctx).request("/v1/feed/near-me?business_id=biz-test-1");
+    const get = () => app(ctx).request("/v1/feed/near-me", { headers: sessionCookie(ctx) });
     const body = (await (await get()).json()) as { items: { applicability_status: string; applicability: Applicability }[] };
     expect(body.items[0]!.applicability_status).toBe("ready");
     expect(body.items[0]!.applicability.record_id).toBe(s.id);
@@ -221,7 +223,7 @@ describe("GET /v1/feed/near-me", () => {
     insertBusiness(ctx.db, profile());
     insertLawsuit(ctx.db, lawsuit());
     setApplicabilityProvider(countingProvider(() => fakeApplicability("some-other-record")).p);
-    const body = (await (await createApp(ctx, [matchingModule]).request("/v1/feed/near-me?business_id=biz-test-1")).json()) as {
+    const body = (await (await createApp(ctx, [matchingModule]).request("/v1/feed/near-me", { headers: bearer(ctx) })).json()) as {
       items: { applicability_status: string; applicability?: unknown }[];
     };
     expect(body.items[0]).toMatchObject({ applicability_status: "failed" });
@@ -251,5 +253,125 @@ describe("with the lawsuit radar's real store", () => {
     await store.save(state);
     expect(runMatching(db, { now: NOW }).removed).toBe(2);
     expect(rows(db)).toEqual([]);
+  });
+});
+
+describe("matching routes trust only the signed onboarding session", () => {
+  const routes: [string, RequestInit][] = [
+    ["/v1/feed/near-me", {}],
+    ["/v1/checklist", {}],
+    ["/v1/checklist", { method: "PATCH", body: JSON.stringify({ item_key: "issue:parking", checked: true }) }],
+  ];
+  const json = { "content-type": "application/json" };
+
+  it("a bare business id in a cookie, header or query gets 401", async () => {
+    const ctx = testContext({ NODE_ENV: "production", SESSION_SECRET: "test-secret-not-real" });
+    insertBusiness(ctx.db, profile());
+    const app = createApp(ctx, [matchingModule]);
+    const idOnly: [string, Record<string, string>][] = [
+      ["", { cookie: "curbside_business=biz-test-1" }],
+      ["", { "x-curbside-business": "biz-test-1" }],
+      ["?business_id=biz-test-1", {}],
+      ["", { cookie: `${SESSION_COOKIE}=biz-test-1` }],
+      ["", { authorization: "Bearer biz-test-1" }],
+    ];
+    for (const [path, init] of routes) {
+      for (const [query, headers] of idOnly) {
+        const res = await app.request(path + query, { ...init, headers: { ...json, ...headers } });
+        expect(res.status, `${init.method ?? "GET"} ${path}${query} ${JSON.stringify(headers)}`).toBe(401);
+      }
+    }
+    expect(ctx.db.prepare("SELECT COUNT(*) AS n FROM checklist_state").get()).toEqual({ n: 0 });
+  });
+
+  it("a forged or expired token gets 401", async () => {
+    const ctx = testContext({ SESSION_SECRET: "test-secret-not-real" });
+    insertBusiness(ctx.db, profile());
+    const other = testContext({ SESSION_SECRET: "a-different-test-secret" });
+    const forged = sessionToken(other.env, "biz-test-1");
+    const res = await createApp(ctx, [matchingModule]).request("/v1/feed/near-me", { headers: { authorization: `Bearer ${forged}` } });
+    expect(res.status).toBe(401);
+  });
+
+  it("a session for profile A only ever sees profile A", async () => {
+    const ctx = testContext();
+    insertBusiness(ctx.db, profile({ id: "biz-test-A" }));
+    insertBusiness(ctx.db, profile({ id: "biz-test-B", business_type: "retail" }));
+    insertLawsuit(ctx.db, lawsuit());
+    const app = createApp(ctx, [matchingModule]);
+    const asA = bearer(ctx, "biz-test-A");
+    // Naming B anywhere in the request changes nothing: the session decides.
+    const sneaky = { ...asA, ...json, "x-curbside-business": "biz-test-B", cookie: "curbside_business=biz-test-B" };
+
+    const feed = (await (await app.request("/v1/feed/near-me?business_id=biz-test-B", { headers: sneaky })).json()) as { business_id: string };
+    expect(feed.business_id).toBe("biz-test-A");
+    const list = (await (await app.request("/v1/checklist?business_id=biz-test-B", { headers: sneaky })).json()) as { business_id: string };
+    expect(list.business_id).toBe("biz-test-A");
+    const stats = (await (await app.request("/v1/stats?business_id=biz-test-B", { headers: sneaky })).json()) as {
+      same_type: { business_type: string };
+    };
+    expect(stats.same_type.business_type).toBe("restaurant");
+
+    await app.request("/v1/checklist?business_id=biz-test-B", {
+      method: "PATCH",
+      headers: sneaky,
+      body: JSON.stringify({ item_key: "issue:parking", checked: true }),
+    });
+    expect(ctx.db.prepare("SELECT business_id FROM checklist_state").all()).toEqual([{ business_id: "biz-test-A" }]);
+  });
+});
+
+describe("cached applicability follows the record", () => {
+  function setup() {
+    const { db } = testContext();
+    insertBusiness(db, profile());
+    const r = insertRule(db, rule({ status: "proposed" }));
+    const s = insertLawsuit(db, lawsuit());
+    runMatching(db, { now: NOW });
+    db.prepare("UPDATE matches SET applicability = ? WHERE record_id = ?").run(JSON.stringify(fakeApplicability(r.id)), r.id);
+    db.prepare("UPDATE matches SET applicability = ? WHERE record_id = ?").run(JSON.stringify(fakeApplicability(s.id)), s.id);
+    const text = (id: string) =>
+      (db.prepare("SELECT applicability FROM matches WHERE record_id = ?").get(id) as { applicability: string | null }).applicability;
+    const updateRule = (next: typeof r) =>
+      db.prepare("UPDATE rule_changes SET status = ?, record = ?, confidence = ? WHERE id = ?").run(next.status, JSON.stringify(next), next.confidence, r.id);
+    return { db, r, s, text, updateRule };
+  }
+
+  it("clears the text when a rule goes from proposed to effective", () => {
+    const { db, r, s, text, updateRule } = setup();
+    updateRule({ ...r, status: "effective", effective_date: "2027-01-01" });
+    const report = runMatching(db, { now: NOW });
+    expect(report.records_changed).toBe(1);
+    expect(text(r.id)).toBeNull();
+    expect(text(s.id)).not.toBeNull();
+  });
+
+  it("clears the text when a lawsuit's content changes", () => {
+    const { db, s, text } = setup();
+    db.prepare("UPDATE lawsuits SET outcome = ? WHERE id = ?").run(JSON.stringify({ status: "settled", source_index: 0 }), s.id);
+    expect(runMatching(db, { now: NOW }).records_changed).toBe(1);
+    expect(text(s.id)).toBeNull();
+  });
+
+  it("keeps the text when only last_seen, first_seen, confidence or sources change", () => {
+    const { db, r, s, text, updateRule } = setup();
+    updateRule({ ...r, confidence: 0.95, sources: [...r.sources, { title: "Another test source", url: "https://example.test/rule/more", publisher: "example.test" }] });
+    db.prepare("UPDATE lawsuits SET last_seen = ?, first_seen = ?, confidence = ? WHERE id = ?").run("2026-12-02T00:00:00Z", "2026-11-01T00:00:00Z", 0.99, s.id);
+    db.prepare("INSERT INTO lawsuit_sources (lawsuit_id, url, title, publisher, link_status) VALUES (?, ?, ?, ?, 'ok')").run(
+      s.id, "https://example.test/suit/more", "Another test source", "example.test",
+    );
+    db.prepare("UPDATE lawsuit_sources SET link_status = 'unchecked' WHERE lawsuit_id = ? AND url = ?").run(s.id, s.sources[0]!.url);
+    const report = runMatching(db, { now: NOW });
+    expect(report.records_changed).toBe(0);
+    expect(text(r.id)).not.toBeNull();
+    expect(text(s.id)).not.toBeNull();
+  });
+
+  it("also resets dashboard_only so the provider gets another try", () => {
+    const { db, r, updateRule } = setup();
+    db.prepare("UPDATE matches SET applicability = NULL, dashboard_only = 1 WHERE record_id = ?").run(r.id);
+    updateRule({ ...r, status: "passed" });
+    runMatching(db, { now: NOW });
+    expect(db.prepare("SELECT dashboard_only FROM matches WHERE record_id = ?").get(r.id)).toEqual({ dashboard_only: 0 });
   });
 });
