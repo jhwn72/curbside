@@ -21,9 +21,9 @@ export function writeDate(iso: string | undefined, tag: string): WrittenDate | u
   };
 }
 
-/** Straight-line miles, or undefined when either location isn't known precisely. */
+/** Straight-line miles, or undefined unless both addresses are known exactly. */
 export function milesAway(profile: BusinessProfile, record: LawsuitRecord): number | undefined {
-  if (record.location_precision === "city") return undefined;
+  if (record.location_precision !== "address") return undefined;
   if (profile.lat == null || profile.lng == null || record.lat == null || record.lng == null) return undefined;
   const rad = (d: number) => (d * Math.PI) / 180;
   const a =

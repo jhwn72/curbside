@@ -123,6 +123,8 @@ test("rule updates are counted in the singular and plural", async () => {
 test("a date the source gives only as a month doesn't gain a made-up day", async () => {
   const { text } = await renderAlertEmail(withSuits("en", { filed_date: "2026-11" }));
   assert.match(text, /in November 2026\./);
+  assert.match((await renderAlertEmail(withSuits("vi", { filed_date: "2026" }))).text, /Vào năm 2026, một/);
+  assert.match((await renderAlertEmail(withSuits("vi", { filed_date: "2026-11" }))).text, /Vào tháng 11 năm 2026, một/);
 });
 
 test("proposed rules are labeled, and can't trigger an instant alert", async () => {
@@ -145,15 +147,67 @@ test("banned phrases are caught in every language, and innocent look-alikes pass
   };
   const banned = [
     "You’re in violation.", "This is a scam.", "Usted está en violación de la ley.", "Es una extorsión.", "Su negocio será demandado.",
-    "Quý vị đang vi phạm luật.", "Quý vị sẽ bị kiện.", "Đây là lừa đảo.", "규정을 위반하고 있습니다.", "소송을 당하게 됩니다.", "사기꾼",
-    "您违反了规定。", "您将会被起诉。", "這是詐騙。", "您的店家會被起訴。",
+    "Quý vị đang vi phạm luật.", "Cơ sở của quý vị đang vi phạm luật.", "Cơ sở của quý vị vi phạm luật.", "Quý vị sẽ bị kiện.", "Đây là lừa đảo.", "규정을 위반하고 있습니다.", "소송을 당하게 됩니다.", "사기꾼",
+    "您违反了规定。", "您将会被起诉。", "這是詐騙。", "您的店家會被起訴。", "您的店家會被提告。", "Your business is in violation.", "Your nail salon is in violation.",
   ];
   const fine = [
     "You told us you sell scampi.", "Su menú tiene camarones scampi.", "Revise si la puerta está en buen estado.",
-    "Một nhà hàng gần quý vị bị kiện về chỗ đậu xe.", "복사기를 사기 전에 카운터 높이를 확인해 보세요.", "您将被告知检查结果。", "附近一家餐廳因停車位問題被起訴。",
+    "Một nhà hàng gần quý vị bị kiện về chỗ đậu xe.", "Nếu cơ sở của quý vị vi phạm, thành phố sẽ gửi thông báo.", "복사기를 사기 전에 카운터 높이를 확인해 보세요.", "您将被告知检查结果。", "附近一家餐廳因停車位問題被提告。", "If your business is in violation, the notice says what to fix.",
   ];
   for (const text of banned) assert.match(problemsWith(text).join(), /contains/, text);
   for (const text of fine) assert.deepEqual(problemsWith(text), [], text);
+});
+
+test("rule titles and summaries are checked for banned phrases too", () => {
+  for (const field of ["title", "summary_plain"] as const) {
+    const input = placeholderInput("weekly");
+    const rule = input.items.find((i) => i.kind === "rule")!;
+    Object.assign(rule.record, { [field]: "Your business is in violation." });
+    assert.match(findProblems(input).join(), /contains "your business is in violation"/, field);
+  }
+});
+
+test("checks can count into their own source list, shown with the record's as one numbered list", async () => {
+  const source = (name: string) => ({ title: `[${name}]`, url: `https://placeholder.invalid/${name}`, publisher: "[publisher]" });
+  const input = withSuits("en", { sources: [source("news"), source("docket")], outcome: { status: "settled", source_index: 1 } });
+  const [{ record, applicability }] = input.items;
+  applicability.checks = [{ text: "[check A]", source_index: 0 }, { text: "[check B]", source_index: 1 }, { text: "[check C]", source_index: 9 }];
+  const own = { applicabilitySources: { [record.id]: [source("rule"), source("docket")] } };
+  const lines = async (options?: typeof own) => flat((await renderAlertEmail(input, options)).text);
+
+  const merged = await lines(own);
+  assert.match(merged, /Settled \[2\] \S+docket/);
+  assert.match(merged, /\[check A\] \[3\] \S+rule \[check B\] \[2\] \S+docket \[check C\] Sources 1 \[news\]/);
+  assert.match(merged, /Sources 1 \[news\] \S+ \[publisher\] 2 \[docket\] \S+ \[publisher\] 3 \[rule\] \S+ \[publisher\] Curbside/);
+  assert.match(await lines(), /\[check A\] \[1\] \S+news \[check B\] \[2\] \S+docket/);
+
+  own.applicabilitySources[record.id][0].url = "javascript:alert(1)";
+  assert.match(findProblems(input, own).join(), /not a web link/);
+});
+
+test("a distance needs an exact address", async () => {
+  for (const location_precision of ["address", "street", "city"] as const) {
+    const input = withSuits("en", { location_precision, lat: 33.8, lng: -118 });
+    Object.assign(input.profile, { lat: 33.81, lng: -118 });
+    assert.equal(/miles from you/.test((await renderAlertEmail(input)).text), location_precision === "address", location_precision);
+  }
+});
+
+test("Outlook for Windows gets a fixed width, its own fonts and separators between issues", async () => {
+  const { html } = await renderAlertEmail(withSuits("en", { issues: ["parking", "restroom"] }));
+  for (const part of ['<!--[if mso]><table role="presentation" align="center" width="600"', "<!--[if mso]></td></tr></table><![endif]-->", "<!--[if mso]><style>", "<!--[if mso]>,<![endif]-->"])
+    assert.ok(html.includes(part), part);
+  assert.doesNotMatch(html, /class="mso-/);
+});
+
+test("headings go in order and every layout table is marked as one", async () => {
+  for (const kind of KINDS) {
+    const { html } = await renderAlertEmail(placeholderInput(kind));
+    const levels = [...html.matchAll(/<h(\d)|aria-level="(\d)"/g)].map((m) => Number(m[1] ?? m[2]));
+    assert.equal(levels[0], 1);
+    levels.forEach((level, i) => assert.ok(!i || level <= levels[i - 1] + 1, `${kind}: ${levels}`));
+    for (const [table] of html.matchAll(/<table[^>]*>/g)) assert.match(table, /role="presentation"/);
+  }
 });
 
 test("a proposed rule never claims an effective date", async () => {
@@ -182,8 +236,7 @@ test("amber marks only suits filed in the last 12 months", async () => {
   assert.ok(!(await html()).includes(color.recentTint));
 });
 
-test("Gmail shows the whole email: a full weekly one stays under its 102 KB limit", async () => {
-  const input = placeholderInput("weekly");
-  input.items = Array.from({ length: 5 }, (_, i) => ({ ...input.items[0], record: { ...input.items[0].record, id: `placeholder-${i}` } }) as (typeof input.items)[number]);
+test("Gmail shows the whole email: five suits with every issue stay under its 102 KB limit", async () => {
+  const input = withSuits("vi", ...Array.from({ length: 5 }, (_, i) => ({ id: `placeholder-${i}`, issues: [...ISSUE_CATEGORIES] })));
   assert.ok(Buffer.byteLength((await renderAlertEmail(input)).html) < 90_000);
 });
