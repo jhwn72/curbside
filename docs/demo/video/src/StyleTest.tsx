@@ -8,6 +8,7 @@ import "./styles.css";
 import { FPS, clamp, ease, prog, rise, spring, window } from "./anim";
 import { MapBackdrop, type Camera } from "./MapBackdrop";
 import { FOLLOWUP, FOLLOWUP_EN, RAMBLE, RAMBLE_EN_FIRST, TILES } from "./profile";
+import { Hook } from "./Hook";
 
 const W = 1920;
 const H = 1080;
@@ -59,116 +60,6 @@ export function StyleTest() {
   );
 }
 
-/* ================= Hook + name card (0 to 22.9 s) ================= */
-
-function Hook({ t }: { t: number }) {
-  // The county drifts slowly under a paper veil; the words carry the scene.
-  const cam: Camera = { lng: -117.86 + t * 0.0012, lat: 33.72, zoom: 10 + t * 0.012 };
-  const push = 1 + t * 0.004; // camera never sits still
-  return (
-    <AbsoluteFill>
-      <div style={{ position: "absolute", inset: 0, filter: "blur(1.5px)", opacity: 0.55 }}>
-        <MapBackdrop camera={cam} width={W} height={H} />
-      </div>
-      <AbsoluteFill style={{ background: "var(--cs-ground)", opacity: 0.62 }} />
-      <AbsoluteFill style={{ transform: `scale(${push})`, display: "grid", placeItems: "center" }}>
-        <Line t={t} a={0.05} b={1.95} size={92}>
-          Imagine a family noodle shop.
-        </Line>
-        <Big t={t} a={2.05} b={4.25} eyebrow="Open for" value="22 years" />
-        <Line t={t} a={4.35} b={5.75} size={92}>
-          Then a lawsuit.
-        </Line>
-        <Stack t={t} a={5.85} b={8.95} top="Over a mirror hung" value="1 inch" bottom="too high." />
-        <Big t={t} a={9.1} b={13.95} value="$4,000+" sub="for one small barrier, under California law" />
-        <Big t={t} a={14.1} b={16.6} value="$15,000" sub="what owners often settle for" />
-        <Stack t={t} a={16.75} b={20.2} top="Immigrant owners are often" value="the last to hear" bottom="the rule." small />
-        <NameCard t={t} a={20.35} />
-      </AbsoluteFill>
-      <div
-        style={{
-          position: "absolute", left: 72, bottom: 56, fontSize: 22, color: "var(--cs-ink-muted)",
-          opacity: window(t, 0.4, 20.2, 0.4),
-        }}
-      >
-        Illustrative example · Unruh Civil Rights Act, Cal. Civil Code §52 and §55.56
-      </div>
-    </AbsoluteFill>
-  );
-}
-
-const center = { position: "absolute", inset: 0, display: "grid", placeItems: "center", textAlign: "center" } as const;
-
-function Line({ t, a, b, size, children }: { t: number; a: number; b: number; size: number; children: string }) {
-  if (t < a - 0.1 || t > b + 0.4) return null;
-  const words = children.split(" ");
-  return (
-    <div style={center}>
-      <div style={{ fontSize: size, fontWeight: 300, letterSpacing: "-0.02em", lineHeight: 1.1 }}>
-        {words.map((w, i) => (
-          <span key={i} style={{ display: "inline-block", marginRight: "0.26em", ...rise(t, a + i * 0.07, { dist: 28, blur: 10, out: b }) }}>
-            {w}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/** Scale cut: a huge figure, with a small line above or below. */
-function Big({ t, a, b, value, eyebrow, sub }: { t: number; a: number; b: number; value: string; eyebrow?: string; sub?: string }) {
-  if (t < a - 0.1 || t > b + 0.4) return null;
-  const grow = 1 + prog(t, a, b, ease) * 0.04;
-  return (
-    <div style={center}>
-      <div style={{ transform: `scale(${grow})` }}>
-        {eyebrow && (
-          <div className="cs-eyebrow" style={{ fontSize: 26, marginBottom: 12, ...rise(t, a, { dist: 16, out: b }) }}>
-            {eyebrow}
-          </div>
-        )}
-        <div style={{ fontSize: 280, fontWeight: 300, letterSpacing: "-0.04em", lineHeight: 1, ...rise(t, a + 0.06, { dur: 0.6, dist: 40, blur: 14, out: b }) }}>
-          {value}
-        </div>
-        {sub && (
-          <div style={{ fontSize: 40, color: "var(--cs-ink-soft)", marginTop: 20, ...rise(t, a + 0.5, { dist: 16, out: b }) }}>
-            {sub}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function Stack({ t, a, b, top, value, bottom, small }: { t: number; a: number; b: number; top: string; value: string; bottom: string; small?: boolean }) {
-  if (t < a - 0.1 || t > b + 0.4) return null;
-  return (
-    <div style={center}>
-      <div>
-        <div style={{ fontSize: 56, fontWeight: 300, color: "var(--cs-ink-soft)", ...rise(t, a, { dist: 18, out: b }) }}>{top}</div>
-        <div style={{ fontSize: small ? 150 : 220, fontWeight: 300, letterSpacing: "-0.035em", lineHeight: 1.05, ...rise(t, a + 0.35, { dur: 0.6, dist: 36, blur: 12, out: b }) }}>
-          {value}
-        </div>
-        <div style={{ fontSize: 56, fontWeight: 300, color: "var(--cs-ink-soft)", ...rise(t, a + 0.75, { dist: 18, out: b }) }}>{bottom}</div>
-      </div>
-    </div>
-  );
-}
-
-function NameCard({ t, a }: { t: number; a: number }) {
-  if (t < a - 0.1) return null;
-  return (
-    <div style={center}>
-      <div>
-        <div style={{ fontSize: 150, fontWeight: 600, letterSpacing: "-0.03em", ...rise(t, a, { dur: 0.6, dist: 30, blur: 12 }) }}>Curbside</div>
-        <div style={{ fontSize: 44, fontWeight: 300, color: "var(--cs-ink-soft)", marginTop: 8, ...rise(t, a + 0.45, { dist: 16 }) }}>
-          Get accessible before the lawsuit.
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /* ================= Beat 2: talk in your own language (22.9 to 46 s) ================= */
 
 // Stage is laid out at the app's 1440 width, then scaled to 1080p and moved by the camera.
@@ -204,7 +95,7 @@ function Talk({ t }: { t: number }) {
   const k = (W / SW) * cam.s;
   const tx = W / 2 - cam.x * k;
   const ty = H / 2 - cam.y * k;
-  const mapCam: Camera = { lng: -117.9897 + (t - 23) * 0.0004, lat: 33.7593, zoom: 13.1 + Math.log2(cam.s) * 0.6 + (t - 23) * 0.006 };
+  const mapCam: Camera = { lng: -117.9873 + (t - 23) * 0.0004, lat: 33.7448, zoom: 13.1 + Math.log2(cam.s) * 0.6 + (t - 23) * 0.006 };
   return (
     <AbsoluteFill style={{ opacity: prog(t, 22.9, 23.25) }}>
       <MapBackdrop camera={mapCam} width={W} height={H} />
