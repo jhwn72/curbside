@@ -1,24 +1,55 @@
 # Alerts
 
-Builds and sends the first alert, instant alerts and the weekly summary. Who owns what is in [docs/JERRY.md](../../../../docs/JERRY.md).
+Writes and sends the first alert, instant alerts and the weekly summary. Who owns what is in [docs/JERRY.md](../../../../docs/JERRY.md).
 
-## Running it
+## Send yourself one test email
 
-```bash
-pnpm install
-pnpm --filter @curbside/emails preview            # templates at http://localhost:3100
-pnpm --filter @curbside/emails preview input.json # the same, with one real AlertEmailInput
-pnpm --filter @curbside/emails dev:alerts         # endpoints and http://localhost:3101/dev/outbox
-pnpm --filter @curbside/emails test
-```
+1. Set these where the server runs. In a Codespace, add them as Codespaces secrets and restart it; on your own machine, put them in `apps/api/.env`.
+   - `RESEND_API_KEY`
+   - `ALERTS_TEST_TO`: your own inbox. Outside production, alerts go nowhere else.
+   - `EMAIL_FROM`: a sender on a domain you verified in Resend. Without it, alerts use `onboarding@resend.dev`, which only delivers to the Resend account owner's inbox.
+2. Start the app, onboard with the `ALERTS_TEST_TO` address and open the sign-in link. If it doesn't arrive, it's at `/dev/outbox`.
+3. Run:
 
-Samples are `[placeholders]`, never made-up records. Nothing here needs a package in `apps/api`.
+   ```bash
+   pnpm --filter @curbside/api script src/alerts/test-email.ts
+   ```
 
-`dev:alerts` sends a real email only when `apps/api/.env` has both `RESEND_API_KEY` and `ALERTS_TEST_TO` (a team inbox). `ALERTS_FROM` sets the sender; without it, Resend's test sender is used, which only delivers to the Resend account owner.
+4. Run it again. It should say the email already went out.
 
-## How it fits together
+It sends that business's real first alert, so it needs at least one stored lawsuit or rule that matches. If there is none, it says so and sends nothing.
 
-- `sendAlert(input, recipient, deps)` in `send.ts` is the one way to send. Call it once per business per run; repeat calls are safe.
-- `createAlertRoutes` in `routes.ts` holds the endpoints. The app passes in `loadAlert`, which turns a session into an `AlertEmailInput` and a recipient.
-- `outbox.ts` creates the `emails` and `email_records` tables in whichever SQLite database it is given.
-- No duplicates: each email has a unique key (first once ever, instant once per Pacific day, weekly once per Pacific week), instant alerts skip records already emailed, and retries resend the stored copy with the same Resend idempotency key. If Resend never confirmed an email within 23 hours, it is marked `needs_review` instead of being sent again.
+## Routes
+
+| Route | What |
+|---|---|
+| `POST /v1/alerts/send-first` | Writes, stores and sends the first alert for the signed-in owner. Returns `{ status, subject, html, text }` |
+| `GET /v1/alerts/preview?kind=instant\|weekly` | The email that would go out now. Sends and stores nothing |
+| `GET`, `POST /v1/alerts/unsubscribe/:token`, `/v1/alerts/delete/:token` | The footer links. Only the `POST` changes anything, because mail scanners open links |
+| `GET /dev/outbox`, `/dev/outbox/:id` | Every stored email, sign-in links included. Not in production |
+
+`send-first` answers 200 with `status` set to `sent`, `duplicate` (written earlier) or `outbox` (saved, not delivered yet). Otherwise:
+
+| Code | `error` | Meaning |
+|---|---|---|
+| 401 | `not_signed_in` | No session, or its business is gone |
+| 404 | `not_ready` | Records matched, but none has an explanation yet |
+| 409 | `email_not_confirmed`, `unsubscribed` | This owner can't be emailed |
+| 422 | `blocked_by_content_rules` | The text broke a product rule |
+
+Outside production, `?business_id=` works in place of a session for the first two routes.
+
+## How it works
+
+- `build.ts` picks the matches. Scores and text come from `src/matching`, and links for the checks from `src/applicability`.
+- `send.ts` is the one way out. It checks the owner and the content, stores the email, then sends the stored copy.
+- `dispatch.ts` holds the jobs. Retries and first alerts run every minute, instant and weekly every 15. Weekly only sends on Mondays from 8am Pacific.
+- `alert_deliveries` is the real delivery state. Core `emails.status` has no value for "handed to Resend, no answer", so those rows say `outbox` there.
+
+## Why nothing goes out twice
+
+- Each email has a unique key: first once ever, instant once per Pacific day, weekly once per Pacific week.
+- Instant alerts skip every record the owner was already emailed about. A rule sent as proposed can be sent once more when it becomes law.
+- Retries send the stored copy with the same Resend idempotency key.
+- Resend forgets keys after 24 hours. An email without a clear answer for 23 hours is held as "needs review" in `/dev/outbox` and never resent.
+- An email that was only saved to the outbox stays there, even if a key is added later. The test script is the one exception.

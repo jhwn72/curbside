@@ -10,13 +10,15 @@ import { dedupeKey, weeklyIsDue, type AlertKind } from "./time.js";
 const MINUTE = 60_000;
 
 /** The web app and the job can ask for the same first alert at once. Sharing the work avoids paying for its text twice. */
-const running = new Map<string, Promise<SendResult>>();
+const running = new WeakMap<AppContext["db"], Map<string, Promise<SendResult>>>();
 
 /** Builds and sends one alert. Text is only written once every free check has passed. */
 export function alertOwner(ctx: AppContext, businessId: string, kind: AlertKind, deps: AlertDeps = {}): Promise<SendResult> {
+  const jobs = running.get(ctx.db) ?? new Map<string, Promise<SendResult>>();
+  running.set(ctx.db, jobs);
   const key = `${kind}:${businessId}`;
-  const current = running.get(key) ?? buildAndSend(ctx, businessId, kind, deps).finally(() => running.delete(key));
-  running.set(key, current);
+  const current = jobs.get(key) ?? buildAndSend(ctx, businessId, kind, deps).finally(() => jobs.delete(key));
+  jobs.set(key, current);
   return current;
 }
 
