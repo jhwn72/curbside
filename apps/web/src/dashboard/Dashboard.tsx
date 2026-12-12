@@ -14,7 +14,7 @@ import { ListView } from "./ListView";
 import { FiltersPanel } from "./FiltersPanel";
 import { SidePanel } from "./SidePanel";
 import { StatsBar } from "./StatsBar";
-import { InboxPreview } from "./InboxPreview";
+import { SourceThreads } from "@/alerts-ui/SourceThreads";
 import { useDashboard, type Load } from "./useDashboard";
 
 export function Dashboard({
@@ -168,7 +168,7 @@ export function Dashboard({
             </a>
           </GlassPanel>
         )}
-        {d.inboxOpen && <InboxPreview near={near} canShow={d.canShow} onShowRecord={d.showRecord} onClose={d.closeInbox} />}
+        {d.inboxOpen && <SourceThreads near={near} profile={profile} canShow={d.canShow} onShowRecord={d.showRecord} onClose={d.closeInbox} />}
         <SidePanel
           signedIn={hasProfile}
           refreshKey={d.refreshKey}
