@@ -1,0 +1,6 @@
+{
+  "name": "curbside",
+  "private": true,
+  "version": "0.0.0",
+  "packageManager": "pnpm@9.15.0"
+}

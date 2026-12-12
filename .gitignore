@@ -1,5 +1,13 @@
 .DS_Store
 node_modules/
-.env
+dist/
 *.log
 .claude/
+# secrets: only apps/api/.env holds keys, never commit it
+.env
+.env.*
+!.env.example
+# local databases
+*.sqlite
+*.sqlite-journal
+*.db
