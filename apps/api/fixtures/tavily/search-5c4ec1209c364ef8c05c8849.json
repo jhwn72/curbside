@@ -1,0 +1,105 @@
+{
+  "provider": "tavily",
+  "operation": "search",
+  "recorded_at": "2026-12-12T20:04:58.823Z",
+  "request": {
+    "query": "demanda ADA discapacidad negocio Orange County Santa Ana",
+    "options": {
+      "includeUsage": true,
+      "startDate": "2024-12-12",
+      "endDate": "2026-12-12",
+      "includeRawContent": "markdown",
+      "maxResults": 8,
+      "topic": "general",
+      "includeDomains": [
+        "laopinion.com",
+        "univision.com",
+        "telemundo52.com"
+      ]
+    }
+  },
+  "response": {
+    "query": "demanda ADA discapacidad negocio Orange County Santa Ana",
+    "responseTime": 0.98,
+    "images": [],
+    "results": [
+      {
+        "title": "In-N-Out jurado otorga $21.1 millones por discriminación por discapacidad – Telemundo 52",
+        "url": "https://www.telemundo52.com/noticias/local/jurado-otorga-21-1-millones-en-caso-de-discriminacion-por-discapacidad-contra-in-n-out/2924251",
+        "content": "Jonathan Williams tenía 15 años cuando solicitó un puesto de asociado de tienda en un restaurante In-N-Out en Foothill Boulevard, en Rancho Cucamonga, en agosto de 2022.\n\nSegún su demanda, Williams tiene una discapacidad derivada de una lesión medular sufrida en la infancia y usa muletas para mantener el equilibrio al caminar. [...] De acuerdo con la primera demanda enmendada, Williams participó en dos entrevistas de trabajo los días 12 y 13 de agosto de 2022, durante las cuales dijo a los gerentes del restaurante que podía realizar las tareas requeridas y que, si era necesario, podía usar una sola muleta. [...] La demanda alegó que un representante de recursos humanos se comunicó con Williams el 16 de agosto para preguntarle sobre su discapacidad. Williams explicó que necesitaba muletas para mantener el equilibrio, que podía usar una muleta mientras trabajaba y que podía desplazarse más lentamente.\n\n### Local\n\n \n\nEl 23 de agosto, se le informó a Williams que la empresa no adaptaría su uso de una muleta, según la demanda.",
+        "rawContent": "![ ](https://media.telemundo52.com/2020/09/IN-N-OUT-THORNTON.jpg?quality=85&strip=all&resize=320%2C180)\n\nUn jurado del condado de San Bernardino otorgó 21.1 millones de dólares a un hombre de 20 años que demandó a In-N-Out Burger, con sede en Irvine, por discriminación por discapacidad, luego de que la empresa retirara una oferta de trabajo cuando él era adolescente, confirmó el domingo su abogado.\n\nEl veredicto, emitido el viernes en Rancho Cucamonga, incluyó 20 millones de dólares en daños punitivos, mientras que el resto correspondió a angustia emocional pasada y futura, informó a City News Service el abogado David P. Myers. Representantes de In-N-Out no respondieron de inmediato a una solicitud de comentarios el sábado.\n\nNoticias California 24/7 en Telemundo 52.\n\n![Mira](https://media.nbcnewyork.com/assets/editorial/national/images/cta-eye-icon-white.png) MIRA AQUÍ GRATIS\n\nJonathan Williams tenía 15 años cuando solicitó un puesto de asociado de tienda en un restaurante In-N-Out en Foothill Boulevard, en Rancho Cucamonga, en agosto de 2022.\n\nSegún su demanda, Williams tiene una discapacidad derivada de una lesión medular sufrida en la infancia y usa muletas para mantener el equilibrio al caminar.\n\nDe acuerdo con la primera demanda enmendada, Williams participó en dos entrevistas de trabajo los días 12 y 13 de agosto de 2022, durante las cuales dijo a los gerentes del restaurante que podía realizar las tareas requeridas y que, si era necesario, podía usar una sola muleta.\n\nSegún la demanda, a Williams se le ofreció el puesto, se le asignó un número de empleado y se le entregó documentación para completar el proceso de incorporación de la empresa. Entre sus funciones previstas estaban tomar y anunciar pedidos, limpiar mesas y trabajar en la ventanilla del autoservicio.\n\nLa demanda alegó que un representante de recursos humanos se comunicó con Williams el 16 de agosto para preguntarle sobre su discapacidad. Williams explicó que necesitaba muletas para mantener el equilibrio, que podía usar una muleta mientras trabajaba y que podía desplazarse más lentamente.\n\n### Local\n\n![](https://media.telemundo52.com/2026/12/53290716192-1080pnbcstations.jpg?quality=85&strip=all) ![](https://media.telemundo52.com/2026/12/53290582061-1080pnbcstations.jpg?quality=85&strip=all)\n\nEl 23 de agosto, se le informó a Williams que la empresa no adaptaría su uso de una muleta, según la demanda.\n\nPosteriormente, Williams demandó a la empresa, alegando discriminación por discapacidad, falta de adaptaciones por su discapacidad, represalias y otras reclamaciones.\n\nSegún un comunicado emitido por The Myers Law Group, el jurado determinó que In-N-Out había discriminado a Williams debido a su discapacidad.\n\n\"In-N-Out es una institución de California\", dijo Myers en el comunicado. \"Es una lástima que haya tratado al Sr. Williams, quien amaba la marca y quería formar parte de su equipo, con un desprecio tan insensible\".\n\nMyers señaló que él y su cliente esperaban que el veredicto impulsara a la empresa a cambiar sus prácticas de contratación.\n\nEl caso fue visto ante un jurado y el juez Jay H. Robinson del Tribunal Superior del Condado de San Bernardino.\n\n*Esta historia fue traducida del inglés con la ayuda de una herramienta de inteligencia artificial generativa. Un editor de Telemundo Los Ángeles revisó la traducción.*",
+        "score": 0.10248422,
+        "id": "f31e42-00",
+        "images": []
+      },
+      {
+        "title": "Familia demanda a ciudad del condado de Orange por muerte a disparos de joven hispano - La Opinión",
+        "url": "https://laopinion.com/2026/06/25/ciudad-del-condado-de-orange-demandada-por-muerte-de-joven-hispano",
+        "content": "Title: Familia demanda a ciudad del condado de Orange por muerte a disparos de joven hispano - La Opinión",
+        "rawContent": null,
+        "score": 0.031738594,
+        "id": "2193e4-01",
+        "images": []
+      },
+      {
+        "title": "In-N-Out deberá pagar más de 21 millones de dólares por discriminar a ...",
+        "url": "https://www.univision.com/noticias/justicia/in-n-out-debera-pagar-mas-de-21-millones-de-dolares-por-discriminar-a-un-joven-con-discapacidad",
+        "content": "El viernes, un jurado concluyó que la cadena discriminó a Williams por su discapacidad, en violación de las leyes que protegen a las personas con discapacidad.",
+        "rawContent": null,
+        "score": 0.031084951,
+        "id": "baeacc-02",
+        "images": []
+      },
+      {
+        "title": "Hallan a abuelo muerto de un disparo en Santa Ana – Telemundo 52",
+        "url": "https://www.telemundo52.com/noticias/local/hallan-a-abuelo-muerto-de-un-disparo-cerca-de-una-licoreria-de-santa-ana/2767293",
+        "content": "Title: Hallan a abuelo muerto de un disparo en Santa Ana – Telemundo 52",
+        "rawContent": null,
+        "score": 0.026305279,
+        "id": "8bd604-03",
+        "images": []
+      },
+      {
+        "title": "Hallan a abuelo muerto de un disparo en Santa Ana – Telemundo 52",
+        "url": "https://www.telemundo52.com/noticias/local/hallan-a-abuelo-muerto-de-un-disparo-cerca-de-una-licoreria-de-santa-ana/2767293?amp=1",
+        "content": "Title: Hallan a abuelo muerto de un disparo en Santa Ana – Telemundo 52",
+        "rawContent": null,
+        "score": 0.023916386,
+        "id": "a0fa47-04",
+        "images": []
+      },
+      {
+        "title": "Exempleado dispara a mujer y luego toma una mortal decisión en Riverside",
+        "url": "https://www.univision.com/local/los-angeles-kmex/suicidio-tiroteo-riverside-exempleado-mujer-estacionamiento",
+        "content": "Un hombre, exempleado de un negocio en la Avenida Columbus de Riverside, disparó a varios empleados y a una mujer, dejándola en estado crítico,",
+        "rawContent": null,
+        "score": 0.0059803296,
+        "id": "7fe01e-05",
+        "images": []
+      },
+      {
+        "title": "ICE y Patrulla Fronteriza al sur de California: Jueza federal prohíbe a ...",
+        "url": "https://www.univision.com/local/los-angeles-kmex/ice-y-patrulla-fronteriza-al-sur-de-california-jueza-federal-prohibe-a-agentes-realizar-detenciones-perfil-racial",
+        "content": "Jueza federal emite orden para prohibir a agentes de ICE y de la Patrulla Fronteriza realizar detenciones por perfil racial al sur de California.",
+        "rawContent": null,
+        "score": 0.003004343,
+        "id": "583234-06",
+        "images": []
+      },
+      {
+        "title": "Alerta de vientos en Los Ángeles: ráfagas de hasta 60 mph y posibles ...",
+        "url": "https://www.univision.com/local/los-angeles-kmex/alerta-vientos-los-angeles-rafagas-60-mph-posibles-cortes-electricidad",
+        "content": "El Servicio de Meteorología Nacional emitió un aviso de viento para Los Ángeles y Ventura con ráfagas de hasta 60 mph. Descubre qué zonas están afectadas y",
+        "rawContent": null,
+        "score": 0.002434382,
+        "id": "7bbcd8-07",
+        "images": []
+      }
+    ],
+    "answer": null,
+    "requestId": "d44cde01-bf13-4115-838f-e4e6236718fe",
+    "usage": {
+      "credits": 1
+    }
+  }
+}

@@ -61,16 +61,20 @@ export class Geocoder {
     const cached = this.db
       .prepare("SELECT lat, lng, display_name, provider FROM geocode_cache WHERE normalized_address = ?")
       .get(key) as { lat: number | null; lng: number | null; display_name: string | null; provider: string } | undefined;
+    const call = { provider: "geocoder", operation: this.settings.provider, request: { address: key } };
     if (cached) {
-      return cached.lat === null || cached.lng === null
-        ? null
-        : { lat: cached.lat, lng: cached.lng, display_name: cached.display_name ?? undefined, provider: cached.provider };
+      const hit: GeocodeResult | null =
+        cached.lat === null || cached.lng === null
+          ? null
+          : { lat: cached.lat, lng: cached.lng, display_name: cached.display_name ?? undefined, provider: cached.provider };
+      // A geocode_cache hit never reaches the runtime, so record mode saves the fixture here
+      // (otherwise addresses geocoded before a recording run would be missing offline).
+      this.runtime.saveFixture(call, hit);
+      return hit;
     }
 
     const { value } = await this.runtime.call<GeocodeResult | null>({
-      provider: "geocoder",
-      operation: this.settings.provider,
-      request: { address: key },
+      ...call,
       ttlHours: 0, // geocode_cache is the cache
       live: async () => ({ value: await this.lookup(key) }),
     });

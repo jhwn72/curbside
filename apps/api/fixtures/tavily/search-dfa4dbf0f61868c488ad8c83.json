@@ -1,0 +1,65 @@
+{
+  "provider": "tavily",
+  "operation": "search",
+  "recorded_at": "2026-12-12T20:07:30.137Z",
+  "request": {
+    "query": "CASp inspection qualified defendant statutory damages construction-related accessibility claim Civil Code",
+    "options": {
+      "includeUsage": true,
+      "searchDepth": "advanced",
+      "maxResults": 4,
+      "includeDomains": [
+        "leginfo.legislature.ca.gov",
+        "dgs.ca.gov"
+      ]
+    }
+  },
+  "response": {
+    "query": "CASp inspection qualified defendant statutory damages construction-related accessibility claim Civil Code",
+    "responseTime": 0.01,
+    "images": [],
+    "results": [
+      {
+        "title": "CASp Property Inspection - DGS",
+        "url": "https://www.dgs.ca.gov/casp",
+        "content": "**What are the “qualified defendant” status benefits?** You can retain the services of a CASp at any time; however, “qualified defendant” status is only provided if you receive an inspection of your existing facility, a report from a CASp, and have a compliance schedule in place before a construction-related accessibility claim is filed. * State that a CASp inspection report prepared according to the Construction-Related Accessibility Standards Compliance Act (CRASCA, Civil Code §55.51-55.545) will be provided. **What should I look for in a CASp inspection report?** A CASp inspection report prepared according to the Construction-Related Accessibility Standards Compliance Act (CRASCA, Civil Code §55.51-55.545) must have specific required content in order to offer a “qualified defendant” status. A Certificate is required to be issued to you with a CASp inspection report whether or not your facility is determined to meet applicable construction-related accessibility standards. ### CASp Inspected Businesses Facilities on this list purport to have been inspected by a Certified Access Specialist (CASp) and possess a report in accordance with Construction-Related Accessibility Standards Compliance Act (CRASCA, Civil Code Section 55.53). #### CASP INSPECTED NOTICES REPORT * _\\_DSA 610: Notice of Access Inspection and 120-Day Grace Period (XLSX)\\_ Updated 05/26/25_ #### BACKGROUND Pursuant to California Civil Code Section 55.56, as amended by Senate Bill 269 (Chapter 13, Statutes of 2016), these businesses may qualify for a 120-day grace period after the Certified Access Specialist (CASp) inspection, during which the business or property owner is not liable for minimum statutory damages in a construction-related accessibility claim, with respect to any violations noted in the CASp inspection report. A Certificate is required to be issued to you with a CASp inspection report whether or not your facility is determined to meet applicable construction-related accessibility standards. Having a CASp inspection and possession of a CASp inspection report prepared according to the Construction-Related Accessibility Standards Compliance Act will offer you the legal benefits of a “qualified defendant” and may, if you are eligible, offer you a grace period from liability for statutory damages of those violations identified in the report while you are making improvements, and may reduce your liability from statutory damages for future claims that may be filed on the inspected area.",
+        "rawContent": null,
+        "score": 0.8547634,
+        "id": "2c2260-00",
+        "images": []
+      },
+      {
+        "title": "CASp Best Practices Manual",
+        "url": "https://www.dgs.ca.gov/-/media/Divisions/DSA/Publications/casp/CASp1_Manual2024.pdf",
+        "content": "# I. INSPECTION REPORTS\n## Inspection Reports Issued According to CRASCA\nAs stipulated in CRASCA, an inspection report issued according to Civil Code section 55.53 provides \"qualified defendant\" status only if the client has not yet been served a summons and complaint of a construction-related accessibility claim for the subject property requiring inspection. In addition, because the legal benefit offered by an inspection report issued according to CRASCA is established in California law, the \"qualified defendant\" status is recognized only in the California Court system and not in the United States Federal Court system. [...] \n## APPLICABLE DEFINITIONS\nNotwithstanding any other law, upon being served with a summons and complaint asserting a construction-related accessibility claim, a “qualified defendant” may request a court stay and early evaluation conference in the proceedings of that claim prior to, or simultaneous with, that defendant's responsive pleading or other initial appearance in the action that includes the claim.\n\n### CRASCA LEGAL BENEFITS\n\nCivil Code section 55.54 offers a 90-day court stay and early evaluation conference to a business/facility owner who is a “qualified defendant.”\n\n### REDUCED LIABILITY FOR MINIMUM STATUTORY DAMAGES\n\nCivil Code section 55.56 provides for a reduction in the amount of liability for statutory damages by the owner who holds an inspection report issued according to CRASCA. [...] \n## PROTECTION FROM LIABILITY FOR MINIMUM STATUTORY DAMAGES\nCivil Code section 55.56(g)(3)(A) states: A defendant shall not be liable for minimum statutory damages in a construction-related accessibility claim, with respect to a violation noted in a report by a CASp, for a period of 120 days following the date of the inspection if the defendant demonstrates compliance with each of the following:\n1. The defendant is a business that, as of the date of inspection, has employed 50 or fewer employees on average over the past three years, or for the years it has been in existence if less than three years.\n2. The structure or area of the alleged violation was the subject of an inspection report indicating “Inspected by a CASp.”",
+        "rawContent": null,
+        "score": 0.8478391259146715,
+        "id": "159add-01",
+        "images": []
+      },
+      {
+        "title": "CCDA Legislative Status Report on Thursday, April 2, 2026",
+        "url": "https://www.dgs.ca.gov/-/media/Divisions/CCDA/Tabs/Meetings/2026-Meetings/Legislative/April-29/Item-5_CCDA-Legislative-Bill-Reporting_Legislative-Com_04-29-2026.pdf",
+        "content": "# Current Text: Amended: 05/12/2025\nCurrent law authorizes the assessment of statutory damages under these provisions based on each particular occasion that the plaintiff was denied full and equal access, as specified, not upon the number of violations of construction-related accessibility standards. Current law prohibits a defendant from being liable for minimum statutory damages in a construction-related accessibility claim, with respect to a violation noted in a report by a certified access specialist (CASp), for a period of 120 days following the date of the inspection if the defendant demonstrates compliance with each of specified requirements. [...] This bill would establish, until January 1, 2034, the Small Business Right to Cure Program and would prohibit a defendant who qualifies for the program from being liable for minimum statutory damages for any construction-related accessibility claim for a period of 6 years following a CASp report, as provided. To qualify for the program, the bill would require the defendant to demonstrate specified conditions, among others, that the defendant has posted, as provided, both the CASp inspection notice and a Notice of Participation in the Small Business Right to Cure Program, as defined.\n\n5",
+        "rawContent": null,
+        "score": 0.8208125383247995,
+        "id": "96cda7-02",
+        "images": []
+      },
+      {
+        "title": "California Code, CIV 55.54.",
+        "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&sectionNum=55.54.",
+        "content": "FURTHER, if you are a defendant described above (with a CASp inspection report or with new construction after January 1, 2008), and, to the best of your knowledge, there have been no modifications or alterations completed or commenced since the CASp report or building department approval of the new construction or improvement that impacted compliance with construction-related accessibility standards with respect to the plaintiff’s claim, your liability for minimum statutory damages may be reduced to $1,000 for each offense, unless the violation was intentional, and if all construction-related accessibility violations giving rise to the claim are corrected within 60 days of being served with this complaint. [...] (c) (1) An application for an early evaluation conference and stay by a qualified defendant shall include a signed declaration that states both of the following:\n\n(A) The site identified in the complaint has been CASp-inspected or meets applicable standards, or is CASp determination pending or has been inspected by a CASp, and if the site is CASp-inspected or meets applicable standards, there have been no modifications completed or commenced since the date of inspection that may impact compliance with construction-related accessibility standards to the best of the defendant’s knowledge. [...] (A) An itemized list of specific conditions on the subject premises that are the basis of the claimed violations of construction-related accessibility standards in the plaintiff’s complaint.\n\n(B) The amount of damages claimed.\n\n(C) The amount of attorney’s fees and costs incurred to date, if any, that are being claimed.\n\n(D) Any demand for settlement of the case in its entirety.\n\n(e) (1) A party failing to comply with any court order may be subject to court sanction at the court’s discretion.\n\n(2) (A) The court shall lift the stay when the defendant has failed to file and serve the CASp inspection report prior to the early evaluation conference and has failed also to produce the report at the time of the early evaluation conference, unless the defendant shows good cause for that failure.",
+        "rawContent": null,
+        "score": 0.8004417644510451,
+        "id": "30cfa7-03",
+        "images": []
+      }
+    ],
+    "answer": null,
+    "requestId": "93ecc93e-53d8-4225-b789-da35ec9791e3",
+    "usage": {
+      "credits": 2
+    }
+  }
+}

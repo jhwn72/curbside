@@ -48,6 +48,15 @@ export function Onboarding({
   const [speechLang, setSpeechLang] = useState<string>(navigator.language || defaultSpeech);
   const speech = useSpeech(speechLang, setText);
   const listening = speech.status === "listening";
+  // The speech language is only a hint for voice-typed text. Typed text goes without it, so the
+  // request (and its cache key / recorded fixture) depends on the words alone.
+  const [spoke, setSpoke] = useState(false);
+  useEffect(() => {
+    if (listening) setSpoke(true);
+  }, [listening]);
+  useEffect(() => {
+    if (!text.trim()) setSpoke(false);
+  }, [text]);
 
   const consume = async (events: AsyncIterable<ExtractEvent>) => {
     let acc: PartialProfile = {};
@@ -97,7 +106,7 @@ export function Onboarding({
     setTooShort(false);
     const signal = begin();
     try {
-      const res = await startExtract(text.trim(), speechLang, signal);
+      const res = await startExtract(text.trim(), spoke ? speechLang : undefined, signal);
       if (res.state !== "ok") {
         setPhase("empty");
         setStatus(res.state === "error" ? "error" : res.state);

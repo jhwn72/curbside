@@ -1,7 +1,7 @@
 {
   "provider": "claude",
   "operation": "structured:record_business_profile",
-  "recorded_at": "2026-12-12T19:38:49.160Z",
+  "recorded_at": "2026-12-12T20:07:19.664Z",
   "request": {
     "params": {
       "model": "claude-sonnet-5-5",

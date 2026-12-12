@@ -1,0 +1,117 @@
+{
+  "provider": "tavily",
+  "operation": "search",
+  "recorded_at": "2026-12-12T20:04:58.833Z",
+  "request": {
+    "query": "Top Ten Alleged Construction-Related Disability Access Violations",
+    "options": {
+      "includeUsage": true,
+      "includeDomains": [
+        "dgs.ca.gov"
+      ],
+      "maxResults": 10
+    }
+  },
+  "response": {
+    "query": "Top Ten Alleged Construction-Related Disability Access Violations",
+    "responseTime": 0.51,
+    "images": [],
+    "results": [
+      {
+        "title": "Top Ten Alleged Construction-Related Disability Access Violations July through December2022",
+        "url": "https://www.dgs.ca.gov/CCDA/Resources/Page-Content/California-Commission-on-Disability-Access-Resources-List-Folder/Top-Ten-Alleged-Construction-Related-Violations-for-July-Dec2022",
+        "content": "# Top Ten Alleged Construction-Related Disability Access Violations: July through December 2022\nFriday, July 01, 2022 – Saturday, December 31, 2022\n|  |  |  |  |\n| --- | --- | --- | --- |\n| ­­­­-­­Rank | Violation | Total Number of Violations | Percent of Total |\n| 1 | Access to Goods, Support, Services, and Equipment: Surface heights and space requirements for counters, tables, bars, or seating are not compliant. | 488 | 17% |\n| 2 | Parking: Existing spaces are non-compliant (e.g., excessive slopes/cross-slopes, improper dimensions, striping, etc.). | 362 | 13% | [...] \n| ­4 | Path of Travel- Exterior: Vertical transitions (ramps and/or stairs) are not compliant (e.g., excessive slope/cross-slope; landings are non-compliant, lack of guardrails and/or wheel guard, etc.). | 240 | 9% |\n| 5 | Path of Travel- Interior: Path of travel is not accessible (e.g., non-compliant surfaces, excessive slope/cross-slope, circulation aisles are too narrow, etc.). | 194 | 7% | [...] \n| 6 | Parking: Van-accessible and/or loading zones are non-compliant or non-existent. | 144 | 5% |\n| 7 | Parking: Designated accessible directional and/or parking signage is missing or non-compliant. | 129 | 5% |\n| 8 | Toilet, Lavatory, and Bathing Facilities: Access height/clearance of counters is non-compliant, plumbing not sufficiently covered or not located properly. | 113 | 4% |",
+        "rawContent": null,
+        "score": 0.765418,
+        "id": "697cc3-00",
+        "images": []
+      },
+      {
+        "title": "Top Ten Alleged Construction-Related Disability Access Violations July through December 2023",
+        "url": "https://www.dgs.ca.gov/CCDA/Resources/Page-Content/California-Commission-on-Disability-Access-Resources-List-Folder/Top-Ten-Alleged-Construction-Related-Disability-Access-Violations-July-through-December-2023",
+        "content": "# Top Ten Alleged Construction-Related Disability Access Violations July through December 2023\nSaturday, July 01, 2023 – Sunday, December 31, 2023\n|  |  |  |\n|---|---|---|\n| Rank | Violation Description | Total Number of Violations |\n| 1 | Parking: Existing spaces are non-compliant (e.g., excessive slopes/cross-slopes, improper dimensions, striping, etc.). | 925 |\n| 2 | Access to Goods, Support, Services, and Equipment: Surface heights and space requirements for counters, tables, bars, or seating are not compliant. | 721 | [...] \n| 4 | Path of Travel – Exterior: Routes to and from parking lot or public right of way are not accessible (e.g., non-compliant surfaces, excessive slope/cross-slope, lack of detectable warnings, not protected from traffic, etc.). | 615 |\n| 5 | Parking: Designated accessible directional and/or parking signage is missing or non-compliant. | 472 | [...] \n| 8 | Path of Travel- Exterior: Doors are not accessible (e.g. the thresholds, handles, pulls, latches, locks, or clearances are non-compliant). | 239 |\n| 9 | Path of Travel – Interior: Objects projecting into accessible path of travel (e.g., a rack, display, or boxes placed in the aisle). | 224 |\n| 10 | Parking: Van-accessible and/or loading zones are non-compliant or non-existent. | 170 |\n| Total: |  | 4,607 |",
+        "rawContent": null,
+        "score": 0.7643643,
+        "id": "33224a-01",
+        "images": []
+      },
+      {
+        "title": "Top Ten Alleged Construction-Related Disability Access Violations January through June 2025",
+        "url": "https://www.dgs.ca.gov/CCDA/Resources/Page-Content/California-Commission-on-Disability-Access-Resources-List-Folder/Top-Ten-Alleged-Construction-Related-Disability-Access-Violations-January-through-June-2025",
+        "content": "# Top Ten Alleged Construction-Related Disability Access Violations January through June 2025\nWednesday, January 01, 2025 – Monday, June 30, 2025\n|  |  |  |\n|---|---|---|\n| Rank | Violation Description | Total Selected |\n| 1 | Parking: Existing spaces are non-compliant (e.g., excessive slopes/cross-slopes, improper dimensions, striping, etc.). | 782 |\n| 2 | Path of Travel- Exterior: Routes to and from parking lot or public right of way are not accessible (e.g., non-compliant surfaces, excessive slope/cross-slope, lack of detectable warnings, not protected from traffic, etc.). | 692 | [...] \n| 3 | Access to Goods, Support, Services and Equipment: Surface heights and space requirements for counters, tables, bars, or seating are not compliant. | 588 |\n| 4 | Path of Travel - Exterior: Vertical transitions (ramps and/or stairs) are not compliant (e.g., excessive slope/cross-slope; landings are non-compliant, lack of guardrails and/or wheel guard, etc.). | 500 | [...] \n| 9 | Websites: Hyperlinks not meaningful on website. (e.g., link's purpose can't be inferred by link text, not clear links with same text go different places, external hyperlink doesn't say it leaves page, etc.) | 408 |\n| 10 | Path of Travel - Exterior: Doors are not accessible (e.g. the thresholds, handles, pulls, latches, locks, or clearances are non-compliant). | 331 |\n| Total: |  | 5047 |",
+        "rawContent": null,
+        "score": 0.7636601,
+        "id": "2935c2-02",
+        "images": []
+      },
+      {
+        "title": "Top Ten Alleged Construction-Related Disability Access Violations January through June 2024",
+        "url": "https://www.dgs.ca.gov/CCDA/Resources/Page-Content/California-Commission-on-Disability-Access-Resources-List-Folder/Top-Ten-Alleged-Construction-Related-Disability-Access-Violations-January-through-June-2024",
+        "content": "# Top Ten Alleged Construction-Related Disability Access Violations January through June 2024\nMonday, January 01, 2024 – Sunday, June 30, 2024\n|  |  |  |\n|---|---|---|\n| Rank | Violation Description | Total Selected |\n| 1 | Parking: Existing spaces are non-compliant (e.g., excessive slopes/cross-slopes, improper dimensions, striping, etc.). | 1,122 |\n| 2 | Path of Travel- Exterior: Routes to and from parking lot or public right of way are not accessible (e.g., non-compliant surfaces, excessive slope/cross-slope, lack of detectable warnings, not protected from traffic, etc.). | 751 | [...] \n| 5 | Access to Goods, Support, Services and Equipment: Surface heights and space requirements for counters, tables, bars, or seating are not compliant. | 558 |\n| 6 | Websites: Hyperlinks not meaningful on website. (e.g., link's purpose can't be inferred by link text, not clear links with same text go different places, external hyperlink doesn't say it leaves page, etc.) | 542 | [...] \n| 6 | Path of Travel- Exterior: Vertical transitions (ramps and/or stairs) are not compliant (e.g., excessive slope/cross-slope; landings are non-compliant, lack of guardrails and/or wheel guard, etc.). | 542 |\n| 7 | Websites: Navigation order is not logical on website. (e.g., navigation order of links, form elements, etc. is not logical and intuitive, etc.) | 539 |",
+        "rawContent": null,
+        "score": 0.7634837,
+        "id": "d021e3-03",
+        "images": []
+      },
+      {
+        "title": "Top Ten Alleged Construction-Related Disability Access Violations January through June 2023",
+        "url": "https://www.dgs.ca.gov/CCDA/Resources/Page-Content/California-Commission-on-Disability-Access-Resources-List-Folder/Top-Ten-Alleged-Construction-Related-Disability-Access-Violations-January-through-June-2023",
+        "content": "# Top Ten Alleged Construction-Related Disability Access Violations January through June 2023\nSunday, January 01, 2023 – Friday, June 30, 2023\n|  |  |  |\n|---|---|---|\n| Rank | Violation Description | Total Number of Violations |\n| 1 | Access to Goods, Support, Services, and Equipment: Surface heights and space requirements for counters, tables, bars, or seating are not compliant. | 846 |\n| 2 | Parking: Existing spaces are non-compliant (e.g., excessive slopes/cross-slopes, improper dimensions, striping, etc.). | 641 | [...] \n| 6 | Parking: Designated accessible directional and/or parking signage is missing or non-compliant. | 294 |\n| 7 | Access to Goods, Support, Services, and Equipment: Website inaccessibility. | 242 |\n| 8 | Path of Travel- Exterior: Doors are not accessible (e.g. the thresholds, handles, pulls, latches, locks, or clearances are non-compliant). | 234 | [...] \n| 9 | Parking: Van-accessible and/or loading zones are non-compliant or non-existent. | 170 |\n| 10 | Access to Goods, Support, Services, and Equipment: Access height/clearance of counters is non-compliant, plumbing not sufficiently covered or not located properly. | 146 |\n| Total: |  | 3,795 |",
+        "rawContent": null,
+        "score": 0.7627777,
+        "id": "ac445c-04",
+        "images": []
+      },
+      {
+        "title": "Top Ten Alleged Construction-Related Disability Access Violations July through December 2025",
+        "url": "https://www.dgs.ca.gov/CCDA/Resources/Page-Content/California-Commission-on-Disability-Access-Resources-List-Folder/Top-Ten-Alleged-Construction-Related-Disability-Access-Violations-July-through-December-2025",
+        "content": "# Top Ten Alleged Construction-Related Disability Access Violations July through December 2025\nTuesday, July 01, 2025 – Wednesday, December 31, 2025\n|  |  |  |\n| --- | --- | --- |\n| Rank | Violation Description | Total Selected |\n| 1 | Parking: Existing spaces are non-compliant (e.g., excessive slopes/cross-slopes, improper dimensions, striping, etc.). | 668 |\n| 2 | Access to Goods, Support, Services, and Equipment: Surface heights and space requirements for counters, tables, bars, or seating are not compliant. | 631 | [...] \n| 6 | Parking: Designated accessible directional and/or parking signage is missing or non-compliant. | 560 |\n| 7 | Website: Text alternatives were not provided for non-text content on website. (e.g., alt text for images and form buttons were not provided, text labels for form inputs were not provided, etc.) | 556 | [...] \n| 8 | Website: Hyperlinks not meaningful on website. (e.g., link's purpose can't be inferred by link text, not clear links with same text go different places, external hyperlink doesn't say it leaves page, etc.) | 553 |\n| 9 | Path of Travel - Exterior: Doors are not accessible (e.g. the thresholds, handles, pulls, latches, locks, or clearances are non-compliant). | 405 |",
+        "rawContent": null,
+        "score": 0.7611836,
+        "id": "ad3843-05",
+        "images": []
+      },
+      {
+        "title": "Top-Ten-Alleged-Construction-Related-Disability-Access-Violations- January-through-June-2026",
+        "url": "https://www.dgs.ca.gov/CCDA/Resources/Page-Content/California-Commission-on-Disability-Access-Resources-List-Folder/Top-Ten-Alleged-Construction-Related-Disability-Access-Violations--January-through-June-2026",
+        "content": "# Top Ten Alleged Construction-Related Disability Access Violations January Through June 2026\nThursday, January 1, 2026 – Tuesday, June 30, 2026\n|  |  |  |\n|---|---|---|\n| Rank | Violation Description | Total Selected |\n| 1 | Access to Goods, Support, Services and Equipment: Surface heights and space requirements for counters, tables, bars, or seating are not compliant. | 561 |\n| 2 | Parking: Existing spaces are non-compliant (e.g., excessive slopes/cross-slopes, improper dimensions, striping, etc.). | 537 | [...] \n| 7 | Parking: Designated accessible directional and/or parking signage is missing or non-compliant. | 429 |\n| 8 | Websites: Hyperlinks not meaningful on website. (e.g., link's purpose can't be inferred by link text, not clear links with same text go different places, external hyperlink doesn't say it leaves page, etc.) | 344 | [...] \n| 9 | Path of Travel- Interior: Path of Travel - Interior: Path of travel is not accessible (e.g., non-compliant surfaces, excessive slope/cross-slope, circulation aisles are too narrow, etc.). | 303 |\n| 10 | Parking: Van-accessible and/or loading zones are non-compliant or non-existent. | 264 |\n| Total: |  | 4,277 |",
+        "rawContent": null,
+        "score": 0.76100606,
+        "id": "c0b5f7-06",
+        "images": []
+      },
+      {
+        "title": "Top Ten Alleged Construction-Related Disability Access Violations July to December 2024",
+        "url": "https://www.dgs.ca.gov/CCDA/Resources/Page-Content/California-Commission-on-Disability-Access-Resources-List-Folder/Top-Ten-Alleged-Construction-Related-Disability-Access-Violations-July-to-December-2024",
+        "content": "# Top Ten Alleged Construction-Related Disability Access Violations July to December 2024\nMonday, July 01, 2024 – Tuesday, December 31, 2024\n|  |  |  |\n| --- | --- | --- |\n| Rank | Violation Description | Total Selected |\n| 1 | Parking: Existing spaces are non-compliant (e.g., excessive slopes/cross-slopes, improper dimensions, striping, etc.). | 633 |\n| 2 | Access to Goods, Support, Services and Equipment: Surface heights and space requirements for counters, tables, bars, or seating are not compliant. | 477 | [...] \n| 3 | Path of Travel - Exterior: Routes to and from parking lot or public right of way are not accessible (e.g., non-compliant surfaces, excessive slope/cross-slope, lack of detectable warnings, not protected from traffic, etc.). | 446 |\n| 4 | Parking: Designated accessible directional and/or parking signage is missing or non-compliant. | 374 | [...] \n| 9 | Websites: Hyperlinks not meaningful on website. (e.g., link's purpose can't be inferred by link text, not clear links with same text go different places, external hyperlink doesn't say it leaves page, etc.) | 281 |\n| 10 | Parking: Van-accessible and/or loading zones are non-compliant or non-existent. | 257 |\n| Total: | 3,707 |",
+        "rawContent": null,
+        "score": 0.7574357,
+        "id": "2afde4-07",
+        "images": []
+      },
+      {
+        "title": "Top Ten Alleged Construction-Related Disability Access Violations July through December2022",
+        "url": "https://www.dgs.ca.gov/en/CCDA/Resources/Page-Content/California-Commission-on-Disability-Access-Resources-List-Folder/Top-Ten-Alleged-Construction-Related-Violations-for-July-Dec2022",
+        "content": "# Top Ten Alleged Construction-Related Disability Access Violations: July through December 2022\nFriday, July 01, 2022 – Saturday, December 31, 2022\n|  |  |  |  |\n| --- | --- | --- | --- |\n| 9 | Path of Travel- Exterior: Accessible path of travel is too far away or segregated from the main public entry. | 113 | 4% |\n| 10 | Path of Travel- Exterior: Doors are not accessible (e.g., the thresholds, handles, pulls, latches, locks, or clearances are non-compliant). | 92 | 3% | [...] \n­­­­-­­Rank\n\nViolation\n\nTotal Number of Violations\n\nPercent of Total\n\n1\n\nAccess to Goods, Support, Services, and Equipment: Surface heights and space requirements for counters, tables, bars, or seating are not compliant.\n\n488\n\n17%\n\n2\n\nParking: Existing spaces are non-compliant (e.g., excessive slopes/cross-slopes, improper dimensions, striping, etc.).\n\n362\n\n13%\n\n3 [...] 129\n\n5%\n\n8\n\nToilet, Lavatory, and Bathing Facilities: Access height/clearance of counters is non-compliant, plumbing not sufficiently covered or not located properly.\n\n113\n\n4%\n\n9\n\nPath of Travel- Exterior: Accessible path of travel is too far away or segregated from the main public entry.\n\n113\n\n4%\n\n10\n\nPath of Travel- Exterior: Doors are not accessible (e.g., the thresholds, handles, pulls, latches, locks, or clearances are non-compliant).\n\n92\n\n3%",
+        "rawContent": null,
+        "score": 0.74372685,
+        "id": "b819b1-08",
+        "images": []
+      },
+      {
+        "title": "Top Ten Alleged Construction-Related Disability Access Violations January through June 2022",
+        "url": "https://www.dgs.ca.gov/CCDA/Resources/Page-Content/California-Commission-on-Disability-Access-Resources-List-Folder/Top-Ten-Alleged-Construction-Related-Violations-for-2022",
+        "content": "# Top Ten Alleged Construction-Related Disability Access Violations: January through June 2022\nSaturday, January 01, 2022 – Thursday, June 30, 2022\n\nRank\n\nViolation Description\n\nTotal Number of Violations\n\nPercent of Total\n\n1\n\nParking: Existing spaces are non- compliant (e.g., excessive slopes/cross- slopes, improper dimensions, striping, etc.).\n\n658\n\n21%\n\n2\n\nPath of Travel - Exterior: Routes to and from parking lot or public right of way are not accessible.\n\n433\n\n14%\n\n3 [...] \n\nAccess to Goods, Support, Services, and Equipment: Surface heights and space requirements for counters, tables, bars, or seating are not compliant.\n\n355\n\n11%\n\n4\n\nPath of Travel - Exterior: Vertical transitions (ramps and/or stairs) are not compliant (e.g., excessive slope/cross- slope; landings are non-compliant, lack\n\nof guardrails and/or wheel guard, etc.).\n\n239\n\n8%\n\n5\n\nParking: Van-accessible and/or loading zones are non-compliant or non-existent.\n\n191\n\n6%\n\n6 [...] \n\nPath of Travel - Exterior: Accessible path of travel is too far away or segregated from the main public entry.\n\n164\n\n5%\n\n7\n\nParking: Designated accessible directional and/or parking signage is missing or non-compliant.\n\n134\n\n4%\n\n8\n\nPath of Travel - Interior: Path of travel is not accessible (e.g., non-compliant surfaces, excessive slope/cross-slope, circulation aisles are too narrow, etc.).\n\n132\n\n4%\n\n9",
+        "rawContent": null,
+        "score": 0.74279505,
+        "id": "501fcd-09",
+        "images": []
+      }
+    ],
+    "answer": null,
+    "requestId": "bb7d3610-ece8-4623-9e42-0cd13daacce8",
+    "usage": {
+      "credits": 1
+    }
+  }
+}

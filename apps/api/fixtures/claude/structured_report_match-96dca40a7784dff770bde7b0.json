@@ -1,0 +1,153 @@
+{
+  "provider": "claude",
+  "operation": "structured:report_match",
+  "recorded_at": "2026-12-12T20:04:54.553Z",
+  "request": {
+    "params": {
+      "model": "claude-sonnet-5-5",
+      "max_tokens": 800,
+      "system": "You match a federal court docket to a public business listing. Source 1 is the docket from CourtListener (a disability-access lawsuit filed in the Santa Ana division of the Central District of California). Sources 2 and up are web search results.\nDecide whether one result is clearly a listing for one of the sued businesses: the business's own website, or a directory listing (Yelp, Google, TripAdvisor, Yellow Pages, a chain's store locator) for that business at a specific place.\nRules:\n- The listing must name the business with the same distinctive words as a defendant in source 1 (a trade name matching the legal name without \"Inc\"/\"LLC\" is fine). A similar but different name is not a match.\n- Many businesses share names. If more than one location or business could fit, or nothing ties the listing to this defendant beyond a common name, set ambiguous=true.\n- Landlords, shopping centers and property owners named in the case are not the business. Court, case-tracker, news and company-registry pages are not listings.\n- Quote text exactly as it appears in the listing. Never invent an address or city; if the listing shows no location, match=false.\n- Orange County, California cities include Anaheim, Santa Ana, Irvine, Huntington Beach, Garden Grove, Westminster, Fullerton, Costa Mesa, Orange, Tustin, Buena Park, Placentia, Yorba Linda, Mission Viejo, Lake Forest, Newport Beach, Laguna Niguel, San Clemente and others. Report the city as the listing shows it even if it is outside Orange County.\nUse the report_match tool.\n\nAnswer only by calling the `report_match` tool exactly once. Do not reply with plain text.",
+      "tools": [
+        {
+          "name": "report_match",
+          "description": "Report whether a search result is a listing for one of the sued businesses",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "match": {
+                "type": "boolean",
+                "description": "True only if one listing clearly is one of the sued businesses (not a namesake elsewhere, not its landlord or shopping center) and shows where it is"
+              },
+              "source": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Index of that listing (2 or higher); 0 if no match"
+              },
+              "page_kind": {
+                "type": "string",
+                "enum": [
+                  "business_site",
+                  "directory_listing",
+                  "registry",
+                  "news_or_legal",
+                  "property_or_landlord",
+                  "other"
+                ]
+              },
+              "defendant": {
+                "type": "string",
+                "description": "The defendant name, exactly as in source 1, that the listing is for"
+              },
+              "business_name": {
+                "type": "string",
+                "description": "The business name as the listing shows it (its trade name)"
+              },
+              "name_quote": {
+                "type": "string",
+                "description": "Verbatim text from the listing that names the business"
+              },
+              "location_quote": {
+                "type": "string",
+                "description": "Verbatim text from the listing with the address or city"
+              },
+              "address": {
+                "description": "Street address if the location quote has one",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "city": {
+                "type": "string"
+              },
+              "zip": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "business_type": {
+                "type": "string",
+                "enum": [
+                  "restaurant",
+                  "cafe_bakery",
+                  "bar",
+                  "retail",
+                  "grocery_market",
+                  "salon_nail_spa",
+                  "medical_dental",
+                  "auto_service",
+                  "hotel_motel",
+                  "gym_studio",
+                  "professional_office",
+                  "gas_station",
+                  "other"
+                ]
+              },
+              "ambiguous": {
+                "type": "boolean",
+                "description": "True if two or more different businesses could fit, or the listing might be a different business with a similar name"
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "reason": {
+                "type": "string",
+                "description": "One short sentence"
+              }
+            },
+            "required": [
+              "match",
+              "source",
+              "page_kind",
+              "defendant",
+              "business_name",
+              "name_quote",
+              "location_quote",
+              "address",
+              "city",
+              "zip",
+              "business_type",
+              "ambiguous",
+              "confidence",
+              "reason"
+            ]
+          },
+          "eager_input_streaming": true
+        }
+      ],
+      "tool_choice": {
+        "type": "auto"
+      },
+      "messages": [
+        {
+          "role": "user",
+          "content": "<source index=\"1\">\nTitle: Guardado v. Golden, 8:26-cv-02343 (C.D. Cal.)\nPublisher: CourtListener\nPublished: 2026-08-21\nText:\nCase: Guardado v. Golden\nDocket number: 8:26-cv-02343\nCourt: U.S. District Court, Central District of California\nDate filed: 2026-08-21\nNature of suit: 446 Civil Rights: Americans with Disabilities - Other\nCause: 42:12101 Americans With Disabilities Act\nPlaintiff: Richard Guardado\nDefendants: Golden; Emmanuel A. Accetta; Eric Golden\nPlaintiff's firm: Open Access Law, APC\n</source>\n\n<source index=\"2\">\nTitle: About Us | Golden Property Solutions, Orange County CA\nPublisher: gpsmanage.com\nText:\nAbout Us | Golden Property Solutions, Orange County CA\n# ABOUT GPS\nABOUT GPS\n\nGolden Property Solutions is a property management company based out of the San Gabriel Valley. Our Company is a family owned and operated business with personal experience in running, operating and maintaining Multi-family and Commercial properties. Our company is built on honesty and integrity, understanding both the Property Owner's and Tenant's perspective. [...] \n\n#### OUR MISSION\n\n Our mission at Golden Property Solutions is to provide our property owners with quality solutions to everyday problems. We also strive to provide our property owners with the best possible return on their investment while, at the same time, offering quality service and product to tenants.\n\n#### Putting the Pieces Together\n\nPutting the Pieces Together [...] CONTACT US\n\n#### Authentic Values\n\nWe believe good business is made from holding onto great values. We base our work on honesty, integrity, and kindness to all our clients and tenants.\n\n#### Expert Team\n\nYour property will be handled by experts every time. We make sure you our staff is prepared and trained to best help with your needs.\n\n#### Quality Guaranteed\n\nYou’ll find the support you need to ensure that things runs smoothly. We’re here to help you with any questions.\n</source>\n\n<source index=\"3\">\nTitle: Orange County Community Foundation<!-- --> - Golden\nPublisher: portal.goldenvolunteer.com\nText:\nOrange County Community Foundation<!-- --> - Golden\n# Orange County Community Foundation\n- 95%Charity Navigator Logo\n- Full Rating Details\n- EIN 33-0378778\nThe Orange County Community Foundation connects donors and nonprofit agencies working towards a common goal: to improve the quality of life for our community. Our service-driven approach drives every action and decision. Simply stated, we make it easy for donors to grant effective and enduring gifts to charitable organizations whether in Orange County, the U.S. or the world. [...] In addition, we partner with nonprofit agencies serving our community, and professional advisors counseling clients on estate and legacy plans.\n* [...] \n\n## Headquarter Address\n> 4041 MacArthur Boulevard  \n> Suite 510  \n> Newport Beach, CA 92660\n\nThe best way to volunteer, manage community service programs, and track hours.\n\nDownload the app to access Golden on-the-go.\n\nAppStore LinkPlay Store Link\n*  \n- About Golden\n- Blog\n- Contact\n- FAQ\nTerms of Service & Privacy Policy  |  © 1 Inc.\n\nFind a Volunteer Opportunity\n- \n- \n- \n- \nTerms of Service & Privacy Policy  |  © 1 Inc.\n</source>\n\n<source index=\"4\">\nTitle: Goodwill of Orange County<!-- --> - Golden\nPublisher: portal.goldenvolunteer.com\nText:\nGoodwill of Orange County<!-- --> - Golden\n# Goodwill of Orange County\n## Headquarter Address\n> 410 North Fairview Street  \n> Santa Ana, CA 92703\n\nThe best way to volunteer, manage community service programs, and track hours.\n\nDownload the app to access Golden on-the-go.\n\nAppStore LinkPlay Store Link\n*  \n- About Golden\n- Blog\n- Contact\n- FAQ\nTerms of Service & Privacy Policy  |  © 1 Inc.\n\nFind a Volunteer Opportunity\n- \n- \n- \n- \nTerms of Service & Privacy Policy  |  © 1 Inc.\n</source>\n\n<source index=\"5\">\nTitle: Court Appointed Special Advocates of Orange County<!-- --> - Golden\nPublisher: portal.goldenvolunteer.com\nText:\nCourt Appointed Special Advocates of Orange County<!-- --> - Golden\n# Court Appointed Special Advocates of Orange County\nFounded in 1985, Court Appointed Special Advocates (CASA) of Orange County serves children who, for their own protection, have been removed from their homes and placed in foster care. Judges refer the most serious cases of child abuse and neglect to CASA so that one volunteer can consistently spend time with one child, building a relationship and ensuring that each child is receiving the support and attention he or she needs and deserves while going through the foster care process. [...] \n## Headquarter Address\n> 1505 East Seventeenth Street  \n> Suite 214  \n> Santa Ana, CA 92705\n\nThe best way to volunteer, manage community service programs, and track hours.\n\nDownload the app to access Golden on-the-go.\n\nAppStore LinkPlay Store Link\n*  \n- About Golden\n- Blog\n- Contact\n- FAQ\nTerms of Service & Privacy Policy  |  © 1 Inc.\n\nFind a Volunteer Opportunity\n- \n- \n- \n- \nTerms of Service & Privacy Policy  |  © 1 Inc.\n</source>\n\n<source index=\"6\">\nTitle: Golden Properties | Orange County Real Estate\nPublisher: goldenprop.com\nText:\nGolden Properties | Orange County Real Estate\n888.474.1699\n\ninfo(at)goldenprop(dotted)com\n\n77104 Calle Mazatlan  \n La Quinta, CA 92253   \n 29851 Aventura, Ste 80414  \nRancho Santa Margarita, CA 92688\n\nfacebook   yelp\n\n## Main Content\n\n## Upperfold\n\nSearch Homes in Orange County Search Homes in Greater Palm Springs [...] \n# - About Golden Properties Excellence in Service. Distinction in Quality.\nBuyers\n\nSellers\n\nMortgage\n\nProperty Management\n\n## - Explore Orange County\n\nLaguna Niguel Laguna Woods/  \nLaguna Hills San Clemente Mission Viejo Irvine/Lake Forest Coto De Caza Las Flores/  \nTrabuco Canyon\n\nLadera Ranch Rancho Mission Viejo Newport Beach/Corona  \nDel Mar/Newport Coast Laguna Beach San Juan Capistrano/  \nDana Point Aliso Viejo Costa Mesa\n\nView All\n\nAliso  \nViejo\n\nCosta  \nMesa\n\nCoto  \nDe Caza\n\nIrvine Lake  \nForest\n\nLadera  \nRanch\n\nLaguna  \nWoods Laguna  \nHills\n\nLaguna  \nBeach [...] \n\nLaguna  \nNiguel\n\nLas  \nFlores Trabuco  \nCanyon\n\nMission  \nViejo\n\nNewport  \nBeach Corona  \nDel Mar Newport  \nCoast\n\nRancho  \nMission Viejo\n\nSan  \nClemente\n\nSan Juan  \nCapistrano Dana  \nPoint\n\n## - Explore Greater Palm Springs\n\nCathedral City Coachella Desert Hot Springs Indian Wells Indio La Quinta Palm Desert Palm Springs Rancho Mirage Thermal\n\nView All\n\nCathedral  \nCity\n\nCoachella\n\nDesert Hot  \nSprings\n\nIndian  \nWells\n\nIndio\n\nLa Quinta\n\nPalm  \nDesert\n\nPalm Springs\n\nThermal\n</source>\n\n<source index=\"7\">\nTitle: Habitat for Humanity of Orange County Inc<!-- --> - Golden\nPublisher: portal.goldenvolunteer.com\nText:\nHabitat for Humanity of Orange County Inc<!-- --> - Golden\n# Habitat for Humanity of Orange County Inc\n## Headquarter Address\n> 2200 Ritchey Street  \n> Santa Ana, CA 92705\n\nThe best way to volunteer, manage community service programs, and track hours.\n\nDownload the app to access Golden on-the-go.\n\nAppStore LinkPlay Store Link\n*  \n- About Golden\n- Blog\n- Contact\n- FAQ\nTerms of Service & Privacy Policy  |  © 1 Inc.\n\nFind a Volunteer Opportunity\n- \n- \n- \n- \nTerms of Service & Privacy Policy  |  © 1 Inc.\n</source>\n\nDefendants in source 1: Golden; Emmanuel A. Accetta; Eric Golden"
+        }
+      ],
+      "betas": [
+        "server-side-fallback-2026-07-01"
+      ],
+      "fallbacks": "default"
+    }
+  },
+  "response": {
+    "match": false,
+    "source": 0,
+    "page_kind": "other",
+    "defendant": "Golden",
+    "business_name": "",
+    "name_quote": "",
+    "location_quote": "",
+    "address": null,
+    "city": "",
+    "zip": null,
+    "business_type": "other",
+    "ambiguous": true,
+    "confidence": 0.1,
+    "reason": "Defendants are individuals and a bare \"Golden\"; results are unrelated property firms and a volunteer portal, nothing ties them to a sued business."
+  }
+}
