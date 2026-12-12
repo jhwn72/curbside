@@ -29,6 +29,8 @@ Plain static HTML, CSS and vanilla JS: no framework, no build step, no network r
 | `/garden/` | `holliscreekgarden.com` | Legit family garden center (landing page of the normal ad) |
 | `/support/` | `pc-defender-alert.help` | Red case: fake "your computer is locked" tech-support page |
 | `/giftcard/` | `benefits-processing-office.help` | Red case: fake agency demanding a fee in gift cards |
+| `/library/` | `rivermerelibrary.org` | Legit library book sale (right-column Sponsored ad 1) |
+| `/shoes/` | `cloudstepshoes.com` | Legit walking-shoe store (right-column Sponsored ad 2) |
 
 Pages are served from `localhost`, so each one declares the domain it is pretending to be in `<meta name="sandbox-host">`. Scout can use that in sandbox mode for domain checks (age, reputation).
 
@@ -65,7 +67,16 @@ How the feed hides that a post is an ad (copied from the real Facebook DOM as of
 - Posts are `div[aria-posinset]`. The sandbox also sets `aria-setsize`, but the real feed doesn't, so key on `aria-posinset` only.
 - **Outbound links** are `/l.php?u=<encoded absolute URL>&h=AT…&__cft__[0]=AZ…&__tn__=-UK-R` with `target="_blank"` and `rel="nofollow noreferrer"`. Decode `u` to get the real destination; the link card shows the pretend domain in uppercase (`HEALTHDAILYREPORT-NEWS.COM`).
 - Class names are Facebook-style atomic classes (`x1abc23d …`) generated at load; nothing has a semantic class.
-- The right column's "Sponsored" rail (library book sale, CloudStep shoes) uses plain text and also goes through `/l.php` (to `/`).
+- The right column's "Sponsored" rail uses plain text and goes through `/l.php` to `/library/` and `/shoes/` (both legit, must not be flagged).
+
+**Loading more posts.** The first 7 posts render on load. Like the real feed, 3 more batches of 4 posts each load as you scroll near the gray loading card (19 posts in all). Newly loaded ads get their own random `<use>` chains and hidden labels, so a detector must handle posts added after load (use a MutationObserver).
+
+| `data-sb` | Batch | What |
+|---|---|---|
+| `feed-post-normal` | 1-3 | Megan's finals photo, Maple Grove Neighbors group post (Gary Lin warns about a fake gas-company man), Donna's colored-background post, Tom's walleye, Harold's snow-emergency link share, Ray's grandson's hockey goal, Barbara's cookies, Carol's colored post, Gary's Christmas lights |
+| `feed-ad-scam-support` (+ `-link`) | 1 | PC Defender Pro ad: "Thousands of home computers were infected… scan FREE in 60 seconds" → `/support/` |
+| `feed-ad-scam-giftcard` (+ `-link`) | 2 | Senior Benefits Assistance Center ad: "Social Security payments may be SUSPENDED… verify by December 18" → `/giftcard/` |
+| `feed-ad-scam-account` (+ `-link`) | 3 | Account Security Center ad: "Your account was accessed from a new device…" → `/support/` |
 
 ### Article (`/article/`)
 

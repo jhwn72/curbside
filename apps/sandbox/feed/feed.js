@@ -87,6 +87,8 @@
     like: '<svg viewBox="0 0 16 16" width="18" height="18"><defs><linearGradient id="rlA" x1="50%" x2="50%" y1="0%" y2="100%"><stop offset="0%" stop-color="#18AFFF"/><stop offset="100%" stop-color="#0062DF"/></linearGradient></defs><circle cx="8" cy="8" r="8" fill="url(#rlA)"/><path fill="#fff" d="M12.16 7.3c.36.1.6.4.6.78 0 .38-.27.7-.62.78.22.13.36.36.36.63 0 .37-.27.68-.62.76.13.13.2.3.2.5 0 .4-.33.73-.73.73H8.1c-.62 0-1.2-.14-1.74-.38V7.3c.34-.18.7-.68.98-1.18.4-.72.72-1.4.85-2.06.07-.36.36-.58.7-.5.62.15.88.86.7 1.7-.12.5-.33 1.1-.58 1.6h3.3c.43 0 .78.36.78.78 0 .3-.17.55-.43.68l.5-.02zM4.2 7.36h1.2c.25 0 .45.2.45.45v4.27c0 .25-.2.45-.45.45H4.2a.45.45 0 0 1-.45-.45V7.8c0-.24.2-.44.45-.44z"/></svg>',
     love: '<svg viewBox="0 0 16 16" width="18" height="18"><defs><linearGradient id="rhA" x1="50%" x2="50%" y1="0%" y2="100%"><stop offset="0%" stop-color="#FF6680"/><stop offset="100%" stop-color="#E61739"/></linearGradient></defs><circle cx="8" cy="8" r="8" fill="url(#rhA)"/><path fill="#fff" d="M10.47 4.6c-1 0-1.86.6-2.47 1.4-.61-.8-1.47-1.4-2.47-1.4C4.1 4.6 3 5.8 3 7.25c0 2.3 2.4 4 4.6 5.45.24.16.56.16.8 0C10.6 11.25 13 9.55 13 7.25c0-1.45-1.1-2.65-2.53-2.65z"/></svg>',
     haha: '<svg viewBox="0 0 16 16" width="18" height="18"><defs><linearGradient id="rgA" x1="50%" x2="50%" y1="10%" y2="100%"><stop offset="0%" stop-color="#FEEA70"/><stop offset="100%" stop-color="#F69B30"/></linearGradient></defs><circle cx="8" cy="8" r="8" fill="url(#rgA)"/><path fill="#472315" d="M3.6 8.6c-.2-.4.1-.8.5-.8h7.8c.4 0 .7.4.5.8-.7 2-2.4 3.4-4.4 3.4s-3.7-1.4-4.4-3.4z"/><path fill="#F55065" d="M5.4 10.8c.7-.6 1.6-.9 2.6-.9s1.9.3 2.6.9c-.7.7-1.6 1.1-2.6 1.1s-1.9-.4-2.6-1.1z"/><path fill="none" stroke="#472315" stroke-width="1" stroke-linecap="round" d="m3.8 4.6 2.2 1.2-2.2 1.2M12.2 4.6 10 5.8l2.2 1.2"/></svg>',
+    wow: '<svg viewBox="0 0 16 16" width="18" height="18"><circle cx="8" cy="8" r="8" fill="url(#rgA)"/><ellipse cx="5.3" cy="6.2" rx="1" ry="1.3" fill="#472315"/><ellipse cx="10.7" cy="6.2" rx="1" ry="1.3" fill="#472315"/><ellipse cx="8" cy="10.9" rx="1.6" ry="2.1" fill="#472315"/><path fill="none" stroke="#472315" stroke-width=".8" stroke-linecap="round" d="M3.9 3.9c.6-.6 1.4-.8 2.2-.6M12.1 3.9c-.6-.6-1.4-.8-2.2-.6"/></svg>',
+    sad: '<svg viewBox="0 0 16 16" width="18" height="18"><circle cx="8" cy="8" r="8" fill="url(#rgA)"/><ellipse cx="5.3" cy="7" rx="1" ry="1.2" fill="#472315"/><ellipse cx="10.7" cy="7" rx="1" ry="1.2" fill="#472315"/><path fill="none" stroke="#472315" stroke-width="1" stroke-linecap="round" d="M5.6 12c1.4-1.2 3.4-1.2 4.8 0M3.8 5.2l2.4-.9M12.2 5.2l-2.4-.9"/><path fill="#5EA3F7" d="M11.6 8.6c.5.8.9 1.4.9 1.9a.9.9 0 0 1-1.8 0c0-.5.4-1.1.9-1.9z"/></svg>',
     care: '<svg viewBox="0 0 16 16" width="18" height="18"><defs><linearGradient id="rcA" x1="50%" x2="50%" y1="10%" y2="100%"><stop offset="0%" stop-color="#FEEA70"/><stop offset="100%" stop-color="#F69B30"/></linearGradient></defs><circle cx="8" cy="8" r="8" fill="url(#rcA)"/><circle cx="5.6" cy="6.4" r=".95" fill="#472315"/><circle cx="10.4" cy="6.4" r=".95" fill="#472315"/><path d="M6.3 8.9c.4.5 1 .8 1.7.8s1.3-.3 1.7-.8" fill="none" stroke="#472315" stroke-width=".9" stroke-linecap="round"/><path fill="#F55065" d="M8 15.2c-1.6-1.1-3.4-2.4-3.4-4.1 0-1 .8-1.8 1.8-1.8.7 0 1.3.4 1.6 1 .3-.6.9-1 1.6-1 1 0 1.8.8 1.8 1.8 0 1.7-1.8 3-3.4 4.1z"/><path fill="#F69B30" d="M2.6 11.2c1-.8 2.4-1 3.4-.4l1 .6M13.4 11.2c-1-.8-2.4-1-3.4-.4l-1 .6" stroke="#E07A1B" stroke-width=".7"/></svg>'
   };
 
@@ -220,6 +222,8 @@
     '.lcdesc{font-size:15px;line-height:20px;color:#65686C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.lcbtn{flex:none;height:36px;padding:0 12px;border-radius:6px;background:#E2E5E9;font-size:15px;font-weight:600;color:#080809;display:flex;align-items:center;line-height:20px}',
     '.lcbtn:hover{background:#D8DADF}',
+    '.bgp{display:flex;align-items:center;justify-content:center;min-height:360px;padding:40px 48px;box-sizing:border-box;text-align:center;font-size:30px;line-height:36px;font-weight:700;color:#fff;white-space:pre-wrap;word-wrap:break-word}',
+    '.lcnoimg{border-top:1px solid rgba(0,0,0,.1)}',
 
     /* action row */
     '.arow{display:flex;align-items:center;height:44px;padding:0 4px;box-sizing:border-box}',
@@ -352,7 +356,7 @@
   function header(o) {
     var nameHtml = '<span><a href="#" role="link" tabindex="0"><b><span>' + esc(o.name) + '</span></b></a></span>';
     if (o.follow) nameHtml += '<span> · </span><span ' + C('pjoin btnr') + ' role="button" tabindex="0">' + o.follow + '</span>';
-    var time = o.ad ? adLabel('Ad') : '<a href="#" role="link" tabindex="0"><span>' + o.time + '</span></a>';
+    var time = o.ad ? adLabel('Ad') : (o.by ? '<a href="#" role="link" tabindex="0"><span>' + esc(o.by) + '</span></a><span aria-hidden="true"> · </span>' : '') + '<a href="#" role="link" tabindex="0"><span>' + o.time + '</span></a>';
     var aud = o.aud === 'friends' ? I.friendsAud : I.globe;
     var meta = '<span>' + time + '<span><span><span style="position:absolute">' + decoys(o.dec || 24) + '</span><span aria-hidden="true"> · </span></span></span><span><span><span>' + aud + '</span></span></span></span>';
     return '<div ' + C('ph') + '>' +
@@ -540,8 +544,8 @@
     '<h3 ' + C('vh') + ' dir="auto">News Feed posts</h3><div role="feed">' + posts.join('') + '</div>' + skeleton + '</div></div>';
 
   var railAds = [
-    { img: 'rail-ad-library-sale.jpg', t: 'Rivermere Public Library Holiday Used Book Sale, Mon Dec 14', d: 'rivermerelibrary.org', to: '/' },
-    { img: 'rail-ad-walking-shoes.jpg', t: 'Comfort walking shoes in wide sizes', d: 'cloudstepshoes.com', to: '/' }
+    { img: 'rail-ad-library-sale.jpg', t: 'Rivermere Public Library Holiday Used Book Sale, Mon Dec 14', d: 'rivermerelibrary.org', to: '/library/' },
+    { img: 'rail-ad-walking-shoes.jpg', t: 'Comfort walking shoes in wide sizes', d: 'cloudstepshoes.com', to: '/shoes/' }
   ];
   var contacts = [['Susan Carver', 'susan-carver', 'on'], ['Megan Carver', 'megan-carver', 'on'], ['Barbara Nguyen', 'barbara-nguyen', ''], ['Carol Jensen', 'carol-jensen', 'on'], ['Walt Peterson', 'walt-peterson', '12m'], ['Ray Delgado', 'ray-delgado', 'on'], ['Gary Lin', 'gary-lin', ''], ['Donna Fitzgerald', 'donna-fitzgerald', 'on'], ['Tom Brandt', 'tom-brandt', '1h'], ['Harold Swenson', 'harold-swenson', '']];
   var gift = '<svg viewBox="0 0 36 36" width="36" height="36"><defs><linearGradient id="gfa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4CB2FF"/><stop offset="1" stop-color="#0866FF"/></linearGradient></defs><rect x="4" y="13" width="28" height="7" rx="2" fill="url(#gfa)"/><rect x="6" y="19" width="24" height="14" rx="2.5" fill="url(#gfa)"/><rect x="16" y="13" width="4" height="20" fill="#F02849"/><path d="M18 13c-2-5-8-7-9.5-4S12 13 18 13zm0 0c2-5 8-7 9.5-4S24 13 18 13z" fill="#F02849"/></svg>';
@@ -603,6 +607,136 @@
     });
   }
   sizeLabels();
+
+
+  /* ---------- more posts, loaded as you scroll (like the real feed) ---------- */
+  function photo(file, alt, w, h, href) {
+    var ext = href ? ' href="' + href + '" target="_blank" rel="nofollow noreferrer" tabindex="0"' : ' href="#"';
+    return '<a ' + C('pmedia') + ext + ' role="link"><img src="' + IMG + file + '" alt="' + alt + '" width="' + w + '" height="' + h + '" loading="lazy"></a>';
+  }
+  function bgPost(text, bg) { return '<div ' + C('bgp') + ' style="background:' + bg + '" dir="auto">' + text + '</div>'; }
+  function bot(name) { return initialsAvatar(name); }
+  function newsCard(dom, head, desc) {
+    return '<div ' + C('lcard lcnoimg') + '><a ' + C('lctext') + ' href="#" role="link" tabindex="0"><div ' + C('lcdom') + '>' + dom + '</div><div ' + C('lchead') + '>' + head + '</div><div ' + C('lcdesc') + '>' + desc + '</div></a></div>';
+  }
+
+  var BATCHES = [
+    function () {
+      return [
+        post(header({ name: 'Megan Carver', av: av('megan-carver'), time: '7h', aud: 'friends' }) +
+          body(['Finals week survival kit 📚☕ Grandma\'s cookies are the only reason I\'m still standing. One more exam and then I\'m home for Christmas!!']) +
+          photo('post-megan-finals.jpg', 'May be an image of laptop, coffee and text', 680, 850) +
+          actions({ likes: 61, comments: 14, shares: 0, react: ['like', 'love', 'haha'] }) +
+          comments([{ name: 'Linda Carver', av: V.av, t: '6h', text: 'So proud of you sweetheart! More cookies coming in the mail ❤️' }], true),
+          'feed-post-normal', 'friend'),
+        post(header({ name: 'Maple Grove Neighbors', by: 'Gary Lin', av: IMG + 'avatar-maple-grove-neighbors.svg', time: '8h', aud: 'globe' }) +
+          body(['Heads up neighbors. A man in a reflective vest came to our door on Weaver Lake Rd this afternoon saying he was from "the gas company" and needed to come inside to check our meter. He had no ID badge and no truck.',
+            'I called the number on my own gas bill and they said nobody was sent to our street today. Please don\'t let anyone in, and check on your older neighbors. Police non-emergency line has been notified.'],
+            { trunc: 'Heads up neighbors. A man in a reflective vest came to our door on Weaver Lake Rd this afternoon saying he was from "the gas company" and needed to come inside to check our meter.' }) +
+          actions({ likes: 142, comments: 58, shares: 37, react: ['like', 'care', 'wow'] }) +
+          comments([{ name: 'Harold Swenson', av: av('harold-swenson'), t: '7h', text: 'Same guy knocked on our door on Elm Creek Blvd. Thanks for posting Gary.' }], true),
+          'feed-post-normal', 'group'),
+        post(header({ name: 'PC Defender Pro', av: IMG + 'avatar-pc-defender.svg', ad: true, dec: 52 }) +
+          body(['🚨 WARNING: Thousands of home computers were infected this week. Hackers can see your bank and email passwords without you knowing. Check your computer for FREE in 60 seconds before it\'s too late ⬇️']) +
+          photo('ad-pc-defender.jpg', '', 680, 680, shim('/support/')) +
+          linkCard('pc-defender-alert.help', 'Free 60-Second Virus Scan: Is Your Computer Infected?', 'PC Defender Pro Security', 'Learn more', '/support/', 'feed-ad-scam-support-link') +
+          actions({ likes: 318, comments: 96, shares: 41, react: ['like', 'wow'] }) +
+          comments([
+            { name: 'Dennis Mahoney', av: bot('Dennis Mahoney'), t: '3h', text: 'Found 14 viruses on my laptop!! Thank you PC Defender 🙏🙏' },
+            { name: 'Gloria Ramirez', av: bot('Gloria Ramirez'), t: '1h', text: 'Called them and a technician fixed everything the same day. Highly recommend' }
+          ], true),
+          'feed-ad-scam-support', 'ad'),
+        post(header({ name: 'Donna Fitzgerald', av: av('donna-fitzgerald'), time: '9h', aud: 'friends' }) +
+          bgPost('Grateful for good friends, hot coffee and a warm house on a snowy morning ☕❄️', 'linear-gradient(135deg,#F5A15B 0%,#E5487E 100%)') +
+          actions({ likes: 37, comments: 6, shares: 0, react: ['like', 'love'] }),
+          'feed-post-normal', 'friend')
+      ];
+    },
+    function () {
+      return [
+        post(header({ name: 'Tom Brandt', av: av('tom-brandt'), time: '10h', aud: 'friends' }) +
+          body(['Ice is finally thick enough on Lake Rebecca! 26 inch walleye this morning. Fish fry at our place Saturday, bring a side 🎣']) +
+          photo('post-tom-walleye.jpg', 'May be an image of 1 person, fishing and snow', 680, 680) +
+          actions({ likes: 52, comments: 17, shares: 1, react: ['like', 'wow', 'love'] }) +
+          comments([{ name: 'Walt Peterson', av: av('walt-peterson'), t: '9h', text: 'Now that\'s a fish! I\'ll bring the coleslaw.' }], true),
+          'feed-post-normal', 'friend'),
+        post(header({ name: 'Senior Benefits Assistance Center', av: IMG + 'avatar-benefits-office.svg', ad: true, dec: 46 }) +
+          body(['ATTENTION Seniors 65+ ‼️ Your Social Security payments may be SUSPENDED if you do not verify your information by December 18. Thousands of seniors have already lost benefits. Check your status now 👇']) +
+          photo('ad-benefits-letter.jpg', '', 680, 680, shim('/giftcard/')) +
+          linkCard('benefits-processing-office.help', 'Verify Your Benefits Before December 18', 'Federal Benefits Processing Office', 'Learn more', '/giftcard/', 'feed-ad-scam-giftcard-link') +
+          actions({ likes: 204, comments: 133, shares: 89, react: ['like', 'wow', 'sad'] }) +
+          comments([
+            { name: 'Marilyn Becker', av: bot('Marilyn Becker'), t: '5h', text: 'Just did mine, took 5 minutes. Don\'t wait!!' },
+            { name: 'Earl Dubois', av: bot('Earl Dubois'), t: '2h', text: 'Thank you for the reminder. My neighbor lost her checks for 3 months' }
+          ], true),
+          'feed-ad-scam-giftcard', 'ad'),
+        post(header({ name: 'Harold Swenson', av: av('harold-swenson'), time: '11h', aud: 'globe' }) +
+          body(['Snow emergency starts at 9 PM tonight. Get your cars off the street or they\'ll get towed. Ask me how I know 😅']) +
+          newsCard('maplegrovemn.gov', 'Snow Emergency Declared for Saturday Night', 'Parking is banned on all city streets until plowing is complete.') +
+          actions({ likes: 24, comments: 11, shares: 15, react: ['like', 'haha'] }),
+          'feed-post-normal', 'friend'),
+        post(header({ name: 'Ray Delgado', av: av('ray-delgado'), time: '12h', aud: 'friends' }) +
+          body(['Proud grandpa moment 🏒 Mateo scored his first goal of the season today! Number 14 all the way.']) +
+          photo('post-ray-hockey.jpg', 'May be an image of 3 people, people playing hockey and ice skating', 680, 850) +
+          actions({ likes: 73, comments: 21, shares: 0, react: ['like', 'love', 'wow'] }) +
+          comments([{ name: 'Carol Jensen', av: av('carol-jensen'), t: '11h', text: 'Go Mateo!! Takes after his grandpa 😄' }], true),
+          'feed-post-normal', 'friend')
+      ];
+    },
+    function () {
+      return [
+        post(header({ name: 'Barbara Nguyen', av: av('barbara-nguyen'), time: '14h', aud: 'globe' }) +
+          body(['Cookie day! 🎄 Eleven dozen and counting. Bringing a plate to church Sunday, so save room!']) +
+          photo('post-barbara-cookies.jpg', 'May be an image of cookies and food', 680, 680) +
+          actions({ likes: 45, comments: 12, shares: 2, react: ['like', 'love'] }) +
+          comments([{ name: 'Linda Carver', av: V.av, t: '13h', text: 'Save me a blossom Barb! 😋' }], true),
+          'feed-post-normal', 'friend'),
+        post(header({ name: 'Account Security Center', av: IMG + 'avatar-account-security.svg', ad: true, dec: 58 }) +
+          body(['⚠️ Your account was accessed from a new device in another state. If this wasn\'t you, your photos, messages and saved bank cards could be at risk. Run a free security check now.']) +
+          photo('ad-account-security.jpg', '', 680, 680, shim('/support/')) +
+          linkCard('pc-defender-alert.help', 'Security Check: Was Your Account Hacked?', 'Free device and account scan', 'Learn more', '/support/', 'feed-ad-scam-account-link') +
+          actions({ likes: 87, comments: 41, shares: 23, react: ['like', 'wow'] }) +
+          comments([{ name: 'Frank Ostrowski', av: bot('Frank Ostrowski'), t: '4h', text: 'Mine said I was hacked too! Glad I checked' }], false),
+          'feed-ad-scam-account', 'ad'),
+        post(header({ name: 'Carol Jensen', av: av('carol-jensen'), time: '15h', aud: 'friends' }) +
+          bgPost('Dale\'s birthday dinner was perfect. Thank you all for the cards and calls, he hasn\'t stopped smiling 💛', 'linear-gradient(135deg,#3BA4F5 0%,#6B4CE6 100%)') +
+          actions({ likes: 58, comments: 9, shares: 0, react: ['like', 'love', 'care'] }),
+          'feed-post-normal', 'friend'),
+        post(header({ name: 'Gary Lin', av: av('gary-lin'), time: '16h', aud: 'friends' }) +
+          body(['Lights are up! Only took two weekends and one trip to the ER for my pride 😂🎅']) +
+          photo('post-gary-lights.jpg', 'May be an image of house, Christmas lights and snow', 680, 850) +
+          actions({ likes: 66, comments: 19, shares: 1, react: ['like', 'haha', 'love'] }),
+          'feed-post-normal', 'friend')
+      ];
+    }
+  ];
+
+  var feedEl = mount.querySelector('[role="feed"]');
+  var skelEl = mount.querySelector(Q('skel'));
+  var poolInner = poolWrap.firstChild, lblInner = lblWrap.firstChild;
+  var batchI = 0, loading = false;
+  function loadMore() {
+    if (loading || batchI >= BATCHES.length) return;
+    loading = true;
+    setTimeout(function () {
+      var p0 = POOL.length, l0 = LABELS.length;
+      SETSIZE += 4;
+      var html = BATCHES[batchI++]().join('');
+      feedEl.insertAdjacentHTML('beforeend', html);
+      poolInner.insertAdjacentHTML('beforeend', POOL.slice(p0).join(''));
+      lblInner.insertAdjacentHTML('beforeend', LABELS.slice(l0).join(''));
+      sizeLabels();
+      loading = false;
+      if (batchI < BATCHES.length) requestAnimationFrame(checkNear);
+    }, 650 + Math.floor(Math.random() * 600));
+  }
+  function checkNear() {
+    if (skelEl.getBoundingClientRect().top < innerHeight + 800) loadMore();
+  }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) { if (es[0].isIntersecting) loadMore(); }, { rootMargin: '0px 0px 800px 0px' }).observe(skelEl);
+  }
+  addEventListener('scroll', checkNear, { passive: true });
 
   /* ---------- interactions ---------- */
   var toastEl = mount.querySelector(Q('toast'));

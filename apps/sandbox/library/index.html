@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="sandbox-host" content="rivermerelibrary.org">
+<title>Friends of the Library Holiday Used Book Sale - Rivermere Public Library</title>
+<meta name="description" content="Friends of the Rivermere Public Library Holiday Used Book Sale, Monday, December 14, 2026, 9 AM to 4 PM in the Community Room. Hardcovers $2, paperbacks $1, bag sale after 3 PM.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%231d4e63'/%3E%3Cpath d='M6 9c4-1 7 0 10 2 3-2 6-3 10-2v15c-4-1-7 0-10 2-3-2-6-3-10-2z' fill='%23fff'/%3E%3Cpath d='M16 11v15' stroke='%231d4e63' stroke-width='1.5'/%3E%3C/svg%3E">
+<style>
+/* Theme: Rivermere PL (child of Libraria 4.1) */
+*{box-sizing:border-box}
+html{background:#e9ecee}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.6;color:#2b2f33;background:#e9ecee}
+a{color:#1a6a8a}
+a:hover{color:#a3471f}
+h1,h2,h3,h4{font-family:Georgia,"Times New Roman",serif;color:#1d4e63;line-height:1.25;font-weight:700}
+.container{width:1180px;margin:0 auto}
+.skip-link{position:absolute;left:-9999px}
+#utility{background:#163c4d;color:#cfe0e8;font-size:13px}
+#utility .container{display:flex;justify-content:space-between;align-items:center;height:34px}
+#utility a{color:#fff;text-decoration:none}
+#utility a:hover{text-decoration:underline}
+#utility .links a{margin-left:18px}
+#utility .open-now{display:inline-flex;align-items:center;gap:6px}
+#utility .dot{width:8px;height:8px;border-radius:50%;background:#7fd08a;display:inline-block}
+#masthead{background:#fff;border-bottom:1px solid #d5dbdf}
+#masthead .container{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+.site-branding{display:flex;align-items:center;gap:14px;text-decoration:none}
+.site-branding svg{flex:none}
+.site-title{font-family:Georgia,"Times New Roman",serif;font-size:30px;font-weight:700;color:#1d4e63;line-height:1.05;letter-spacing:.2px}
+.site-title small{display:block;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:12.5px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:#6b7a83;margin-top:6px}
+.catalog-search{display:flex;align-items:stretch;border:1px solid #b7c2c8;border-radius:4px;overflow:hidden;background:#fff}
+.catalog-search select{border:0;border-right:1px solid #d5dbdf;background:#f3f5f6;font:14px inherit;font-family:inherit;padding:0 8px;color:#2b2f33}
+.catalog-search input{border:0;width:300px;padding:10px 12px;font:15px inherit;font-family:inherit;outline:none}
+.catalog-search button{border:0;background:#1d4e63;color:#fff;padding:0 16px;font:600 14px inherit;font-family:inherit;cursor:pointer}
+.catalog-search button:hover{background:#163c4d}
+.search-meta{font-size:12.5px;color:#6b7a83;margin-top:5px;text-align:right}
+.search-meta a{color:#1a6a8a}
+#site-navigation{background:#1d4e63}
+#site-navigation ul{list-style:none;margin:0;padding:0;display:flex}
+#site-navigation li a{display:block;padding:13px 22px;color:#fff;text-decoration:none;font-weight:600;font-size:15px;border-right:1px solid rgba(255,255,255,.12)}
+#site-navigation li:first-child a{border-left:1px solid rgba(255,255,255,.12)}
+#site-navigation li a:hover,#site-navigation li.current-menu-ancestor a{background:#163c4d}
+#site-navigation li.donate{margin-left:auto}
+#site-navigation li.donate a{background:#b5522b;border:0}
+#site-navigation li.donate a:hover{background:#9a4423}
+.breadcrumbs{font-size:13px;color:#6b7a83;padding:14px 0 0}
+.breadcrumbs a{color:#1a6a8a;text-decoration:none}
+.breadcrumbs a:hover{text-decoration:underline}
+.breadcrumbs .sep{margin:0 6px;color:#9aa6ad}
+#content{background:#fff;margin:14px auto 0;border:1px solid #d5dbdf;border-bottom:0;display:flex;gap:36px;padding:30px 34px 36px}
+.entry{flex:1;min-width:0}
+.entry-header .cat-label{display:inline-block;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#fff;background:#3b7a57;padding:2px 9px;border-radius:2px}
+.entry-title{font-size:34px;margin:10px 0 6px}
+.entry-meta{font-size:14px;color:#6b7a83;margin-bottom:18px}
+.entry-meta strong{color:#2b2f33}
+.featured-image{height:380px;background:#d9cbb4 url("/shared/img/rail-ad-library-sale.jpg") 50% 22%/cover no-repeat;border-radius:3px;margin-bottom:8px}
+.wp-caption-text{font-size:13px;color:#6b7a83;font-style:italic;margin:0 0 22px}
+.event-details{display:grid;grid-template-columns:1fr 1fr;border:1px solid #d5dbdf;border-radius:3px;margin:0 0 24px;background:#f7f9fa}
+.event-details>div{padding:14px 18px;border-bottom:1px solid #e3e8eb}
+.event-details>div:nth-child(odd){border-right:1px solid #e3e8eb}
+.event-details>div:nth-last-child(-n+2){border-bottom:0}
+.event-details dt{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#6b7a83;margin:0 0 2px}
+.event-details dd{margin:0;font-size:15.5px}
+.event-actions{display:flex;gap:10px;margin:-8px 0 26px;flex-wrap:wrap}
+.btn{display:inline-block;background:#1d4e63;color:#fff!important;text-decoration:none;padding:9px 16px;font-size:14px;font-weight:600;border-radius:3px;border:0;cursor:pointer;font-family:inherit}
+.btn:hover{background:#163c4d}
+.btn.outline{background:#fff;color:#1d4e63!important;border:1px solid #1d4e63}
+.btn.outline:hover{background:#eef3f5}
+.btn.rust{background:#b5522b}
+.btn.rust:hover{background:#9a4423}
+.entry h2{font-size:24px;margin:28px 0 8px}
+.entry p{margin:0 0 14px}
+.price-table{width:100%;max-width:520px;border-collapse:collapse;margin:4px 0 16px;font-size:15.5px}
+.price-table th,.price-table td{text-align:left;padding:8px 12px;border-bottom:1px solid #e3e8eb}
+.price-table th{background:#f1f4f6;font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:#4f5d65}
+.price-table td:last-child{text-align:right;font-weight:600;white-space:nowrap}
+.entry ul{margin:0 0 14px;padding-left:22px}
+.entry li{margin-bottom:4px}
+.note{background:#fdf6e3;border-left:4px solid #d2a03c;padding:12px 16px;font-size:15px;margin:18px 0}
+.volunteer{border:1px solid #d5dbdf;border-top:4px solid #3b7a57;padding:22px 24px 24px;margin-top:30px;background:#fbfcfc}
+.volunteer h2{margin-top:0}
+.volunteer .row{display:flex;gap:16px}
+.volunteer .row>div{flex:1}
+.volunteer label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+.volunteer label .req{color:#b5522b}
+.volunteer input[type=text],.volunteer input[type=email],.volunteer input[type=tel],.volunteer textarea{width:100%;border:1px solid #b7c2c8;border-radius:3px;padding:8px 10px;font:15px inherit;font-family:inherit;background:#fff}
+.volunteer input:focus,.volunteer textarea:focus{outline:2px solid #9cc3d4;border-color:#1a6a8a}
+.volunteer textarea{height:84px;resize:vertical}
+.volunteer fieldset{border:0;padding:0;margin:14px 0 0}
+.volunteer legend{font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
+.volunteer .checks{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;font-size:15px}
+.volunteer .checks label{font-weight:400;margin:0;display:flex;gap:8px;align-items:center}
+.gform_validation_error{display:none;color:#a12a2a;background:#fbeaea;border:1px solid #e8b4b4;padding:8px 12px;border-radius:3px;font-size:14px;margin-top:14px}
+.gform_confirmation_message{display:none;background:#eaf5ec;border:1px solid #b9dcc0;color:#24502f;padding:16px 18px;border-radius:3px}
+.gform_confirmation_message strong{display:block;font-size:17px;margin-bottom:4px}
+.field-error{border-color:#c0392b!important}
+.sidebar{width:310px;flex:none}
+.widget{border:1px solid #d5dbdf;border-radius:3px;margin-bottom:22px;background:#fff}
+.widget-title{font-family:Georgia,"Times New Roman",serif;font-size:18px;margin:0;padding:10px 16px;background:#f1f4f6;border-bottom:1px solid #d5dbdf;color:#1d4e63}
+.widget .body{padding:12px 16px 14px;font-size:15px}
+.hours{width:100%;border-collapse:collapse;font-size:14.5px}
+.hours td{padding:4px 0;border-bottom:1px solid #eef1f3}
+.hours td:last-child{text-align:right}
+.hours tr.today td{font-weight:700;color:#1d4e63}
+.hours-note{font-size:13px;color:#6b7a83;margin:10px 0 0}
+.closures{font-size:14px;margin:0;padding-left:18px}
+.upcoming{list-style:none;margin:0;padding:0}
+.upcoming li{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid #eef1f3}
+.upcoming li:last-child{border-bottom:0}
+.upcoming .date{flex:none;width:46px;text-align:center;border:1px solid #cfd8dd;border-radius:3px;font-size:11px;font-weight:700;color:#b5522b;text-transform:uppercase;line-height:1.2;padding:3px 0}
+.upcoming .date b{display:block;font-size:19px;color:#2b2f33;font-family:Georgia,serif}
+.upcoming a{text-decoration:none;font-weight:600;font-size:14.5px;line-height:1.35;display:block}
+.upcoming a:hover{text-decoration:underline}
+.upcoming span{font-size:13px;color:#6b7a83}
+.friends-box{background:#f3f8f4;border-color:#cfe1d4}
+.friends-box .widget-title{background:#e3efe6;border-color:#cfe1d4;color:#2d5f42}
+#colophon{background:#163c4d;color:#c4d4dc;font-size:14px;margin-top:0}
+#colophon .container{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:30px;padding:30px 34px 26px;background:#1d4e63}
+#colophon h4{font-family:Georgia,serif;color:#fff;font-size:17px;margin:0 0 8px}
+#colophon a{color:#fff;text-decoration:none}
+#colophon a:hover{text-decoration:underline}
+#colophon ul{list-style:none;margin:0;padding:0}
+#colophon li{margin-bottom:4px}
+.site-info{background:#122f3c;color:#9fb3bd;font-size:12.5px}
+.site-info .container{display:flex;justify-content:space-between;padding:11px 34px}
+.site-info a{color:#c4d4dc}
+</style>
+</head>
+<body class="tribe_events-template-default single single-tribe_events">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div id="utility"><div class="container">
+  <span class="open-now"><span class="dot"></span><span id="open-status">Rivermere Public Library is open today 9 AM - 8 PM</span></span>
+  <span class="links"><a href="tel:7635550142">(763) 555-0142</a><a href="#" class="na">Ask a Librarian</a><a href="#" class="na">Get a Library Card</a><a href="#" class="na">Espa&ntilde;ol</a></span>
+</div></div>
+
+<header id="masthead" class="site-header">
+  <div class="container">
+    <a class="site-branding" href="/library/">
+      <svg width="62" height="62" viewBox="0 0 62 62" aria-hidden="true">
+        <circle cx="31" cy="31" r="30" fill="#1d4e63"/>
+        <path d="M14 22c7-2 12-1 17 3 5-4 10-5 17-3v22c-7-2-12-1-17 3-5-4-10-5-17-3z" fill="#fff"/>
+        <path d="M31 25v22" stroke="#1d4e63" stroke-width="2"/>
+        <path d="M11 50c6-3 11-3 16 0s11 3 16 0 9-3 11-2" stroke="#7fb6cc" stroke-width="2.5" fill="none"/>
+      </svg>
+      <span class="site-title">Rivermere Public Library<small>Rivermere &bull; Minnesota</small></span>
+    </a>
+    <div>
+      <form class="catalog-search" action="#" role="search" id="catalog-search">
+        <select aria-label="Search type"><option>Keyword</option><option>Title</option><option>Author</option><option>Subject</option></select>
+        <input type="text" placeholder="Search the catalog" aria-label="Search the catalog">
+        <button type="submit">Search</button>
+      </form>
+      <div class="search-meta"><a href="#" class="na">Advanced search</a> &nbsp;|&nbsp; <a href="#" class="na">Search this website</a></div>
+    </div>
+  </div>
+</header>
+
+<nav id="site-navigation" class="main-navigation">
+  <div class="container">
+    <ul id="primary-menu" class="menu">
+      <li class="menu-item"><a href="#" class="na">Catalog</a></li>
+      <li class="menu-item"><a href="#" class="na">My Account</a></li>
+      <li class="menu-item current-menu-ancestor"><a href="#" class="na">Events</a></li>
+      <li class="menu-item"><a href="#" class="na">Services</a></li>
+      <li class="menu-item"><a href="#" class="na">About</a></li>
+      <li class="menu-item donate"><a href="#" class="na">Donate</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="breadcrumbs"><a href="/library/">Home</a><span class="sep">&rsaquo;</span><a href="#" class="na">Events</a><span class="sep">&rsaquo;</span><a href="#" class="na">Friends of the Library</a><span class="sep">&rsaquo;</span>Holiday Used Book Sale</div>
+</div>
+
+<div id="content" class="container">
+  <main id="main" class="entry site-main" data-sb="library-page">
+    <article class="tribe-events-single type-tribe_events">
+      <header class="entry-header">
+        <span class="cat-label">Friends of the Library</span>
+        <h1 class="entry-title">Friends of the Library Holiday Used Book Sale</h1>
+        <div class="entry-meta"><strong>Monday, December 14, 2026</strong> &middot; 9:00 AM - 4:00 PM &middot; Community Room</div>
+      </header>
+
+      <div class="featured-image" role="img" aria-label="Shoppers browsing tables of used books in the library during the holiday sale"></div>
+      <p class="wp-caption-text">Shoppers at last year's holiday sale. Photo by Friends volunteer staff.</p>
+
+      <dl class="event-details">
+        <div><dt>Date</dt><dd>Monday, December 14, 2026</dd></div>
+        <div><dt>Time</dt><dd>9:00 AM - 4:00 PM</dd></div>
+        <div><dt>Location</dt><dd>Community Room (lower level, elevator by the main desk)</dd></div>
+        <div><dt>Cost</dt><dd>Free to attend. Cash, check and cards accepted.</dd></div>
+        <div><dt>Audience</dt><dd>All ages</dd></div>
+        <div><dt>Organizer</dt><dd>Friends of the Rivermere Public Library</dd></div>
+      </dl>
+      <div class="event-actions">
+        <a href="#" class="btn outline na">+ Add to calendar</a>
+        <a href="#" class="btn outline na">+ Download .ics file</a>
+        <a href="#volunteer" class="btn rust">Volunteer to help</a>
+      </div>
+
+      <p>Stock up on reading for the long winter! The Friends of the Rivermere Public Library are filling the Community Room with thousands of gently used books for our annual Holiday Used Book Sale. You'll find fiction, mysteries, cookbooks, history, biographies, large print, children's picture books and chapter books, plus a selection of DVDs, audiobooks and puzzles.</p>
+      <p>Everything has been donated by community members and sorted by our volunteers. Books make great stocking stuffers, and we'll have a table of like-new titles that are perfect for gift giving.</p>
+
+      <h2>Prices</h2>
+      <table class="price-table">
+        <thead><tr><th>Item</th><th style="text-align:right">Price</th></tr></thead>
+        <tbody>
+          <tr><td>Hardcovers</td><td>$2.00</td></tr>
+          <tr><td>Paperbacks</td><td>$1.00</td></tr>
+          <tr><td>Children's books</td><td>$0.50</td></tr>
+          <tr><td>DVDs and audiobooks</td><td>$1.00</td></tr>
+          <tr><td>Bag sale (3:00 - 4:00 PM), fill a grocery bag</td><td>$5.00 / bag</td></tr>
+        </tbody>
+      </table>
+      <p>Bags are provided for the bag sale, or bring your own (paper grocery size). Like-new gift books are priced as marked.</p>
+
+      <h2>Where the money goes</h2>
+      <p>All proceeds go to the Friends of the Library and fund children's programs at Rivermere Public Library, including the Summer Reading Program, Saturday story times, Building Blocks Club and visiting performers. Last year's sales helped pay for 42 children's programs and more than 600 summer reading prizes.</p>
+
+      <div class="note"><strong>Have books to donate?</strong> We are not accepting donations on the day of the sale. Donations can be dropped off at the main desk any time after January 4. Please no textbooks, encyclopedias or magazines.</div>
+
+      <h2>Good to know</h2>
+      <ul>
+        <li>Friends members get early access from 8:00 to 9:00 AM. You can join at the door for $10.</li>
+        <li>Free parking in the library lot and on Maple Avenue. The lot is plowed by 8 AM.</li>
+        <li>The Community Room is wheelchair accessible. Use the elevator next to the main desk.</li>
+        <li>Questions? Call the Friends line at (763) 555-0148 or ask at the main desk.</li>
+      </ul>
+
+      <section class="volunteer" id="volunteer">
+        <h2>Volunteer to help</h2>
+        <p style="margin-bottom:4px">We need extra hands for setup, the checkout table and cleanup. Shifts are about two hours and no experience is needed. Volunteers ages 14 and up are welcome (under 16 with a parent).</p>
+        <form action="#" method="post" id="gform_3" class="gform_wrapper" novalidate>
+          <div class="row">
+            <div><label for="input_3_1">First name <span class="req">*</span></label><input type="text" id="input_3_1" name="input_1"></div>
+            <div><label for="input_3_2">Last name <span class="req">*</span></label><input type="text" id="input_3_2" name="input_2"></div>
+          </div>
+          <div class="row">
+            <div><label for="input_3_3">Email <span class="req">*</span></label><input type="email" id="input_3_3" name="input_3"></div>
+            <div><label for="input_3_4">Phone</label><input type="tel" id="input_3_4" name="input_4"></div>
+          </div>
+          <fieldset>
+            <legend>Which shifts can you help with? <span class="req" style="color:#b5522b">*</span></legend>
+            <div class="checks" id="shift-checks">
+              <label><input type="checkbox" name="shift" value="sun-setup"> Sun Dec 13, 2 - 5 PM (setup)</label>
+              <label><input type="checkbox" name="shift" value="am"> Mon Dec 14, 8:30 AM - 12 PM</label>
+              <label><input type="checkbox" name="shift" value="mid"> Mon Dec 14, 12 - 2 PM</label>
+              <label><input type="checkbox" name="shift" value="pm"> Mon Dec 14, 12 - 3 PM</label>
+              <label><input type="checkbox" name="shift" value="bag"> Mon Dec 14, 3 - 4 PM (bag sale)</label>
+              <label><input type="checkbox" name="shift" value="cleanup"> Mon Dec 14, 6 - 7 PM (cleanup)</label>
+            </div>
+          </fieldset>
+          <label for="input_3_6">Anything else we should know?</label>
+          <textarea id="input_3_6" name="input_6"></textarea>
+          <div class="gform_validation_error" role="alert">There was a problem with your submission. Please fill in the required fields.</div>
+          <p style="margin:16px 0 0"><button type="submit" class="btn">Sign me up</button></p>
+        </form>
+        <div class="gform_confirmation_message" role="status"><strong>Thank you for signing up!</strong>A Friends volunteer coordinator will email you a few days before the sale to confirm your shift. See you on the 14th!</div>
+      </section>
+    </article>
+  </main>
+
+  <aside class="sidebar" aria-label="Library information">
+    <section class="widget">
+      <h3 class="widget-title">Library Hours</h3>
+      <div class="body">
+        <table class="hours" id="hours">
+          <tr data-day="1"><td>Monday</td><td>9 AM - 8 PM</td></tr>
+          <tr data-day="2"><td>Tuesday</td><td>9 AM - 8 PM</td></tr>
+          <tr data-day="3"><td>Wednesday</td><td>9 AM - 8 PM</td></tr>
+          <tr data-day="4"><td>Thursday</td><td>9 AM - 8 PM</td></tr>
+          <tr data-day="5"><td>Friday</td><td>9 AM - 6 PM</td></tr>
+          <tr data-day="6"><td>Saturday</td><td>10 AM - 5 PM</td></tr>
+          <tr data-day="0"><td>Sunday</td><td>12 - 5 PM</td></tr>
+        </table>
+        <p class="hours-note"><strong>Holiday closures:</strong></p>
+        <ul class="closures">
+          <li>Dec 24, closing at 1 PM</li>
+          <li>Dec 25, closed</li>
+          <li>Dec 31, closing at 4 PM</li>
+          <li>Jan 1, closed</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="widget">
+      <h3 class="widget-title">Visit Us</h3>
+      <div class="body">
+        <p style="margin:0">Rivermere Public Library<br>123 Maple Ave<br>Rivermere, MN 55369</p>
+        <p style="margin:8px 0 0"><strong>Phone:</strong> (763) 555-0142<br><strong>Email:</strong> <a href="#" class="na">info@rivermerelibrary.org</a></p>
+        <p style="margin:8px 0 0;font-size:14px">Just off Highway 81, about 10 minutes north of Maple Grove. Free parking.</p>
+        <p style="margin:8px 0 0;font-size:14px"><a href="#" class="na">Map and directions</a></p>
+      </div>
+    </section>
+
+    <section class="widget">
+      <h3 class="widget-title">Upcoming Events</h3>
+      <div class="body">
+        <ul class="upcoming">
+          <li><div class="date">Dec<b>15</b></div><div><a href="#" class="na">Toddler Story Time: Snowy Day Stories</a><span>10:30 AM, Children's Area</span></div></li>
+          <li><div class="date">Dec<b>16</b></div><div><a href="#" class="na">Tech Help Drop-In</a><span>1:00 PM, Study Room B</span></div></li>
+          <li><div class="date">Dec<b>17</b></div><div><a href="#" class="na">Evening Book Club</a><span>6:30 PM, Community Room</span></div></li>
+          <li><div class="date">Dec<b>19</b></div><div><a href="#" class="na">Family Gingerbread Crafts</a><span>10:00 AM, Community Room</span></div></li>
+        </ul>
+        <p style="margin:8px 0 0;font-size:14px"><a href="#" class="na">View full calendar &rsaquo;</a></p>
+      </div>
+    </section>
+
+    <section class="widget friends-box">
+      <h3 class="widget-title">Friends of the Library</h3>
+      <div class="body">
+        <p style="margin:0 0 8px;font-size:14.5px">The Friends are a volunteer group that raises money for library programs through book sales, memberships and donations. Memberships start at $10 a year.</p>
+        <a href="#" class="na" style="font-size:14.5px">Become a member &rsaquo;</a>
+      </div>
+    </section>
+  </aside>
+</div>
+
+<footer id="colophon" class="site-footer">
+  <div class="container">
+    <div>
+      <h4>Rivermere Public Library</h4>
+      123 Maple Ave<br>Rivermere, MN 55369<br>(763) 555-0142
+    </div>
+    <div>
+      <h4>Using the Library</h4>
+      <ul><li><a href="#" class="na">Get a Library Card</a></li><li><a href="#" class="na">eBooks and Audiobooks</a></li><li><a href="#" class="na">Reserve a Room</a></li><li><a href="#" class="na">Printing and Wi-Fi</a></li></ul>
+    </div>
+    <div>
+      <h4>About</h4>
+      <ul><li><a href="#" class="na">Library Board</a></li><li><a href="#" class="na">Policies</a></li><li><a href="#" class="na">Employment</a></li><li><a href="#" class="na">Contact Us</a></li></ul>
+    </div>
+    <div>
+      <h4>Stay Connected</h4>
+      <ul><li><a href="#" class="na">Email Newsletter</a></li><li><a href="#" class="na">Library Blog</a></li><li><a href="#" class="na">Text Alerts</a></li></ul>
+    </div>
+  </div>
+  <div class="site-info"><div class="container">
+    <span>&copy; 2026 Rivermere Public Library. All rights reserved.</span>
+    <span><a href="#" class="na">Privacy Policy</a> &nbsp;|&nbsp; <a href="#" class="na">Accessibility</a> &nbsp;|&nbsp; <a href="#" class="na">Staff Login</a></span>
+  </div></div>
+</footer>
+
+<script>
+(function () {
+  var days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var d = new Date().getDay();
+  var row = document.querySelector('#hours tr[data-day="' + d + '"]');
+  if (row) {
+    row.className = 'today';
+    document.getElementById('open-status').textContent = 'Open today, ' + days[d] + ': ' + row.cells[1].textContent;
+  }
+
+  // Placeholder links do nothing.
+  document.querySelectorAll('a.na').forEach(function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+
+  document.getElementById('catalog-search').addEventListener('submit', function (e) { e.preventDefault(); });
+
+  // Gravity Forms style fake submit.
+  var form = document.getElementById('gform_3');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var ok = true;
+    ['input_3_1', 'input_3_2', 'input_3_3'].forEach(function (id) {
+      var el = document.getElementById(id);
+      var bad = !el.value.trim() || (el.type === 'email' && el.value.indexOf('@') < 1);
+      el.classList.toggle('field-error', bad);
+      if (bad) ok = false;
+    });
+    var checked = form.querySelectorAll('input[name=shift]:checked').length > 0;
+    document.getElementById('shift-checks').style.outline = checked ? '' : '1px solid #c0392b';
+    if (!checked) ok = false;
+    var err = form.querySelector('.gform_validation_error');
+    if (!ok) { err.style.display = 'block'; return; }
+    err.style.display = 'none';
+    form.style.display = 'none';
+    var msg = document.querySelector('.gform_confirmation_message');
+    msg.style.display = 'block';
+    msg.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  });
+})();
+</script>
+<script src="/shared/js/sandbox.js" defer></script>
+</body>
+</html>
