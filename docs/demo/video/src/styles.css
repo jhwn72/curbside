@@ -1,0 +1,13 @@
+/* Copied from apps/web/src/design on john/redesign. Replace with imports from apps/web once that branch is on main. */
+@import "./design/tokens.css";
+@import "./design/surfaces.css";
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--cs-ground); }
+.v-root { font-family: var(--cs-font); color: var(--cs-ink); -webkit-font-smoothing: antialiased; }
+
+/* From apps/web/src/index.css */
+.cs-eyebrow {
+  font-size: var(--cs-eyebrow); font-weight: 600; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--cs-ink-muted);
+}

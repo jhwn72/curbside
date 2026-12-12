@@ -1,0 +1,21 @@
+{
+  "name": "curbside-demo-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "still": "remotion still src/index.ts StyleTest out/still.png",
+    "render:style": "remotion render src/index.ts StyleTest ../out/curbside-style-test.mp4 --crf=16 --color-space=bt709 --audio-bitrate=320k"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.533",
+    "maplibre-gl": "^5.0.0",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "remotion": "4.0.533"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.7",
+    "typescript": "5.9.3"
+  }
+}
