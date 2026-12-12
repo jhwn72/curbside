@@ -22,6 +22,7 @@ async function main() {
       months,
       sources: parseSources(arg("sources")),
       collectOnly: process.argv.includes("--collect-only"),
+      locateMax: arg("locate-max") ? Number(arg("locate-max")) : undefined,
     });
     console.log(formatReport(report));
     if (process.argv.includes("--json")) console.log(JSON.stringify(report, null, 2));

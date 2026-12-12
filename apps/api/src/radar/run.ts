@@ -8,12 +8,13 @@ import { extractRecords, isRejection, normalizeIssues, triage, validateExtracted
 import { checkRecords } from "./linkcheck.js";
 import { normCaseNumber, partyCounts, upsert } from "./merge.js";
 import { llmFromClaude, searchFromTavily, tvlyCliSearch, type FetchLike, type LlmClient, type WebSearch } from "./providers.js";
-import { LawsuitRecordSchema, SOURCE_IDS, type Candidate, type SourceId } from "./schema.js";
+import { LawsuitRecordSchema, SOURCE_IDS, type Candidate, type PendingDocket, type SourceId } from "./schema.js";
 import {
   collectCcda, collectCourtListener, collectTavilyNews, collectTavilyTracking,
   type AdapterCtx, type AdapterResult,
 } from "./sources.js";
 import { getCursor, markSeen, SqliteRadarStore, type RadarStore } from "./store.js";
+import { isLocated, locateDocket } from "./locate.js";
 
 export type RadarDeps = {
   store: RadarStore;
@@ -84,7 +85,14 @@ export function depsFromContext(ctx: AppContext, log: (msg: string) => void = co
 let running: Promise<RunReport> | null = null;
 
 /** Runs the radar. Concurrent calls share the run in progress instead of starting a second one. */
-export type RunOpts = { months?: number; sources?: SourceId[]; /** Collect candidates only: no Claude, nothing saved. */ collectOnly?: boolean };
+export type RunOpts = {
+  months?: number;
+  sources?: SourceId[];
+  /** Collect candidates only: no Claude, nothing saved. */
+  collectOnly?: boolean;
+  /** Defendant lookups per run (1 Tavily credit + 1 Claude call each). Default RADAR_LOCATE_MAX or 40. */
+  locateMax?: number;
+};
 
 export function refreshLawsuits(deps: RadarDeps, opts: RunOpts = {}): Promise<RunReport> {
   running ??= runOnce(deps, opts).finally(() => (running = null));
@@ -129,7 +137,7 @@ async function runOnce(deps: RadarDeps, opts: RunOpts): Promise<RunReport> {
     let res: AdapterResult;
     try {
       res =
-        source === "courtlistener" ? await collectCourtListener(cl!, ctx)
+        source === "courtlistener" ? await collectCourtListener(cl!, ctx, { complaints: process.env.RADAR_CL_COMPLAINTS === "1" })
         : source === "tavily_news" ? await collectTavilyNews(deps.search!, ctx)
         : source === "tavily_tracking" ? await collectTavilyTracking(deps.search!, ctx)
         : await collectCcda(deps.search!, ctx);
@@ -171,6 +179,12 @@ async function runOnce(deps: RadarDeps, opts: RunOpts): Promise<RunReport> {
         rep.rejected.push({ reason: `error: ${e.message}` });
       }
     });
+    if (source === "courtlistener" && cursor.pending) {
+      if (deps.search) {
+        const max = opts.locateMax ?? (Number(process.env.RADAR_LOCATE_MAX) || 40);
+        await locatePending(cursor.pending, deps.search, deps.llm!, max, nowIso, rep, state.records, touched, apiVerifiedUrls, log);
+      } else rep.counts.locate_skipped_no_tavily = Object.keys(cursor.pending).length;
+    }
     created += rep.created;
     merged += rep.merged;
     if (res.newest && (!cursor.last_seen || res.newest > cursor.last_seen)) cursor.last_seen = res.newest;
@@ -284,6 +298,64 @@ function attachPendingDocket(draft: Draft, pending: NonNullable<ReturnType<typeo
     delete pending[key];
     return;
   }
+}
+
+const RELOCATE_AFTER_DAYS = 30;
+
+/**
+ * Defendant lookup for parked dockets, newest filed first, up to `max` per run. A located docket
+ * becomes a record (docket + listing as sources) and leaves `pending`; a dropped one stays parked
+ * with the reason, so news can still place it, and is looked up again after 30 days.
+ */
+async function locatePending(
+  pending: Record<string, PendingDocket>,
+  search: WebSearch,
+  llm: LlmClient,
+  max: number,
+  nowIso: string,
+  rep: SourceReport,
+  records: Record<string, LawsuitRecord>,
+  touched: Set<string>,
+  apiVerifiedUrls: Set<string>,
+  log: (m: string) => void,
+) {
+  const cutoff = new Date(Date.parse(nowIso) - RELOCATE_AFTER_DAYS * 86_400_000).toISOString();
+  const due = Object.entries(pending)
+    .filter(([, p]) => p.docket && p.docket_url && (!p.locate_attempted || p.locate_attempted < cutoff))
+    .sort(([, a], [, b]) => (b.docket!.filed_date ?? "").localeCompare(a.docket!.filed_date ?? ""));
+  const batch = due.slice(0, Math.max(0, max));
+  rep.counts.locate_due = due.length;
+  rep.counts.locate_attempted = 0;
+  rep.counts.located = 0;
+  rep.counts.locate_deferred = due.length - batch.length;
+  await mapLimit(batch, 3, async ([key, p]) => {
+    rep.counts.locate_attempted!++;
+    try {
+      const r = await locateDocket(search, llm, p.docket!, p.docket_url!);
+      if (!isLocated(r)) {
+        p.locate_attempted = nowIso;
+        p.reason = `lookup: ${r.reason}`;
+        rep.rejected.push({ business: r.business, reason: `lookup: ${simplifyReason(r.reason)}` });
+        return;
+      }
+      for (const s of r.draft.sources) apiVerifiedUrls.add(s.url);
+      const id = upsertValidated(records, { ...r.draft, issues: [] }, nowIso, rep);
+      if (id) {
+        touched.add(id);
+        rep.counts.located!++;
+        delete pending[key];
+        log(`    located: ${r.draft.business_name}, ${r.draft.city} (${r.draft.location_precision}) | ${p.docket!.case_number} | ${r.draft.sources[1]?.url}`);
+      } else p.locate_attempted = nowIso;
+    } catch (e: any) {
+      // Provider error (budget, network): leave it due so the next run retries.
+      rep.rejected.push({ business: p.docket!.defendants[0], reason: `lookup error: ${e.message}` });
+    }
+  });
+}
+
+/** Groups free-text model reasons for the report. */
+function simplifyReason(r: string): string {
+  return r.replace(/^no clear listing \(.*\)$/, "no clear listing").replace(/^listing is in ".*", not Orange County$/, "listing is outside Orange County").replace(/^best page is not a listing \(.*\)$/, "best page is not a listing").replace(/^confidence .*$/, "low confidence");
 }
 
 /** Short human-readable report for the CLI and logs. */
