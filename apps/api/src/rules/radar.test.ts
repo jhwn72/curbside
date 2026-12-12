@@ -8,6 +8,7 @@ import { findBillId, pacificDay, readStatus, sessionEnd, sessionIsOver } from ".
 import { cleanUrl, pageTitle, type Page } from "./collect.js";
 import { extractChanges, type FoundChange } from "./extract.js";
 import { runRuleRadar } from "./radar.js";
+import { sessionToken } from "../onboarding/session.js";
 import rulesModule from "./routes.js";
 import { publisherOf, searches } from "./sources.js";
 import { listRules, refreshIsDue, refreshRules, removeOutdated, rulesFor, saveRules } from "./store.js";
@@ -291,7 +292,7 @@ test("a passed rule becomes effective when its date arrives", () => {
   assert.equal(listRules(db, new Date("2027-01-02T12:00:00Z"))[0]!.status, "effective");
 });
 
-test("routes: everyone sees all rules, relevant ones need a known business, refresh needs an admin", async () => {
+test("routes: everyone sees all rules, relevant ones need a signed session, refresh needs an admin", async () => {
   const record = check({});
   assert.ok(!("dropped" in record));
   const ctx = testContext({ ADMIN_TOKEN: "test" });
@@ -301,12 +302,14 @@ test("routes: everyone sees all rules, relevant ones need a known business, refr
   });
   ctx.db.prepare("INSERT INTO businesses (id, profile) VALUES (?, ?)").run(profile.id, JSON.stringify(profile));
   const app = createApp(ctx, [rulesModule]);
-  const rules = async (path: string) => ((await (await app.request(path)).json()) as { rules: { id: string }[] }).rules;
+  const signedIn = { headers: { authorization: `Bearer ${sessionToken(ctx.env, "b1")}` } };
+  const rules = async (path: string, init?: RequestInit) => ((await (await app.request(path, init)).json()) as { rules: { id: string }[] }).rules;
 
   assert.equal((await rules("/v1/rules")).length, 2);
-  const relevant = await rules("/v1/rules?relevant=1&business_id=b1");
+  const relevant = await rules("/v1/rules?relevant=1&business_id=someone-else", signedIn);
   assert.deepEqual(relevant.map((r) => r.id), rulesFor(profile, listRules(ctx.db)).map((r) => r.id));
   assert.ok(!relevant.some((r) => r.id === "other-city"));
-  assert.equal((await app.request("/v1/rules?relevant=1")).status, 401);
+  assert.equal((await app.request("/v1/rules?relevant=1&business_id=b1")).status, 401);
+  assert.equal((await app.request("/v1/rules?relevant=1", { headers: { authorization: "Bearer b1" } })).status, 401);
   assert.equal((await app.request("/v1/admin/refresh?job=rules", { method: "POST" })).status, 401);
 });
