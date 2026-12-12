@@ -15,7 +15,7 @@ Voiceover pace is about 2.6 words per second, slower in the hook. Timings are th
 |---|---|---|---|---|
 | 0 | 0:00 to 0:14 | Hook | Imagine a family noodle shop. Open twenty-two years. Then a lawsuit arrives, over a mirror hung one inch too high. In California, one small barrier can cost four thousand dollars or more. Owners often settle for fifteen thousand. And immigrant owners are often the last to hear the rule. | "Imagine a family noodle shop." / "22 years open." / "1 inch." / "$4,000+ per barrier in California" / small footnote: "Illustrative example. Unruh Civil Rights Act, Civil Code §52 and §55.56." |
 | 1 | 0:14 to 0:18 | Name card | Curbside helps them get accessible first. | **Curbside** / "Get accessible before the lawsuit." |
-| 2 | 0:18 to 0:42 | Talk in your own language | An owner just talks about their shop, in Vietnamese, the way they would to a neighbor. Claude listens and fills in their profile as they speak. Parking, entrance, restroom, seating. Nothing is guessed. If something's missing, it asks one quick question, in their language. | Lower third: "Spoken in Vietnamese" / English subtitle under the ramble / field callouts as they land: "Parking: shared lot", "Entrance: no step", "Restroom: for customers" / "Follow-up asked in Vietnamese" |
+| 2 | 0:18 to 0:42 | Talk in your own language | An owner just talks about their shop, in Vietnamese, Spanish, Korean, Chinese or English, the way they would to a neighbor. Claude listens and fills in their profile as they speak. Parking, entrance, restroom, seating. Nothing is guessed. If something's missing, it asks one quick question, in their language. | Lower third: "Vietnamese · Español · 한국어 · 中文 · English" with Vietnamese highlighted / small note: "Demo business and owner voice made up for this video" / English subtitle under the ramble / field callouts as they land: "Parking: shared lot", "Entrance: no step", "Restroom: for customers" / "Follow-up asked in Vietnamese" |
 | 3 | 0:42 to 1:00 | Map flies to their block | Then the map flies to their block. These are real accessibility lawsuits nearby, from court records and the news. Tap one and you see who filed, when, what it cited, and the source. | Header stat as shown in the app ("N suits in Orange County in the last 12 months") / popup source link highlighted: "Source: CourtListener" |
 | 4 | 1:00 to 1:18 | First alert lands | And their first alert lands right away. It's written for them. A shop nearby was sued over parking signs, and you told us customers park in a shared lot. Here's how to check yours. Every line links to where it came from. | Inbox preview slides in / highlight on the "how this applies to you" sentence / highlight on its source link / footer line visible: "Curbside shares public information, not legal advice." |
 | 5 | 1:18 to 1:32 | It keeps watching | After that, they never have to ask. Curbside keeps watching, and when a similar business nearby is sued, or a rule changes, it emails them first. In plain words. In their language. | "Every 6 hours: new suits" / "Every day: rule changes" / an alert email arriving in a real inbox |
@@ -63,7 +63,7 @@ The recording needs a profile that is honest on screen:
 |---|---|---|---|---|
 | S0 | 0, 1, 7 | Title cards (no app) | Rendered from HTML in the Curbside design system (see 3.3) | 14 s + 4 s + 6 s |
 | S1 | 2 | Onboarding, empty, language picker on "Tiếng Việt" | Page loads; pause 1 s on the prompt | 2 s |
-| S2 | 2 | Onboarding, text box filling | Ramble appears in the box as live voice typing would (types at speaking pace, about 12 characters per second; see 3.1 about voice). Click **Done** | 6 s |
+| S2 | 2 | Onboarding, text box filling | The generated Vietnamese owner voice (3.5) plays while the ramble appears in the box in time with it, as live voice typing would; mic shown in its listening state. Click **Done** | 6 s |
 | S3 | 2 | Profile card streaming | Fields rise in one by one from the real `/v1/onboard/extract` stream. Hover one field to show its "from: …" source phrase | 8 s |
 | S4 | 2 | Follow-up card in Vietnamese | Real follow-up question shows; type the short answer (street address); send | 6 s |
 | S5 | 3 | Email step, then confirm | Enter a demo inbox address we control; submit; open the magic link (dev link or real email) | cut fast, 2 s |
@@ -85,9 +85,7 @@ Shots S11 and S14 depend on Jerry's PRs (alerts, rules). If they aren't merged w
 
 - **Tool:** a reproducible Playwright script, `docs/demo/record.ts` (Phase 2). Chromium, `recordVideo` at 1440x900, device scale 2. One function per shot, each starting from a known state, so any shot can be re-recorded alone (`pnpm tsx docs/demo/record.ts --shot S7`).
 - **Data:** a copy of the real database (`sqlite3 .backup`, never committed), API and web running locally on the merged `main`. Real Claude and Tavily calls for onboarding and the first alert, recorded with `CURBSIDE_FIXTURES=record` on the first take so later takes replay the same real responses (fixture mode, brief section 9).
-- **Voice typing:** the Web Speech API can't be driven by a script. Two honest options:
-  1. Record the voice moment by hand: a Vietnamese speaker reads the ramble into the mic while ffmpeg captures the screen (`ffmpeg -f avfoundation -i "1:none" -r 30`), and we keep their real voice in the mix. Best for the "talk in your own language" point.
-  2. Scripted typing at speaking pace with the mic shown idle, and an on-screen note "Typed for this recording". Fallback if no speaker is available.
+- **Voice typing:** the Web Speech API can't be driven by a script. Decided (John, 2026-12-12): the owner's Vietnamese is a Higgsfield voice reading `pho-westminster-vi.txt`. The recording script types the ramble into the box timed to that audio (word timings from the audio), and the real `/v1/onboard/extract` stream runs on the result. Beat 2 carries the note "Demo business and owner voice made up for this video"
 - **Cursor:** Playwright video has no cursor. Inject a small navy cursor dot (`--cs-ink`) that eases to each click target, so viewers can follow. No click ripples or other effects.
 - **Pacing:** waits are tied to app events (field arrived, fly-to ended, inbox slid in) plus fixed holds from the shot list, never blind sleeps.
 - **Gate before recording:** `gh pr list` shows the redesign PR and PR #8 merged (and Jerry's applicability fix PR, for any shot with applicability text); `main` builds; a full flow run passes; the database has at least one real suit near the demo address with a resolving source link.
@@ -118,7 +116,11 @@ Shots S11 and S14 depend on Jerry's PRs (alerts, rules). If they aren't merged w
 | ElevenLabs | Paid credits. Roughly 1 credit per character; the voiceover is about 1,400 characters, so about 1,400 credits per full take, more with retakes. The free tier requires attribution, which conflicts with "no AI attribution lines". | **Not used without John's explicit OK**, after we state the exact credit cost and his current balance. |
 | macOS `say` | Free | Scratch track only, for timing the cut before the real voice exists. Never in the final video. |
 
-Vietnamese voice in beat 2: ideally a real Vietnamese speaker reading the ramble (a friend or family member, with their OK to be in the video). Otherwise the ramble stays as on-screen text with no Vietnamese audio.
+**Decided (John, 2026-12-12):**
+
+- **Narrator:** Higgsfield preset voice **Benji** (`voice_id e6f9b893-51b1-51d3-afe9-9e0482cb7ac1`, `text2speech_v2`, ElevenLabs variant). A full test take of this script: 1:31, 3.9 credits. John: "the voice sounds good".
+- **Vietnamese owner:** also a Higgsfield voice, a different preset from the narrator so it reads as a second person, reading the fixture ramble. Labelled on screen as made up for the video.
+- Every generation is quoted (credits and balance) and approved by John before it runs.
 
 ### 3.6 Music
 
