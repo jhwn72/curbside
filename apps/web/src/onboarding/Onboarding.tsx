@@ -1,13 +1,14 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { BusinessProfileSchema } from "@curbside/shared";
-import { getJson } from "@/lib/api";
+import { sendJson } from "@/lib/api";
 import { LOCALES, useI18n, type Locale } from "@/i18n";
 import type { MessageKey } from "@/i18n/en";
 import { Button, Field, LoadingButton, Notice, Select, TextArea, useToast } from "@/components/ui";
 import { ProfileCard } from "./ProfileCard";
 import { mergePartial, recordingNames, replayRecording, startExtract, type ExtractEvent, type ExtractFinal, type PartialProfile } from "./extract";
 import { useSpeech } from "./useSpeech";
-import { writePath } from "./fields";
+import { readPath, writePath } from "./fields";
+import { EmailStep, Lookup } from "./Finish";
 
 type Status = "idle" | "busy" | "done" | "api_down" | "not_built" | "error";
 
@@ -15,10 +16,13 @@ export function Onboarding({
   profile,
   setProfile,
   onShowMap,
+  linkExpired,
 }: {
   profile: PartialProfile;
   setProfile: (p: PartialProfile | ((p: PartialProfile) => PartialProfile)) => void;
   onShowMap: () => void;
+  /** The owner opened an expired or used magic link. */
+  linkExpired?: boolean;
 }) {
   const { t, locale } = useI18n();
   const toast = useToast();
@@ -31,6 +35,15 @@ export function Onboarding({
   const [edited, setEdited] = useState<Set<string>>(new Set());
   const [tooShort, setTooShort] = useState(false);
   const abort = useRef<AbortController | null>(null);
+
+  // A saved profile restored from the session (after a reload or the magic link) shows as finished.
+  useEffect(() => {
+    if (profile.business_type && phase === "empty" && status === "idle") {
+      setPhase("final");
+      setStatus("done");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile.business_type]);
 
   const defaultSpeech = LOCALES.find((l) => l.code === locale)?.speech ?? navigator.language;
   const [speechLang, setSpeechLang] = useState<string>(navigator.language || defaultSpeech);
@@ -103,18 +116,39 @@ export function Onboarding({
     await consume(replayRecording(name, signal));
   };
 
-  const sendFollowup = async (answer: string) => {
-    if (!profile.id) return;
-    const res = await getJson<{ profile: PartialProfile }>("/v1/onboard/followup", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ profile_id: profile.id, text: answer }),
+  const sendFollowup = async (answer: string): Promise<boolean> => {
+    if (!profile.id) return false;
+    const res = await sendJson<{ profile: PartialProfile; missing_fields: string[] }>("/v1/onboard/followup", "POST", {
+      profile_id: profile.id,
+      text: answer,
     });
-    if (res.state === "ok") {
-      setProfile(res.data.profile ?? (res.data as PartialProfile));
+    // One follow-up only (brief 3.1): after an answer, or if it was already answered, the question goes away.
+    if (res.state === "ok") setProfile(res.data.profile);
+    if (res.state === "ok" || (res.state === "error" && res.status === 409)) {
       setFinal((f) => (f ? { ...f, followup_question: undefined } : f));
+      return true;
+    }
+    return false;
+  };
+
+  /** Owner corrections go to PATCH /v1/profile; the server's answer (re-geocoded if the address changed) wins. */
+  const saveEdit = async (path: string, value: unknown) => {
+    const before = profile;
+    setProfile((p) => writePath(p, path, value));
+    setEdited((s) => new Set(s).add(path));
+    if (!profile.id) return;
+    const res = await sendJson<{ profile: PartialProfile }>("/v1/profile", "PATCH", writePath({}, path, value));
+    if (res.state === "ok") {
+      setProfile(res.data.profile);
+      toast(t("toast.saved"));
     } else {
-      setStatus(res.state === "error" ? "error" : res.state);
+      setProfile(before);
+      setEdited((s) => {
+        const n = new Set(s);
+        if (readPath(before, path) === undefined) n.delete(path);
+        return n;
+      });
+      toast(t("toast.saveFailed"));
     }
   };
 
@@ -215,16 +249,14 @@ export function Onboarding({
           profile={profile}
           phase={phase}
           edited={edited}
-          onEdit={(path, v) => {
-            setProfile((p) => writePath(p, path, v));
-            setEdited((s) => new Set(s).add(path));
-            toast(t("toast.saved"));
-          }}
+          onEdit={(path, v) => void saveEdit(path, v)}
           footer={
-            phase === "final" && (
+            (phase === "final" || linkExpired) && (
               <>
                 {final?.followup_question && <Followup question={final.followup_question} onSend={sendFollowup} />}
-                <Button onClick={onShowMap} className="cs-rise self-start">
+                {final?.lookup_available && profile.id && <Lookup profileId={profile.id} onProfile={setProfile} />}
+                <EmailStep profileId={profile.business_type ? profile.id : undefined} linkExpired={linkExpired} />
+                <Button variant="secondary" onClick={onShowMap} className="cs-rise self-start">
                   {t("card.toMap")}
                 </Button>
               </>
@@ -236,10 +268,11 @@ export function Onboarding({
   );
 }
 
-function Followup({ question, onSend }: { question: string; onSend: (a: string) => Promise<void> }) {
+function Followup({ question, onSend }: { question: string; onSend: (a: string) => Promise<boolean> }) {
   const { t } = useI18n();
   const [answer, setAnswer] = useState("");
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   const id = useId();
   return (
     <form
@@ -248,7 +281,7 @@ function Followup({ question, onSend }: { question: string; onSend: (a: string) 
         e.preventDefault();
         if (!answer.trim()) return;
         setBusy(true);
-        await onSend(answer.trim());
+        setFailed(!(await onSend(answer.trim())));
         setBusy(false);
       }}
     >
@@ -257,9 +290,16 @@ function Followup({ question, onSend }: { question: string; onSend: (a: string) 
         {question}
       </label>
       <TextArea id={id} rows={2} value={answer} onChange={(e) => setAnswer(e.target.value)} />
-      <Button type="submit" disabled={busy} className="self-start">
-        {t("card.followup.send")}
-      </Button>
+      <LoadingButton
+        type="submit"
+        state={busy ? "busy" : "idle"}
+        idleLabel={t("card.followup.send")}
+        busyLabel={t("onb.submitting")}
+        doneLabel={t("card.followup.send")}
+        disabled={busy}
+        className="self-start"
+      />
+      <div aria-live="polite">{failed && <p className="text-body text-ink">{t("card.followup.failed")}</p>}</div>
     </form>
   );
 }

@@ -89,7 +89,7 @@ Delivery: one row in the core `emails` table, `kind = 'magic_link'`, in the owne
 
 The link in the email is `${PUBLIC_WEB_URL}/v1/auth/verify?token=…`. Checks the signature, expiry and that the link is unused; then marks it used, confirms the email on the profile (an email belongs to one profile: a newer onboarding by the same owner takes it over) and sets the session cookie.
 
-- Browser (`Accept: text/html`): `302` to `${PUBLIC_WEB_URL}/#/map`, or to `/#/?link=expired` if the link is invalid or used.
+- Browser (`Accept: text/html`): `302` to `${PUBLIC_WEB_URL}/#/map?confirmed=1` (the web app then flies to the business and asks for the first alert), or to `/#/?link=expired` if the link is invalid or used.
 - Otherwise: `200 { profile, missing_fields, email, email_confirmed, ramble_text, suggestions, session_token }` or `400 link_invalid_or_used`.
 
 After this the web app can call `POST /v1/alerts/send-first` (Jerry's module).

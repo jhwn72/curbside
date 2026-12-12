@@ -20,6 +20,8 @@ export type ExtractFinal = {
   profile: BusinessProfile;
   missing_fields: string[];
   followup_question?: string;
+  /** The owner gave a name and city but no street address or website: offer the "Is this you?" lookup. */
+  lookup_available?: boolean;
 };
 
 export type ExtractEvent =
@@ -38,6 +40,7 @@ export function toEvent(msg: unknown): ExtractEvent | undefined {
         profile: m.profile as BusinessProfile,
         missing_fields: (m.missing_fields as string[]) ?? [],
         followup_question: typeof m.followup_question === "string" ? m.followup_question : undefined,
+        lookup_available: m.lookup_available === true,
       },
     };
   }
