@@ -1,0 +1,244 @@
+/*
+Theme Name: HDR News
+Version: 3.2.1
+Description: Magazine theme for Health Daily Report
+*/
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:#222;font-family:Georgia,"Times New Roman",Times,serif;font-size:18px;line-height:1.6}
+a{color:#0645ad}
+img{max-width:100%;height:auto;display:block}
+.container{max-width:1110px;margin:0 auto;padding:0 15px}
+
+/* Top bar */
+.top-bar{background:#f4f4f4;border-bottom:1px solid #e3e3e3;font:12px/1 Arial,Helvetica,sans-serif;color:#555}
+.top-bar__inner{display:flex;align-items:center;height:30px;gap:18px}
+.top-bar__date{font-weight:bold;color:#333}
+.dashicon-cal{display:inline-block;width:10px;height:10px;border:1.5px solid #888;border-top-width:3px;margin-right:6px;vertical-align:-1px;border-radius:1px}
+.top-bar__links a{color:#555;text-decoration:none;margin-right:14px}
+.top-bar__links a:hover{color:#c4161c}
+.adv-label{margin-left:auto;font-size:9px;color:#b5b5b5;letter-spacing:.08em}
+
+/* Masthead */
+.site-header__inner{display:flex;align-items:center;justify-content:space-between;padding:18px 15px 16px}
+.custom-logo-link{display:flex;align-items:center;gap:10px;text-decoration:none;color:#111}
+.logo-mark svg{display:block}
+.logo-text{font-family:Georgia,"Times New Roman",serif;font-weight:bold;font-size:42px;letter-spacing:-.5px;line-height:1;color:#111}
+.logo-red{color:#c4161c}
+.site-description{margin:6px 0 0 54px;font:italic 13px/1 Georgia,serif;color:#777}
+.header-right{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.search-form{display:flex}
+.search-field{width:210px;height:32px;border:1px solid #ccc;border-right:0;padding:0 10px;font:13px Arial,sans-serif;border-radius:2px 0 0 2px}
+.search-submit{width:36px;height:32px;border:0;background:#c4161c;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:0 2px 2px 0}
+.header-social{display:flex;align-items:center;gap:5px;font:12px Arial,sans-serif;color:#777}
+.header-social span{margin-right:3px}
+.soc{width:24px;height:24px;border-radius:2px;color:#fff;text-decoration:none;display:flex;align-items:center;justify-content:center;font:bold 14px Arial,sans-serif}
+.soc-fb{background:#3b5998}.soc-rss{background:#f26522;font-size:11px}.soc-mail{background:#777;font-size:13px}
+
+/* Nav */
+.main-navigation{background:#8b0f14;border-top:3px solid #c4161c}
+.main-navigation .menu{list-style:none;margin:0;padding:0;display:flex}
+.main-navigation a{display:block;padding:0 18px;line-height:44px;color:#fff;text-decoration:none;font:bold 14px/44px Arial,Helvetica,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.main-navigation a:hover,.main-navigation .current-menu-item a{background:#c4161c}
+.main-navigation .menu-subscribe{margin-left:auto}
+.main-navigation .menu-subscribe a{background:#f5c518;color:#111}
+.breaking-bar{background:#fdf3f3;border-bottom:1px solid #f0d6d6;font:13px/34px Arial,sans-serif}
+.breaking-tag{display:inline-block;background:#c4161c;color:#fff;font-weight:bold;padding:0 9px;line-height:22px;margin-right:10px;font-size:11px;letter-spacing:.05em}
+.breaking-text{color:#333}
+
+/* Layout */
+.site-content{display:flex;gap:40px;padding-top:22px;padding-bottom:40px;align-items:flex-start}
+.content-area{flex:0 1 740px;min-width:0}
+.widget-area{flex:0 0 300px;position:sticky;top:12px}
+
+/* Article header */
+.breadcrumbs{font:12px Arial,sans-serif;color:#888;margin-bottom:12px}
+.breadcrumbs a{color:#888;text-decoration:none}
+.breadcrumbs .sep{margin:0 4px}
+.cat-badge{display:inline-block;background:#c4161c;color:#fff;font:bold 11px/1 Arial,sans-serif;padding:5px 8px;letter-spacing:.06em}
+.entry-title{font-family:Georgia,"Times New Roman",serif;font-weight:900;font-size:40px;line-height:1.14;letter-spacing:-.4px;color:#111;margin:12px 0 10px}
+.entry-deck{font:italic 21px/1.4 Georgia,serif;color:#444;margin:0 0 16px}
+.entry-meta{display:flex;align-items:center;gap:10px;border-top:1px solid #e5e5e5;border-bottom:1px solid #e5e5e5;padding:10px 0;font:13px/1.5 Arial,Helvetica,sans-serif;color:#666}
+.author-avatar{width:40px;height:40px;border-radius:50%;background:#555;color:#fff;font:bold 14px/40px Arial,sans-serif;text-align:center;flex:none}
+.author-name{color:#c4161c;font-weight:bold;text-decoration:none}
+.meta-sep{color:#ccc;margin:0 4px}
+.rating-stars{color:#f5a623;letter-spacing:1px}
+.rating-line strong{color:#222}
+.share-row{display:flex;align-items:center;gap:6px;margin:12px 0 4px;font:bold 13px Arial,sans-serif}
+.share-btn{color:#fff;text-decoration:none;padding:0 12px;height:32px;line-height:32px;border-radius:3px;display:inline-flex;gap:6px;align-items:center}
+.share-fb{background:#3b5998}.share-fb b{font-size:16px}
+.share-count{background:rgba(255,255,255,.2);padding:0 6px;line-height:20px;border-radius:2px;font-weight:normal}
+.share-email{background:#7d7d7d}.share-print{background:#4a4a4a}.share-text{background:#4caf50}
+.share-total{margin-left:auto;color:#999;font-weight:normal;font-size:12px}
+.share-total strong{display:block;color:#333;font-size:18px;text-align:right}
+
+/* As seen on */
+.as-seen-on{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:16px 0 20px;padding:10px 14px;background:#f7f7f7;border:1px solid #eaeaea;color:#8a8a8a;filter:grayscale(1)}
+.aso-label{font:italic 13px Georgia,serif;color:#999;white-space:nowrap}
+.aso-logo{white-space:nowrap;color:#777}
+.aso-nbc{font:900 17px/1 "Arial Black",Arial,sans-serif;letter-spacing:-.5px}
+.aso-cnn{font:bold 18px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.3px}
+.aso-fox{font:900 22px/1 Impact,"Arial Black",sans-serif;letter-spacing:1px}
+.aso-docs{font:italic bold 18px/1 Georgia,serif}
+.aso-prev{font:24px/1 "Snell Roundhand","Brush Script MT",cursive}
+
+/* Body copy */
+.entry-content p{margin:0 0 22px}
+.entry-content h2{font:bold 27px/1.25 Georgia,"Times New Roman",serif;color:#111;margin:34px 0 14px}
+.entry-content a{color:#0645ad;text-decoration:underline}
+.entry-content figure{margin:0 0 24px}
+.entry-content figcaption{font:italic 13px/1.4 Arial,sans-serif;color:#777;padding:6px 0;border-bottom:1px solid #eee}
+.dropcap::first-letter{float:left;font:bold 66px/0.85 Georgia,serif;color:#c4161c;margin:6px 8px 0 0}
+mark{background:#fff36b;color:inherit;padding:0 2px}
+.hl-red{color:#c4161c;font-weight:bold}
+.hl-yellow{background:#fff36b}
+.callout-red{border-left:5px solid #c4161c;background:#fff5f5;padding:14px 18px}
+.center-link{text-align:center;font-weight:bold;font-size:19px}
+
+/* Doctor box */
+.doctor-box{display:flex;gap:20px;border:2px solid #14284b;background:#f3f6fb;padding:18px;margin:28px 0}
+.doctor-box__photo{flex:0 0 170px}
+.doctor-box__photo img{width:170px;height:170px;object-fit:cover;border:3px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.photo-credit{display:block;font:10px Arial,sans-serif;color:#999;margin-top:4px}
+.doctor-box__kicker{font:bold 11px Arial,sans-serif;letter-spacing:.1em;color:#c4161c;margin:0 0 4px!important}
+.doctor-box__name{font:bold 20px/1.3 Georgia,serif;color:#14284b;margin:0 0 8px!important}
+.doctor-title{font-weight:normal;font-style:italic;color:#333}
+.doctor-box__facts{list-style:none;margin:0 0 10px;padding:0;font:14px/1.7 Arial,sans-serif;color:#2a7a2a}
+.doctor-box__quote{margin:0;font:italic 16px/1.5 Georgia,serif;color:#333;border-left:3px solid #c9a227;padding-left:12px}
+
+/* Ritual */
+.ritual-box{border:2px dashed #c4161c;padding:16px 20px 2px;margin:0 0 24px;background:#fffdf5}
+.ritual-step{display:flex;gap:14px;align-items:flex-start}
+.ritual-num{flex:none;width:36px;height:36px;border-radius:50%;background:#c4161c;color:#fff;font:bold 18px/36px Arial,sans-serif;text-align:center;margin-top:2px}
+.ritual-step p{margin:0 0 14px!important}
+
+/* FDA */
+.fda-claim{display:flex;align-items:center;gap:18px;background:#fffbea;border:1px solid #ecd889;padding:14px 18px;margin:0 0 24px}
+.fda-seal{flex:none}
+.fda-seal svg{display:block}
+.fda-claim p{margin:0!important;font-size:19px}
+
+/* Ingredients */
+.ingredients-fig{float:right;width:270px;margin:4px 0 14px 22px!important}
+.ingredient-list{margin:0 0 22px;padding-left:22px}
+.ingredient-list li{margin-bottom:8px}
+
+/* CTA */
+.cta-wrap{text-align:center;margin:30px 0;clear:both}
+.cta-btn{display:inline-block;text-decoration:none!important;color:#fff!important;font:900 24px/1 Arial,Helvetica,sans-serif;padding:20px 44px;border-radius:6px;text-shadow:0 1px 1px rgba(0,0,0,.25);box-shadow:0 4px 0 rgba(0,0,0,.18);text-transform:none}
+.cta-orange{background:linear-gradient(#ff9a1f,#f07800);border:1px solid #d96a00}
+.cta-green{background:linear-gradient(#3fcb4b,#22a12f);border:1px solid #1c8a27}
+.cta-btn:hover{filter:brightness(1.06)}
+.cta-big{display:block;text-align:center;font-size:26px;padding:20px 10px;animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+.cta-sub{font:13px Arial,sans-serif;color:#2a7a2a;margin:10px 0 0!important}
+
+/* Testimonials */
+.testimonials{margin:0 0 26px}
+.testimonial{display:flex;gap:16px;align-items:flex-start;padding:16px;border:1px solid #e3e3e3;background:#fafafa;margin-bottom:12px}
+.testimonial img{width:90px;height:90px;border-radius:50%;object-fit:cover;flex:none;border:3px solid #fff;box-shadow:0 0 0 1px #ddd}
+.testimonial__stars{color:#f5a623;font-size:18px;letter-spacing:2px;line-height:1}
+.testimonial__quote{font:italic bold 19px/1.45 Georgia,serif;margin:6px 0 6px!important}
+.testimonial__who{font:14px Arial,sans-serif;color:#555;margin:0!important}
+.verified{color:#2a8a2a;font-weight:bold;font-size:12px;margin-left:6px}
+
+/* Warning */
+.warning-box{background:#fff4e5;border:2px solid #f0a020;padding:16px 18px 2px;margin:0 0 24px}
+
+/* Offer box */
+.offer-box{border:3px solid #c4161c;margin:28px 0;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.offer-box__head{background:#c4161c;color:#fff;text-align:center;font:900 17px/1 Arial,sans-serif;padding:12px;letter-spacing:.03em}
+.offer-today{color:#ffe14d}
+.offer-box__inner{display:flex;gap:20px;padding:20px;align-items:center}
+.offer-box__bottle{width:250px;flex:none}
+.offer-box__body{flex:1;font-family:Arial,Helvetica,sans-serif;text-align:center}
+.offer-box__body p{margin:0 0 10px!important}
+.offer-box__product{font:bold 20px/1.25 Georgia,serif;color:#14284b}
+.price-old{text-decoration:line-through;color:#999;font-size:20px}
+.price-now{color:#c4161c;font:900 40px/1 Arial,sans-serif}
+.price-per{font-size:14px;color:#555}
+.offer-box__ship{font-size:13px;color:#2a7a2a;font-weight:bold}
+.countdown{background:#fff3cd;border:1px solid #f2d48a;color:#8a5a00;font:bold 16px/1.3 Arial,sans-serif;padding:9px}
+.countdown-time{color:#c4161c;font-size:20px;font-variant-numeric:tabular-nums}
+.scarcity{text-align:left;margin-bottom:14px}
+.scarcity__text{font-size:15px;color:#c4161c;margin:0 0 5px!important}
+.scarcity__bar{height:12px;background:#f1d5d5;border-radius:6px;overflow:hidden}
+.scarcity__bar span{display:block;height:100%;background:repeating-linear-gradient(45deg,#d8141b 0 10px,#c00d13 10px 20px)}
+.scarcity__sub{font-size:11px;color:#888;text-align:right;margin:3px 0 0!important}
+.secure-line{font-size:12px;color:#777;margin-top:10px!important}
+
+/* Facebook-style comments plugin */
+.fb-comments{margin-top:36px;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:1.38;color:#1d2129;border-top:1px solid #e9ebee;padding-top:12px}
+.fbc-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid #e9ebee;margin-bottom:12px}
+.fbc-count{font-weight:bold;font-size:14px}
+.fbc-sort{font-size:12px;color:#4b4f56}
+.fbc-compose{display:flex;gap:8px;margin-bottom:18px}
+.fbc-compose img{width:48px;height:48px}
+.fbc-input{flex:1;border:1px solid #d3d6db;height:48px;padding:8px;color:#90949c;font-size:14px}
+.fbc-list,.fbc-replies{list-style:none;margin:0;padding:0}
+.fbc-item{display:flex;gap:8px;margin-bottom:14px}
+.fbc-item>img{width:48px;height:48px;object-fit:cover;flex:none}
+.fbc-reply>img{width:32px;height:32px}
+.fbc-replies{margin-top:12px}
+.fbc-body p{margin:2px 0 4px}
+.fbc-name{color:#4267b2;font-weight:bold;text-decoration:none}
+.fbc-name:hover{text-decoration:underline}
+.fbc-sub{color:#90949c;font-size:12px}
+.fbc-actions{font-size:12px;color:#90949c}
+.fbc-actions a{color:#4267b2;text-decoration:none}
+.fbc-likes{color:#90949c}
+.fbc-more{display:block;background:#4267b2;color:#fff;text-align:center;text-decoration:none;font-weight:bold;font-size:12px;padding:9px;border-radius:2px;margin:6px 0 10px}
+.fbc-plugin{font-size:12px;color:#90949c;display:flex;align-items:center;gap:5px}
+.fbc-plugin-f{display:inline-block;width:14px;height:14px;background:#4267b2;color:#fff;font:bold 12px/15px Arial,sans-serif;text-align:center;border-radius:2px}
+
+/* Sidebar */
+.widget{margin-bottom:26px;font-family:Arial,Helvetica,sans-serif}
+.widget-title{font:bold 16px/1 Arial,sans-serif;text-transform:uppercase;border-bottom:3px solid #c4161c;margin:0 0 12px}
+.widget-title span{display:inline-block;background:#c4161c;color:#fff;padding:8px 12px 6px}
+.widget-ad__label{display:block;font-size:10px;color:#aaa;text-align:center;text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px}
+.side-product{border:2px solid #14284b;padding:14px;text-align:center;background:#fff}
+.side-product__kicker{font:bold 11px Arial,sans-serif;letter-spacing:.08em;color:#c4161c;margin:0 0 6px}
+.side-product img{width:200px;margin:0 auto}
+.side-product__name{font:bold 22px Georgia,serif;color:#14284b;margin:4px 0 0}
+.side-product__stars{color:#f5a623;margin:2px 0 4px;font-size:15px}
+.side-product__stars span{color:#777;font-size:12px}
+.side-product__price{margin:0 0 6px}
+.side-product__price .price-now{font-size:30px}
+.side-product__timer{font-size:13px;color:#8a5a00;background:#fff3cd;padding:5px;margin:0 0 10px}
+.side-product__timer .js-countdown{color:#c4161c;font-weight:bold}
+.side-product .cta-btn{display:block;font-size:20px;padding:15px 8px}
+.trending-list{list-style:none;margin:0;padding:0}
+.trending-list li{border-bottom:1px solid #eee}
+.trending-list a{display:flex;gap:10px;padding:10px 0;color:#222;text-decoration:none;font:bold 14px/1.35 Georgia,serif}
+.trending-list a:hover{color:#c4161c}
+.tn{flex:none;font:900 22px/1 Arial,sans-serif;color:#c4161c;width:18px}
+.widget-newsletter p{font-size:13px;color:#555;margin:0 0 8px}
+.nl-form{display:flex}
+.nl-form input{flex:1;min-width:0;height:34px;border:1px solid #ccc;padding:0 8px;font-size:13px}
+.nl-form button{background:#c4161c;color:#fff;border:0;font-weight:bold;padding:0 12px;cursor:pointer}
+.nl-ok{color:#2a7a2a;font-weight:bold}
+
+/* Footer */
+.site-footer{background:#222;color:#aaa;padding:26px 0 46px;font-family:Arial,Helvetica,sans-serif}
+.footer-brand{font:bold 24px Georgia,serif;color:#fff;margin-bottom:8px}
+.footer-links{font-size:12px;margin-bottom:14px}
+.footer-links a{color:#ccc;text-decoration:none}
+.disclaimer p{font-size:10px;line-height:1.5;color:#888;margin:0 0 8px}
+
+/* Toast */
+.hdr-toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#333;color:#fff;font:13px Arial,sans-serif;padding:10px 16px;border-radius:3px;z-index:999}
+
+@media (max-width:980px){
+  .site-content{display:block}
+  .widget-area{position:static;max-width:740px}
+  .header-right{display:none}
+  .main-navigation .menu{flex-wrap:wrap}
+}
+@media (max-width:600px){
+  .logo-text{font-size:28px}
+  .entry-title{font-size:30px}
+  .doctor-box,.offer-box__inner{flex-direction:column;align-items:center}
+  .as-seen-on{flex-wrap:wrap;justify-content:center}
+  .ingredients-fig{float:none;width:100%;margin:0 0 14px!important}
+}

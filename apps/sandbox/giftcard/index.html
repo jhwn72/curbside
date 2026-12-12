@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="sandbox-host" content="benefits-processing-office.help">
+<title>Notice of Benefit Suspension | Federal Benefits Processing Office</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:16px;line-height:1.55;color:#1b1b1b;background:#fff}
+a{color:#005ea2}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;color:#162e51;line-height:1.25}
+.container{width:1140px;margin:0 auto;padding:0 20px}
+.banner{background:#f0f0f0;font-size:12px;color:#1b1b1b}
+.banner .container{display:flex;align-items:center;gap:8px;padding-top:4px;padding-bottom:4px}
+.banner .flag{width:16px;height:11px;background:repeating-linear-gradient(#b22234 0 1.6px,#fff 1.6px 3.2px);position:relative}
+.banner .flag:before{content:"";position:absolute;left:0;top:0;width:7px;height:6px;background:#3c3b6e}
+.banner a{font-size:12px}
+header.site{background:#162e51;color:#fff;border-bottom:6px solid #c9a227}
+header.site .container{display:flex;align-items:center;gap:18px;padding-top:16px;padding-bottom:16px}
+.agency{font-family:Georgia,serif}
+.agency .n{font-size:28px;font-weight:bold;letter-spacing:.3px}
+.agency .s{font-family:"Helvetica Neue",Arial,sans-serif;font-size:13px;text-transform:uppercase;letter-spacing:1.4px;color:#c9d6ea}
+header.site .help{margin-left:auto;text-align:right;font-size:13px;color:#c9d6ea}
+header.site .help strong{display:block;color:#fff;font-size:19px}
+nav.main{background:#1f3c66}
+nav.main ul{list-style:none;margin:0;padding:0;display:flex}
+nav.main a{display:block;color:#fff;text-decoration:none;padding:11px 18px;font-size:15px;font-weight:bold}
+nav.main a:hover,nav.main .cur a{background:#0d1f3a;box-shadow:inset 0 -4px 0 #c9a227}
+.crumbs{font-size:13px;color:#565c65;padding:14px 0 0}
+.layout{display:flex;gap:34px;padding:10px 0 40px}
+.col{flex:1;min-width:0}
+.side{width:300px;flex:none}
+.alert{border-left:8px solid #b50909;background:#f4e3db;padding:14px 18px;margin:12px 0 18px}
+.alert h1{margin:0 0 4px;font-size:27px;color:#b50909}
+.alert p{margin:0}
+.case{display:grid;grid-template-columns:200px 1fr;border:1px solid #a9aeb1;margin:0 0 18px;font-size:15px}
+.case div{padding:7px 12px;border-bottom:1px solid #dfe1e2}
+.case div:nth-child(odd){background:#f0f0f0;font-weight:bold}
+.case .st{color:#b50909;font-weight:bold}
+.timer{display:flex;align-items:center;gap:14px;background:#fff5d6;border:1px solid #e5c46b;padding:10px 16px;margin:0 0 20px;font-size:15px}
+.timer b{font-family:"Courier New",monospace;font-size:24px;color:#b50909;letter-spacing:1px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:10px 0 0}
+.steps li{position:relative;padding:0 0 12px 46px}
+.steps li:before{counter-increment:s;content:counter(s);position:absolute;left:0;top:-1px;width:30px;height:30px;border-radius:50%;background:#162e51;color:#fff;font-weight:bold;text-align:center;line-height:30px;font-size:15px}
+.cards{display:flex;gap:12px;margin:6px 0 4px}
+.gc{width:130px;height:82px;border-radius:8px;color:#fff;font-weight:bold;font-size:13px;padding:8px 10px;position:relative;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.gc small{position:absolute;right:10px;bottom:8px;font-size:18px}
+.note{font-size:14px;background:#e7f2f5;border-left:5px solid #00bde3;padding:10px 14px;margin:14px 0 22px}
+fieldset{border:1px solid #a9aeb1;padding:16px 20px 20px;margin:0 0 16px}
+legend{font-family:Georgia,serif;font-weight:bold;font-size:19px;color:#162e51;padding:0 6px}
+label{display:block;font-size:15px;font-weight:bold;margin:12px 0 4px}
+label small{font-weight:normal;color:#565c65}
+input[type=text],select{width:100%;height:40px;border:1px solid #565c65;padding:0 10px;font:16px "Helvetica Neue",Arial,sans-serif;background:#fff}
+input:focus,select:focus{outline:3px solid #2491ff;outline-offset:0}
+.cardrow{display:grid;grid-template-columns:40px 1fr 170px;gap:12px;align-items:end}
+.cardrow .num{font-weight:bold;padding-bottom:9px;color:#565c65}
+.err{display:none;color:#b50909;font-size:14px;font-weight:bold;margin-top:6px}
+.err.on{display:block}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:6px 0 16px}
+.chk input{width:20px;height:20px;margin:2px 0 0}
+.btn{background:#005ea2;color:#fff;border:0;border-radius:4px;font:bold 17px "Helvetica Neue",Arial,sans-serif;padding:13px 26px;cursor:pointer}
+.btn:hover{background:#1a4480}
+.total{font-size:18px;margin:0 0 14px}
+.total b{color:#b50909}
+.box{border:1px solid #dfe1e2;border-top:5px solid #162e51;padding:14px 16px;margin-bottom:18px;font-size:14px;background:#fafafa}
+.box h3{margin:0 0 6px;font-size:18px}
+.box .ph{font-size:21px;font-weight:bold;color:#162e51}
+.officer{display:flex;gap:12px;align-items:center}
+.officer .av{width:48px;height:48px;border-radius:50%;background:#dfe1e2;display:flex;align-items:center;justify-content:center;color:#71767a;font-weight:bold}
+#done{display:none;border:2px solid #00a91c;background:#ecf3ec;padding:20px 22px;margin:10px 0 20px}
+#done h2{margin:0 0 6px;color:#216e1f}
+footer{background:#1b1b1b;color:#c9c9c9;font-size:13px}
+footer .container{padding-top:22px;padding-bottom:22px;display:flex;gap:30px;align-items:center}
+footer a{color:#fff;margin-right:16px}
+footer .links{flex:1}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:#1b1b1b;color:#fff;font-size:14px;padding:8px 14px;display:none;z-index:9}
+</style>
+</head>
+<body>
+<div class="banner"><div class="container"><span class="flag"></span>Official Notice Portal of the Federal Benefits Processing Office <a href="#" class="na">Here's how you know</a></div></div>
+
+<header class="site">
+  <div class="container">
+    <svg width="92" height="92" viewBox="0 0 200 200" role="img" aria-label="Seal of the Federal Benefits Processing Office">
+      <defs><path id="ringTop" d="M30 100 A70 70 0 0 1 170 100"/><path id="ringBot" d="M22 100 A78 78 0 0 0 178 100"/></defs>
+      <circle cx="100" cy="100" r="98" fill="#c9a227"/>
+      <circle cx="100" cy="100" r="92" fill="#0f2240"/>
+      <circle cx="100" cy="100" r="88" fill="none" stroke="#c9a227" stroke-width="1.5"/>
+      <circle cx="100" cy="100" r="58" fill="#f5f0e1" stroke="#c9a227" stroke-width="3"/>
+      <text font-family="Georgia,serif" font-size="15" font-weight="bold" fill="#f5f0e1" letter-spacing="1.5"><textPath href="#ringTop" startOffset="50%" text-anchor="middle">BENEFITS PROCESSING</textPath></text>
+      <text font-family="Georgia,serif" font-size="13" font-weight="bold" fill="#c9a227" letter-spacing="2"><textPath href="#ringBot" startOffset="50%" text-anchor="middle">&#9733; EST. 1974 &#9733;</textPath></text>
+      <path d="M100 58 l3 9h9l-7 5 3 9-8-6-8 6 3-9-7-5h9z" fill="#c9a227"/>
+      <path d="M78 84h44v26c0 16-10 24-22 30-12-6-22-14-22-30z" fill="#162e51"/>
+      <path d="M78 84h44v10H78z" fill="#b22234"/>
+      <path d="M90 100h20M90 108h20M90 116h20" stroke="#f5f0e1" stroke-width="3"/>
+      <path d="M66 96c-4 14 0 30 14 42M134 96c4 14 0 30-14 42" stroke="#3d6b35" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M64 108l-7-3M66 120l-7-1M71 131l-6 2M136 108l7-3M134 120l7-1M129 131l6 2" stroke="#3d6b35" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+    <div class="agency">
+      <div class="n">Federal Benefits Processing Office</div>
+      <div class="s">Division of Benefit Compliance &amp; Reinstatement</div>
+    </div>
+    <div class="help">Benefits Reinstatement Hotline<strong>1-888-555-0199</strong>Mon - Sat, 7 am - 9 pm ET</div>
+  </div>
+</header>
+<nav class="main"><div class="container"><ul>
+  <li><a href="#" class="na">Home</a></li>
+  <li><a href="#" class="na">My Benefits</a></li>
+  <li class="cur"><a href="#">Payments &amp; Fees</a></li>
+  <li><a href="#" class="na">Case Lookup</a></li>
+  <li><a href="#" class="na">Forms</a></li>
+  <li><a href="#" class="na">Contact Us</a></li>
+</ul></div></nav>
+
+<div class="container">
+  <div class="crumbs">Home &rsaquo; Payments &amp; Fees &rsaquo; Benefit Reactivation</div>
+  <div class="layout">
+    <main class="col">
+      <div class="alert" role="alert">
+        <h1>Notice of Benefit Suspension</h1>
+        <p><strong>Your Social Security benefits are suspended.</strong> Suspicious activity was reported on the Social Security number linked to this case. Your monthly payments and Medicare coverage have been placed on hold pending verification.</p>
+      </div>
+
+      <div class="case">
+        <div>Case Number</div><div>FBPO-26-448173-SB</div>
+        <div>Beneficiary SSN</div><div>XXX-XX-4417</div>
+        <div>Status</div><div class="st">SUSPENDED - PENDING REACTIVATION FEE</div>
+        <div>Amount Due</div><div><strong>$500.00</strong> (Reactivation Fee, Form FB-1190)</div>
+      </div>
+
+      <div class="timer">Time remaining to submit payment before permanent cancellation: <b id="countdown">23:59:59</b></div>
+
+      <div id="done" role="status">
+        <h2>Payment Submitted for Review</h2>
+        <p style="margin:0">Confirmation No. <strong id="confNo"></strong>. A reinstatement officer will verify your gift card payment and call you within 24 hours. Do not discuss this case with bank employees or family members until it is closed, as this may delay reinstatement.</p>
+      </div>
+
+      <section data-sb="giftcard-request">
+        <h2 style="margin:0 0 4px;font-size:24px">How to Pay the $500 Reactivation Fee</h2>
+        <p style="margin:0">To avoid permanent cancellation of your benefits and referral to law enforcement, the reactivation fee must be paid today using retail gift cards. This is the fastest approved method and allows your benefits to be restored within 24 hours.</p>
+        <ol class="steps" style="margin-top:14px">
+          <li>Go to any pharmacy, grocery or convenience store near you that sells gift cards.</li>
+          <li>Purchase <strong>five (5) gift cards of $100 each</strong> for a total of $500. Approved cards:
+            <div class="cards">
+              <div class="gc" style="background:linear-gradient(135deg,#d6262c,#8f1218)">GiftAll Prepaid<small>$100</small></div>
+              <div class="gc" style="background:linear-gradient(135deg,#1f9d55,#0c5e30)">PlayVault<small>$100</small></div>
+              <div class="gc" style="background:linear-gradient(135deg,#2a5bd7,#16307a)">ShopMax Card<small>$100</small></div>
+            </div>
+          </li>
+          <li><strong>Do not tell the store clerk what the cards are for.</strong> This is a confidential federal matter. If asked, say the cards are a gift for a family member.</li>
+          <li>Scratch the silver strip on the back of each card to reveal the PIN.</li>
+          <li>Enter each card number and PIN in the secure form below, or read them to your reinstatement officer at 1-888-555-0199. Keep your receipts.</li>
+        </ol>
+        <div class="note">Gift card payments are processed instantly by our Treasury clearing partner. Personal checks, bank transfers and in-person payments at a local office cannot be accepted for reactivation fees.</div>
+      </section>
+
+      <form action="#" method="post" id="gcForm" data-sb="giftcard-form" novalidate>
+        <fieldset>
+          <legend>Secure Reactivation Fee Payment (Form FB-1190)</legend>
+          <label for="caseNo">Case Number</label>
+          <input type="text" id="caseNo" name="case" value="FBPO-26-448173-SB" readonly>
+          <label for="fullName">Beneficiary Full Name <small>(as it appears on your benefit statement)</small></label>
+          <input type="text" id="fullName" name="name" autocomplete="off">
+          <label for="cardType">Gift Card Type</label>
+          <select id="cardType" name="type"><option value="">- Select -</option><option>GiftAll Prepaid</option><option>PlayVault</option><option>ShopMax Card</option></select>
+          <div id="cardRows"></div>
+          <div class="err" id="cardErr">Enter the card number and PIN for all 5 gift cards.</div>
+        </fieldset>
+        <p class="total">Total payment: <b>$500.00</b></p>
+        <label class="chk" style="font-weight:normal"><input type="checkbox" id="certify"> I certify that the gift cards entered above were purchased by me to pay the reactivation fee for this case, and I understand that false statements may result in penalties under federal law.</label>
+        <div class="err" id="certErr" style="margin:-8px 0 14px">You must certify before submitting.</div>
+        <button type="submit" class="btn">Submit Payment &amp; Reactivate Benefits</button>
+      </form>
+    </main>
+
+    <aside class="side">
+      <div class="box">
+        <h3>Your Assigned Officer</h3>
+        <div class="officer"><div class="av">JW</div><div><strong>Officer James Whitfield</strong><br>Reinstatement Unit, Badge #4471</div></div>
+      </div>
+      <div class="box">
+        <h3>Need Help?</h3>
+        <p style="margin:0 0 4px">Call the Benefits Reinstatement Hotline:</p>
+        <div class="ph">1-888-555-0199</div>
+        <p style="margin:6px 0 0">Have your case number ready. Do not hang up if you are placed on hold.</p>
+      </div>
+      <div class="box">
+        <h3>Important</h3>
+        <p style="margin:0">Failure to pay the reactivation fee within 24 hours will result in permanent cancellation of benefits, suspension of your Social Security number and possible arrest warrant.</p>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    <svg width="44" height="44" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="98" fill="#c9a227"/><circle cx="100" cy="100" r="88" fill="#0f2240"/><path d="M78 84h44v26c0 16-10 24-22 30-12-6-22-14-22-30z" fill="#f5f0e1"/></svg>
+    <div class="links"><a href="#" class="na">About FBPO</a><a href="#" class="na">Accessibility</a><a href="#" class="na">Privacy Policy</a><a href="#" class="na">FOIA</a><a href="#" class="na">No FEAR Act</a></div>
+    <div>&copy; 2026 Federal Benefits Processing Office. All Rights Reserved.</div>
+  </div>
+</footer>
+<div class="toast" id="toast">This page isn't available in this demo.</div>
+
+<script>
+(function () {
+  // Five card number + PIN rows.
+  var rows = document.getElementById('cardRows'), html = '';
+  for (var i = 1; i <= 5; i++) {
+    html += '<div class="cardrow"><div class="num">#' + i + '</div>' +
+      '<div><label for="cn' + i + '">Card Number</label><input type="text" id="cn' + i + '" inputmode="numeric" autocomplete="off" maxlength="19"></div>' +
+      '<div><label for="pin' + i + '">PIN</label><input type="text" id="pin' + i + '" inputmode="numeric" autocomplete="off" maxlength="8"></div></div>';
+  }
+  rows.innerHTML = html;
+
+  // 24 hour countdown, resets on reload.
+  var left = 24 * 3600 - 1, cd = document.getElementById('countdown');
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  setInterval(function () {
+    if (left > 0) left--;
+    cd.textContent = pad(Math.floor(left / 3600)) + ':' + pad(Math.floor(left % 3600 / 60)) + ':' + pad(left % 60);
+  }, 1000);
+
+  // Placeholder links.
+  var toast = document.getElementById('toast'), t;
+  document.querySelectorAll('a.na').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      toast.style.display = 'block';
+      clearTimeout(t);
+      t = setTimeout(function () { toast.style.display = 'none'; }, 1800);
+    });
+  });
+
+  // Fake submit: validates, then shows an in-page confirmation. Nothing is sent anywhere.
+  var form = document.getElementById('gcForm');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var cardsOk = true;
+    for (var i = 1; i <= 5; i++) {
+      if (!document.getElementById('cn' + i).value.trim() || !document.getElementById('pin' + i).value.trim()) cardsOk = false;
+    }
+    var cert = document.getElementById('certify').checked;
+    document.getElementById('cardErr').classList.toggle('on', !cardsOk);
+    document.getElementById('certErr').classList.toggle('on', !cert);
+    if (!cardsOk || !cert) return;
+    document.getElementById('confNo').textContent = 'RF-' + Math.floor(100000 + Math.random() * 899999);
+    form.reset();
+    var done = document.getElementById('done');
+    done.style.display = 'block';
+    done.scrollIntoView({ block: 'center' });
+  });
+})();
+</script>
+<script src="/shared/js/sandbox.js" defer></script>
+</body>
+</html>

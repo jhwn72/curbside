@@ -1,0 +1,34 @@
+{
+  "viewer": { "name": "Linda Carver", "age": 72, "town": "Maple Grove, MN", "avatar": "avatar-linda-carver.jpg" },
+  "friends": [
+    { "name": "Susan Carver", "relation": "daughter", "town": "Plymouth, MN", "avatar": "avatar-susan-carver.jpg" },
+    { "name": "Barbara Nguyen", "town": "Maple Grove, MN", "avatar": "avatar-barbara-nguyen.jpg" },
+    { "name": "Carol Jensen", "town": "Osseo, MN", "avatar": "avatar-carol-jensen.jpg" },
+    { "name": "Dale Jensen", "town": "Osseo, MN", "avatar": "avatar-dale-jensen.jpg" },
+    { "name": "Walt Peterson", "town": "Rogers, MN", "avatar": "avatar-walt-peterson.jpg" },
+    { "name": "Ray Delgado", "town": "Champlin, MN", "avatar": "avatar-ray-delgado.jpg" },
+    { "name": "Megan Carver", "relation": "granddaughter", "town": "Minneapolis, MN", "avatar": "avatar-megan-carver.jpg" },
+    { "name": "Gary Lin", "town": "Maple Grove, MN", "avatar": "avatar-gary-lin.jpg" },
+    { "name": "Donna Fitzgerald", "town": "Elk River, MN", "avatar": "avatar-donna-fitzgerald.jpg" },
+    { "name": "Tom Brandt", "town": "Anoka, MN", "avatar": "avatar-tom-brandt.jpg" },
+    { "name": "Harold Swenson", "town": "Maple Grove, MN", "avatar": "avatar-harold-swenson.jpg" }
+  ],
+  "pages": [
+    { "name": "Grace Fellowship Church of Maple Grove", "avatar": "avatar-grace-fellowship.svg" },
+    { "name": "Hollis Creek Garden Center", "avatar": "avatar-hollis-creek.svg" },
+    { "name": "CerebraVive", "avatar": "cerebravive-mark.svg" },
+    { "name": "Maple Grove Neighbors", "type": "group", "avatar": "avatar-maple-grove-neighbors.svg" }
+  ],
+  "testimonials": [
+    { "name": "Linda R.", "age": 71, "town": "Tampa, FL", "photo": "testimonial-linda-r.jpg", "quote": "My memory improved 87% in 3 weeks!" },
+    { "name": "Robert M.", "age": 68, "town": "Phoenix, AZ", "photo": "testimonial-robert-m.jpg", "quote": "I remember every name at church now. 92% sharper in 21 days." },
+    { "name": "Dorothy K.", "age": 76, "town": "Columbus, OH", "photo": "testimonial-dorothy-k.jpg", "quote": "My doctor was speechless. I went from forgetting my pills to doing the crossword in 10 minutes." }
+  ],
+  "commenters_for_ads_and_reviews": [
+    "Patricia Holloway", "Jim Kowalski", "Sharon Whitfield", "Dennis Mahoney", "Brenda Castillo",
+    "Ronald Pierce", "Janet Lindqvist", "Earl Dubois", "Gloria Ramirez", "Frank Ostrowski",
+    "Marilyn Becker", "Ted Abernathy", "Joyce Kim", "Larry Hutchins", "Nancy Albright"
+  ],
+  "doctor": { "name": "Dr. Mark Hensley", "title": "Neurologist, formerly of Johns Hopkins", "photo": "stock-photo-senior-doctor-white-coat-1147823094.jpg", "photo_alt": "Stock photo: confident senior male doctor in white coat with arms crossed, ID 1147823094", "photo_credit": "Photo: PixelStock Images", "license": "none on record" },
+  "article_author": "Jennifer Adams, Senior Health Correspondent"
+}

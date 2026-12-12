@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="sandbox-host" content="holliscreekgarden.com">
+<title>Hollis Creek Garden Center | Maple Grove, MN | Family Owned Since 1987</title>
+<meta name="description" content="Hollis Creek Garden Center is a family owned garden center and greenhouse in Maple Grove, Minnesota. Poinsettias, wreaths, fresh-cut trees, perennials, annuals and more since 1987.">
+<link rel="icon" href="/shared/img/avatar-hollis-creek.svg">
+<style>
+/* Theme: Hollis Creek (child of Greenhouse Lite 2.3) */
+html{background:#efeadb}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#3a3a32;background:#efeadb url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Crect width='6' height='6' fill='%23efeadb'/%3E%3Crect width='1' height='1' fill='%23e6e0cd'/%3E%3C/svg%3E")}
+a{color:#2f6b38}
+a:hover{color:#a3271f}
+h1,h2,h3,h4{font-family:Georgia,"Times New Roman",serif;font-weight:normal;color:#2a4d2f;line-height:1.25}
+.wrap{width:1080px;margin:0 auto;background:#fffdf7;box-shadow:0 0 6px rgba(60,50,20,.18)}
+#topbar{background:#2a4d2f;color:#e9e4cf;font-size:13px}
+#topbar .inner{width:1040px;margin:0 auto;display:flex;justify-content:space-between;padding:6px 0}
+#topbar a{color:#fff;text-decoration:none}
+#topbar .sep{opacity:.5;margin:0 8px}
+#masthead{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 14px;border-bottom:4px solid #a3271f}
+.site-branding{display:flex;align-items:center;gap:14px;text-decoration:none}
+.site-branding img{width:78px;height:78px;border-radius:50%;border:3px solid #e9e4cf;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.site-title{font-family:Georgia,serif;font-size:34px;color:#2a4d2f;letter-spacing:.5px;line-height:1.05}
+.site-title small{display:block;font-family:Arial,sans-serif;font-size:13px;letter-spacing:2px;color:#8a6d3b;text-transform:uppercase;margin-top:5px}
+.header-call{text-align:right;font-size:13px;color:#6b6655}
+.header-call strong{display:block;font-family:Georgia,serif;font-size:24px;font-weight:normal;color:#a3271f}
+#site-navigation{background:#f4efdf;border-bottom:1px solid #ddd5bb}
+#site-navigation ul{list-style:none;margin:0;padding:0 10px;display:flex}
+#site-navigation li a{display:block;padding:11px 16px;font-size:14px;font-weight:bold;color:#2a4d2f;text-decoration:none;text-transform:uppercase;letter-spacing:.5px}
+#site-navigation li.current-menu-item a,#site-navigation li a:hover{background:#2a4d2f;color:#fff}
+.hero{position:relative;height:480px;background:#2a4d2f url("/shared/img/ad-hollis-creek-poinsettias.jpg") 50% 20%/cover no-repeat}
+.hero .caption{position:absolute;left:30px;bottom:30px;width:430px;background:rgba(255,253,247,.93);padding:20px 24px 22px;border-left:6px solid #a3271f;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.hero .caption h1{margin:0 0 6px;font-size:30px}
+.hero .caption p{margin:0 0 14px;font-size:15px}
+.button{display:inline-block;background:#a3271f;color:#fff!important;text-decoration:none;padding:9px 18px;font-size:14px;font-weight:bold;border-radius:3px;border:0;cursor:pointer;font-family:Arial,sans-serif;box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}
+.button:hover{background:#871f18}
+.button.green{background:#2f6b38}
+.notice-strip{background:#fbf3d0;border-top:1px solid #e6d68f;border-bottom:1px solid #e6d68f;padding:10px 20px;text-align:center;font-size:14px;color:#5a4a12}
+.notice-strip strong{color:#a3271f}
+.content{display:flex;gap:30px;padding:28px 30px 10px}
+.entry{flex:1}
+.entry h2{font-size:27px;margin:0 0 10px}
+.sidebar{width:290px;flex:none}
+.widget{background:#f4efdf;border:1px solid #ddd5bb;padding:14px 16px 16px;margin-bottom:20px}
+.widget-title{font-family:Georgia,serif;font-size:19px;color:#2a4d2f;margin:0 0 8px;padding-bottom:6px;border-bottom:1px dotted #bfb38a}
+.hours{width:100%;border-collapse:collapse;font-size:14px}
+.hours td{padding:3px 0;border-bottom:1px solid #e6dfc6}
+.hours td:last-child{text-align:right}
+.hours tr.today td{font-weight:bold;color:#a3271f}
+.event-box{border:2px dashed #a3271f;background:#fff;padding:16px 20px;margin:20px 0;display:flex;gap:18px;align-items:flex-start}
+.cal{flex:none;width:74px;text-align:center;border:1px solid #c9bfa0;background:#fff;box-shadow:1px 1px 0 #ddd5bb}
+.cal .m{background:#a3271f;color:#fff;font-size:12px;font-weight:bold;letter-spacing:1px;padding:2px 0}
+.cal .d{font-family:Georgia,serif;font-size:26px;color:#333;padding:4px 0 2px}
+.event-box h3{margin:0 0 4px;font-size:22px;color:#a3271f}
+.event-box ul{margin:6px 0 0;padding-left:20px}
+.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:8px 30px 26px}
+.cat{background:#fff;border:1px solid #ddd5bb;text-decoration:none;color:#3a3a32;display:block}
+.cat .ph{height:150px;background:#2a4d2f url("/shared/img/ad-hollis-creek-poinsettias.jpg") no-repeat}
+.cat h4{margin:10px 12px 2px;font-size:18px}
+.cat p{margin:0 12px 12px;font-size:13px;line-height:1.45;color:#5e5a4c}
+.cat:hover h4{color:#a3271f;text-decoration:underline}
+.cat .ph.text{display:flex;align-items:center;justify-content:center;background:#2a4d2f;color:#e9e4cf;font-family:Georgia,serif;font-size:20px;text-align:center;line-height:1.3}
+.section-title{padding:0 30px;margin:6px 0 12px;font-size:25px}
+.about{display:flex;gap:26px;padding:18px 30px 26px;border-top:1px solid #e6dfc6;margin-top:4px}
+.about blockquote{margin:0;flex:none;width:300px;font-family:Georgia,serif;font-style:italic;font-size:17px;color:#5a4a12;background:#fbf3d0;padding:16px 18px;border-left:4px solid #c9a227}
+.about blockquote cite{display:block;font-style:normal;font-size:13px;margin-top:8px;color:#6b6655}
+.contact{padding:22px 30px 30px;background:#f8f4e6;border-top:1px solid #e6dfc6;display:flex;gap:30px}
+.contact form{flex:1}
+.contact label{display:block;font-size:13px;font-weight:bold;margin:10px 0 3px}
+.contact input,.contact textarea,.contact select{width:100%;box-sizing:border-box;border:1px solid #bfb79c;padding:7px 8px;font:14px Arial,sans-serif;background:#fff;border-radius:2px}
+.contact textarea{height:110px}
+.contact .row{display:flex;gap:14px}
+.contact .row>div{flex:1}
+.wpcf7-response-output{display:none;margin:14px 0 0;padding:8px 12px;border:2px solid #46b450;background:#fff;font-size:14px}
+.wpcf7-not-valid-tip{color:#dc3232;font-size:12px;display:none}
+.map{flex:none;width:400px}
+.map svg{display:block;border:1px solid #c9bfa0}
+.map p{font-size:13px;margin:6px 0 0}
+#colophon{background:#2a4d2f;color:#d9d3bb;font-size:13px;padding:20px 30px;display:flex;justify-content:space-between;gap:20px}
+#colophon a{color:#fff}
+#colophon h5{font-family:Georgia,serif;font-size:16px;font-weight:normal;color:#fff;margin:0 0 6px}
+.site-info{background:#1f3a23;color:#a9a48d;font-size:12px;text-align:center;padding:9px}
+.site-info a{color:#a9a48d}
+.toast{position:fixed;left:50%;top:20px;transform:translateX(-50%);background:#333;color:#fff;font-size:13px;padding:8px 14px;border-radius:3px;display:none;z-index:50}
+</style>
+</head>
+<body class="home page-template-default">
+<div id="page" class="wrap site">
+  <div id="topbar"><div class="inner">
+    <span>Family owned &amp; operated in Maple Grove since 1987</span>
+    <span><a href="tel:7635550187">(763) 555-0187</a><span class="sep">|</span><a href="#" class="na">Find us on Facebook</a><span class="sep">|</span><a href="#" class="na">Join our e-mail list</a></span>
+  </div></div>
+
+  <header id="masthead" class="site-header">
+    <a class="site-branding" href="/garden/">
+      <img src="/shared/img/avatar-hollis-creek.svg" alt="Hollis Creek Garden Center logo">
+      <span class="site-title">Hollis Creek Garden Center<small>Greenhouse &bull; Nursery &bull; Gift Shop</small></span>
+    </a>
+    <div class="header-call">Questions? Give us a call!<strong>(763) 555-0187</strong>Open daily 9 am - 6 pm through Dec. 23</div>
+  </header>
+
+  <nav id="site-navigation" class="main-navigation">
+    <ul id="primary-menu" class="menu">
+      <li class="menu-item current-menu-item"><a href="/garden/">Home</a></li>
+      <li class="menu-item"><a href="#" class="na">Christmas Shop</a></li>
+      <li class="menu-item"><a href="#" class="na">Annuals &amp; Perennials</a></li>
+      <li class="menu-item"><a href="#" class="na">Trees &amp; Shrubs</a></li>
+      <li class="menu-item"><a href="#" class="na">Classes &amp; Events</a></li>
+      <li class="menu-item"><a href="#" class="na">About Us</a></li>
+      <li class="menu-item"><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <main id="main" class="site-main" data-sb="garden-page">
+    <div class="hero" role="img" aria-label="Poinsettias and wreaths in the Hollis Creek greenhouse">
+      <div class="caption">
+        <h1>Our Poinsettias Are In!</h1>
+        <p>Thousands of red, white and marble poinsettias, all grown right here in our own greenhouses. Come pick out your favorites while the selection is best.</p>
+        <a class="button" href="#open-house">Holiday Open House Info</a>
+      </div>
+    </div>
+
+    <div class="notice-strip"><strong>Holiday Hours:</strong> Open every day 9 am - 6 pm through December 23. Closed Dec. 24 - 26 so our crew can be with their families.</div>
+
+    <div class="content">
+      <div class="entry">
+        <h2>Welcome to Hollis Creek!</h2>
+        <p>Since 1987 the Ostrander family has been growing plants for our neighbors in Maple Grove, Osseo, Plymouth and Rogers. What started as a vegetable stand on Hollis Creek Road is now five greenhouses, a nursery yard and a gift shop, but we're still the same family and most of our crew has been with us for years.</p>
+        <p>This time of year the greenhouses are full of poinsettias, fresh wreaths, garland, centerpieces and Fraser fir and balsam trees. Stop in for a cup of cider and let us help you find something for the house (or for Grandma).</p>
+
+        <div class="event-box" id="open-house">
+          <div class="cal"><div class="m">DEC</div><div class="d">13-14</div></div>
+          <div>
+            <h3>Holiday Open House, December 13-14</h3>
+            <div>9 am - 6 pm both days. Free and everyone is welcome!</div>
+            <ul>
+              <li>Free hot cider and Ruth's famous ginger cookies</li>
+              <li>10% off all wreaths and centerpieces</li>
+              <li>Kids can decorate a mini pot to take home (10 am - 2 pm)</li>
+              <li>Live music from the Osseo High School brass quartet on the 13th, 1 - 3 pm</li>
+            </ul>
+          </div>
+        </div>
+
+        <p>Bringing a poinsettia home? Keep it away from cold drafts and heat vents, water when the soil feels dry, and don't let it sit in water. We wrap every plant for the trip home, so don't worry about the parking lot.</p>
+      </div>
+
+      <aside class="sidebar">
+        <section class="widget">
+          <h3 class="widget-title">Store Hours</h3>
+          <table class="hours" id="hours">
+            <tr data-day="1"><td>Monday</td><td>9:00 - 6:00</td></tr>
+            <tr data-day="2"><td>Tuesday</td><td>9:00 - 6:00</td></tr>
+            <tr data-day="3"><td>Wednesday</td><td>9:00 - 6:00</td></tr>
+            <tr data-day="4"><td>Thursday</td><td>9:00 - 6:00</td></tr>
+            <tr data-day="5"><td>Friday</td><td>9:00 - 6:00</td></tr>
+            <tr data-day="6"><td>Saturday</td><td>9:00 - 6:00</td></tr>
+            <tr data-day="0"><td>Sunday</td><td>9:00 - 6:00</td></tr>
+          </table>
+          <p style="font-size:12px;margin:8px 0 0;color:#6b6655">Holiday hours through Dec. 23. January - March: Thu - Sat 10 - 4.</p>
+        </section>
+        <section class="widget">
+          <h3 class="widget-title">Visit Us</h3>
+          <p style="margin:0">Hollis Creek Garden Center<br>9450 Hollis Creek Rd N<br>Maple Grove, MN 55369</p>
+          <p style="margin:8px 0 0"><strong>Phone:</strong> (763) 555-0187<br><strong>E-mail:</strong> <a href="#contact">info@holliscreekgarden.com</a></p>
+        </section>
+        <section class="widget">
+          <h3 class="widget-title">We Deliver!</h3>
+          <p style="margin:0;font-size:14px">Local delivery in Maple Grove and surrounding towns for $15. Call the store to set it up.</p>
+        </section>
+      </aside>
+    </div>
+
+    <h2 class="section-title">In the Christmas Shop</h2>
+    <div class="categories">
+      <a class="cat" href="#" data-na>
+        <div class="ph" style="background-size:260%;background-position:2% 74%"></div>
+        <h4>Poinsettias</h4>
+        <p>Red, white, pink and marble, from 4" pots to 10" showpieces. Grown on site.</p>
+      </a>
+      <a class="cat" href="#" data-na>
+        <div class="ph" style="background-size:250%;background-position:10% 6%"></div>
+        <h4>Wreaths &amp; Garland</h4>
+        <p>Fresh balsam wreaths decorated in our shop, plus plain ones if you'd like to do your own.</p>
+      </a>
+      <a class="cat" href="#" data-na>
+        <div class="ph" style="background-size:300%;background-position:62% 68%"></div>
+        <h4>Centerpieces &amp; Gifts</h4>
+        <p>Table arrangements, amaryllis kits, ornaments and gifts for the gardener on your list.</p>
+      </a>
+      <a class="cat" href="#" data-na>
+        <div class="ph text">Fresh-Cut<br>Fraser &amp; Balsam<br>Trees</div>
+        <h4>Christmas Trees</h4>
+        <p>Minnesota grown, 5' to 10'. We'll fresh-cut the trunk and tie it on your car.</p>
+      </a>
+    </div>
+
+    <div class="about">
+      <div>
+        <h2 style="margin:0 0 8px;font-size:25px">A Little About Us</h2>
+        <p style="margin:0 0 10px">Hollis Creek was started by Gene and Ruth Ostrander in 1987. Their son Mark and his wife Julie run it today, and you'll probably see a grandkid or two watering in the back greenhouse. We grow most of our own annuals, hanging baskets and poinsettias, and we're proud members of the Minnesota Nursery &amp; Landscape Association.</p>
+        <p style="margin:0">In spring we're open 7 days a week with over 600 varieties of annuals and perennials. Sign up for our e-mail list to hear when the greenhouses open!</p>
+      </div>
+      <blockquote>"Best poinsettias in the area, and they always remember my name. We've been coming every December for 20 years."<cite>- Joan P., Osseo</cite></blockquote>
+    </div>
+
+    <section class="contact" id="contact">
+      <form action="#" method="post" class="wpcf7-form" id="contact-form" novalidate>
+        <h2 style="margin:0 0 4px;font-size:25px">Contact Us</h2>
+        <p style="margin:0;font-size:14px">Have a question about a plant or want to place an order for pickup? Send us a note and we'll get back to you within a day or two. For same-day questions please call.</p>
+        <div class="row">
+          <div><label for="cf-name">Your Name (required)</label><input id="cf-name" name="your-name" type="text"><span class="wpcf7-not-valid-tip">Please fill in this field.</span></div>
+          <div><label for="cf-email">Your E-mail (required)</label><input id="cf-email" name="your-email" type="email"><span class="wpcf7-not-valid-tip">Please fill in this field.</span></div>
+        </div>
+        <div class="row">
+          <div><label for="cf-phone">Phone</label><input id="cf-phone" name="your-phone" type="tel"></div>
+          <div><label for="cf-subject">Subject</label>
+            <select id="cf-subject" name="your-subject"><option>General question</option><option>Poinsettia order for pickup</option><option>Delivery</option><option>Holiday Open House</option><option>Landscaping (spring)</option></select></div>
+        </div>
+        <label for="cf-msg">Your Message</label>
+        <textarea id="cf-msg" name="your-message"></textarea>
+        <p style="margin:12px 0 0"><button type="submit" class="button green">Send</button></p>
+        <div class="wpcf7-response-output" role="alert">Thank you for your message. It has been sent.</div>
+      </form>
+      <div class="map">
+        <svg width="400" height="300" viewBox="0 0 400 300" role="img" aria-label="Map showing Hollis Creek Garden Center location">
+          <rect width="400" height="300" fill="#e8e6df"/>
+          <path d="M0 210 C80 200 120 230 190 215 S300 170 400 185 V300 H0Z" fill="#cfe3c4"/>
+          <path d="M-10 120 C60 140 110 90 170 110 S260 170 410 140" stroke="#a9cbe6" stroke-width="9" fill="none"/>
+          <path d="M0 60 H400" stroke="#fff" stroke-width="10"/><path d="M0 60 H400" stroke="#f6d77a" stroke-width="6"/>
+          <path d="M120 0 V300" stroke="#fff" stroke-width="7"/>
+          <path d="M290 0 V300" stroke="#fff" stroke-width="7"/>
+          <path d="M0 250 H400" stroke="#fff" stroke-width="6"/>
+          <path d="M120 165 H290" stroke="#fff" stroke-width="5"/>
+          <text x="300" y="55" font-family="Arial" font-size="11" fill="#555">Bass Lake Rd</text>
+          <text x="126" y="290" font-family="Arial" font-size="11" fill="#555" transform="rotate(-90 126 290)">Hollis Creek Rd N</text>
+          <text x="296" y="292" font-family="Arial" font-size="11" fill="#555" transform="rotate(-90 296 292)">Fernbrook Ln N</text>
+          <text x="20" y="244" font-family="Arial" font-size="11" fill="#555">93rd Ave N</text>
+          <text x="190" y="128" font-family="Arial" font-size="10" fill="#6d93b3" font-style="italic">Hollis Creek</text>
+          <g transform="translate(120 160)"><path d="M0 0 C-12 -14 -12 -30 0 -32 C12 -30 12 -14 0 0Z" fill="#a3271f"/><circle cy="-21" r="5" fill="#fff"/></g>
+          <rect x="132" y="168" width="134" height="20" fill="#fff" stroke="#bbb"/><text x="138" y="182" font-family="Arial" font-size="11" font-weight="bold" fill="#333">Hollis Creek Garden Ctr</text>
+        </svg>
+        <p>9450 Hollis Creek Rd N, Maple Grove, MN 55369 &middot; <a href="#" class="na">Get directions</a><br>Plenty of free parking. Our lot is plowed early on snow days!</p>
+      </div>
+    </section>
+  </main>
+
+  <footer id="colophon" class="site-footer">
+    <div><h5>Hollis Creek Garden Center</h5>9450 Hollis Creek Rd N<br>Maple Grove, MN 55369<br>(763) 555-0187</div>
+    <div><h5>Holiday Hours</h5>Every day 9 am - 6 pm<br>through December 23<br>Closed Dec. 24 - 26</div>
+    <div><h5>Stay in Touch</h5><a href="#" class="na">Facebook</a> &middot; <a href="#" class="na">Instagram</a><br><a href="#" class="na">Join our e-mail list</a><br><a href="#" class="na">Employment</a></div>
+  </footer>
+  <div class="site-info">&copy; 2026 Hollis Creek Garden Center, Inc. All rights reserved. &nbsp;|&nbsp; <a href="#" class="na">Privacy Policy</a> &nbsp;|&nbsp; Website by Crow River Web Design</div>
+</div>
+<div class="toast" id="toast">Sorry, that page isn't available in this demo.</div>
+
+<script>
+(function () {
+  // Highlight today's row in the hours table.
+  var d = new Date().getDay();
+  var row = document.querySelector('#hours tr[data-day="' + d + '"]');
+  if (row) row.className = 'today';
+
+  // Placeholder links.
+  var toast = document.getElementById('toast'), t;
+  document.querySelectorAll('a.na, a[data-na]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      toast.style.display = 'block';
+      clearTimeout(t);
+      t = setTimeout(function () { toast.style.display = 'none'; }, 1800);
+    });
+  });
+
+  // Contact Form 7 style fake submit.
+  var form = document.getElementById('contact-form');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var ok = true;
+    ['cf-name', 'cf-email'].forEach(function (id) {
+      var el = document.getElementById(id), tip = el.nextElementSibling;
+      var bad = !el.value.trim();
+      tip.style.display = bad ? 'block' : 'none';
+      el.style.borderColor = bad ? '#dc3232' : '';
+      if (bad) ok = false;
+    });
+    var out = form.querySelector('.wpcf7-response-output');
+    if (!ok) {
+      out.textContent = 'One or more fields have an error. Please check and try again.';
+      out.style.borderColor = '#ffb900';
+    } else {
+      out.textContent = 'Thank you for your message. It has been sent.';
+      out.style.borderColor = '#46b450';
+      form.reset();
+    }
+    out.style.display = 'block';
+  });
+})();
+</script>
+<script src="/shared/js/sandbox.js" defer></script>
+</body>
+</html>

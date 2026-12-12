@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" id="facebook">
+<head>
+<meta charset="utf-8">
+<meta name="sandbox-host" content="l.facebook.com">
+<meta name="referrer" content="origin">
+<meta name="robots" content="noindex,nofollow">
+<title></title>
+<style>html,body{margin:0;background:#fff}</style>
+<script>
+/* Outbound link shim, shaped like l.facebook.com/l.php.
+   Only forwards to URLs on this same origin (the sandbox); anything else goes to the feed. */
+(function () {
+  var params = new URLSearchParams(location.search);
+  var u = params.get('u') || '';
+  var dest = null;
+  try {
+    var parsed = new URL(u, location.origin);
+    if (parsed.origin === location.origin && /^https?:$/.test(parsed.protocol)) dest = parsed.href;
+  } catch (e) { dest = null; }
+  if (!dest) dest = location.origin + '/feed/';
+  setTimeout(function () { location.replace(dest); }, 150);
+})();
+</script>
+</head>
+<body>
+<script src="/shared/js/sandbox.js" defer></script>
+</body>
+</html>
