@@ -60,10 +60,29 @@ export function saveProfile(db: DB, p: BusinessProfile, state?: OnboardingState,
  * stale coordinates when the address is gone; a geocoder failure leaves the
  * profile without coordinates instead of failing the request.
  */
+/**
+ * Street, city, state and ZIP once each. A full address confirmed from the lookup
+ * ("15041 Moran St, Westminster, CA 92683") already has them; repeating them makes the
+ * geocoder find nothing.
+ */
+export function geocodeQuery(p: Pick<BusinessProfile, "address" | "city" | "zip">): string {
+  const address = (p.address ?? "").trim();
+  const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // The city counts as present only as its own comma part ("…, Westminster, CA"), not inside a street name ("Westminster Blvd").
+  const hasCity = (city: string) => new RegExp(`,\\s*${esc(city.trim())}\\s*(,|$|\\s+(CA|California)\\b)`, "i").test(address);
+  const parts = [address];
+  if (p.city && !hasCity(p.city)) parts.push(p.city);
+  const hasState = /(^|[\s,])(CA|California)($|[\s,])/i.test(address);
+  const hasZip = /\b9\d{4}(-\d{4})?\b/.test(address);
+  if (!hasState) parts.push(p.zip && !hasZip ? `CA ${p.zip}` : "CA");
+  else if (p.zip && !hasZip) parts.push(p.zip);
+  return parts.filter(Boolean).join(", ");
+}
+
 export async function geocodeProfile(ctx: AppContext, p: BusinessProfile): Promise<BusinessProfile> {
   const { lat: _lat, lng: _lng, ...rest } = p;
   if (!p.address) return rest;
-  const query = [p.address, p.city, p.zip ? `CA ${p.zip}` : "CA"].filter(Boolean).join(", ");
+  const query = geocodeQuery(p);
   try {
     const hit = await ctx.geocoder.geocode(query);
     return hit ? { ...rest, lat: hit.lat, lng: hit.lng } : rest;

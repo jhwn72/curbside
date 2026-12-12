@@ -97,3 +97,12 @@ export async function postStream(path: string, body: unknown, signal?: AbortSign
   if (!res.ok || !res.body) return { state: "error", status: res.status, message: await safeMessage(res) };
   return { state: "ok", data: res };
 }
+
+/** JSON request with a body (POST, PATCH), with the same honest failure states. */
+export function sendJson<T>(path: string, method: "POST" | "PATCH", body: unknown): Promise<ApiResult<T>> {
+  return getJson<T>(path, {
+    method,
+    headers: { "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify(body),
+  });
+}

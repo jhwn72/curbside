@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { applyFilters, fetchLawsuits, type Filters } from "./lawsuits";
 
-// The shape the API from main actually sends: nulls for unknowns, recency_weight, approximate.
+// The shape the API sends: a full LawsuitRecord with unknown fields omitted, plus recency_weight and approximate.
 const feature = (over: Record<string, unknown> = {}) => ({
   type: "Feature",
   geometry: { type: "Point", coordinates: [-117.99, 33.75] },
@@ -11,21 +11,20 @@ const feature = (over: Record<string, unknown> = {}) => ({
     id: "t1",
     business_name: "Test business",
     business_type: "restaurant",
-    address: null,
     city: "Test City",
-    zip: null,
+    lat: 33.75,
+    lng: -117.99,
     location_precision: "city",
     approximate: true,
     filed_date: new Date().toISOString().slice(0, 10),
-    court: null,
-    case_number: null,
-    plaintiff: null,
-    plaintiff_firm: null,
     issues: ["parking"],
+    issues_quoted: [],
     laws_cited: [],
-    outcome: null,
+    confidence: 0.9,
+    first_seen: "2026-12-01T00:00:00Z",
+    last_seen: "2026-12-01T00:00:00Z",
     recency_weight: 0.9,
-    sources: [{ title: "t", url: "https://example.org/a", publisher: "example.org", published_at: null }],
+    sources: [{ title: "t", url: "https://example.org/a", publisher: "example.org" }],
     ...over,
   },
 });
@@ -39,7 +38,7 @@ const stubFetch = (features: unknown[]) =>
 afterEach(() => vi.unstubAllGlobals());
 
 describe("fetchLawsuits", () => {
-  it("accepts the endpoint's null-filled features via the shared schema", async () => {
+  it("parses the endpoint's features with the full shared LawsuitRecord schema", async () => {
     stubFetch([feature()]);
     const res = await fetchLawsuits(730);
     expect(res.state).toBe("ok");
@@ -50,6 +49,12 @@ describe("fetchLawsuits", () => {
     expect(r.outcome).toBeUndefined();
     expect(r.coords).toEqual([-117.99, 33.75]);
     expect(r.recency_weight).toBe(0.9);
+  });
+
+  it("rejects null for an unknown field: the contract is 'omitted', and the API omits it", async () => {
+    stubFetch([feature({ id: "t5", court: null }), feature()]);
+    const res = await fetchLawsuits(730);
+    expect(res.state === "ok" && res.data.map((r) => r.id)).toEqual(["t1"]);
   });
 
   it("drops features with no source (brief 4.1: no source, no record)", async () => {
@@ -68,7 +73,16 @@ describe("applyFilters", () => {
     if (res.state !== "ok") throw new Error("fetch failed");
     const profile = { business_type: "restaurant" as const, facility: { customer_parking: { has_lot: true } } };
     expect(applyFilters(res.data, { ...base, similar: true }, profile).map((r) => r.id)).toEqual(["t1"]);
-    // Unknown (null) features never match.
+    // Unknown features never match.
     expect(applyFilters(res.data, { ...base, similar: true }, { business_type: "restaurant" })).toHaveLength(0);
+  });
+
+  it("'Within N miles' leaves out city-level records, like the header stat", async () => {
+    stubFetch([feature(), feature({ id: "t6", location_precision: "address", approximate: false })]);
+    const res = await fetchLawsuits(730);
+    if (res.state !== "ok") throw new Error("fetch failed");
+    const near = { lat: 33.75, lng: -117.99, business_type: "restaurant" as const };
+    expect(applyFilters(res.data, { ...base, radiusMiles: 5 }, near).map((r) => r.id)).toEqual(["t6"]);
+    expect(applyFilters(res.data, base, near)).toHaveLength(2);
   });
 });

@@ -282,7 +282,8 @@ const router = new Hono<AppEnv>()
     if (!used) return fail();
 
     const token = setSession(c, used.business_id);
-    if (wantsHtml) return c.redirect(`${web}/#/map`, 302);
+    // `confirmed=1` tells the web app this is the first arrival: fly to the business, then the first alert.
+    if (wantsHtml) return c.redirect(`${web}/#/map?confirmed=1`, 302);
     return c.json({ ...profileView(c, used.business_id), session_token: token });
   });
 

@@ -6,6 +6,8 @@ import { listMigrations, migrate, openDb } from "../src/db/index.js";
 import { discoverModules } from "../src/modules.js";
 import { recencyWeight } from "../src/map/routes.js";
 import { tempDir, testContext } from "./helpers.js";
+import { insertLawsuit, lawsuit } from "./matching-fixtures.js";
+import { LawsuitRecordSchema } from "@curbside/shared";
 
 async function app(env: Record<string, string> = {}) {
   const ctx = testContext(env);
@@ -83,6 +85,21 @@ describe("routes", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toContain("application/geo+json");
     expect(await res.json()).toEqual({ type: "FeatureCollection", features: [] });
+  });
+
+  it("GET /v1/map/lawsuits omits unknown fields instead of sending null, so the shared schema parses each feature", async () => {
+    const { ctx, app: a } = await app();
+    // A record with only the required fields: no address, zip, court, case number, parties, outcome or source date.
+    insertLawsuit(ctx.db, lawsuit({ id: "sparse", location_precision: "city", filed_date: "2026-11-01" }));
+    const body = await (await a.request("/v1/map/lawsuits")).json();
+    expect(body.features).toHaveLength(1);
+    const props = body.features[0].properties;
+    expect(JSON.stringify(props)).not.toContain("null");
+    for (const k of ["address", "zip", "court", "case_number", "plaintiff", "plaintiff_firm", "outcome"]) expect(props).not.toHaveProperty(k);
+    expect(props.sources[0]).not.toHaveProperty("published_at");
+    expect(props).toMatchObject({ approximate: true, id: "sparse" });
+    const { approximate: _a, recency_weight: _w, ...record } = props;
+    expect(LawsuitRecordSchema.strict().safeParse(record).success).toBe(true);
   });
 
   it("GET /v1/map/lawsuits rejects bad filters", async () => {

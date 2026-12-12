@@ -7,21 +7,10 @@
 //   since ISO date; filed_date on or after it
 import { Hono } from "hono";
 import { z } from "zod";
-import type { BusinessType, IssueCategory } from "@curbside/shared";
+import { BUSINESS_TYPES, ISSUE_CATEGORIES, LawsuitRecordSchema, type LawsuitRecord } from "@curbside/shared";
 import { defineModule, type AppEnv } from "../modules.js";
 import { sendJson, validate } from "../lib/http.js";
 import { parseJson, type DB } from "../db/index.js";
-
-// Mirrors packages/shared/src/types.ts. Swap for the shared Zod enums once they land.
-const BUSINESS_TYPES = [
-  "restaurant", "cafe_bakery", "bar", "retail", "grocery_market", "salon_nail_spa", "medical_dental",
-  "auto_service", "hotel_motel", "gym_studio", "professional_office", "gas_station", "other",
-] as const satisfies readonly BusinessType[];
-const ISSUES = [
-  "parking", "path_of_travel", "entrance_ramp", "door_hardware", "door_width_threshold", "restroom",
-  "counter_height", "dining_surfaces", "signage", "fitting_room", "pool_spa", "lodging_room", "website",
-  "service_animal", "other",
-] as const satisfies readonly IssueCategory[];
 
 const csvOf = <T extends readonly [string, ...string[]]>(values: T) =>
   z
@@ -40,40 +29,19 @@ export const MapQuery = z.object({
     )
     .optional(),
   type: csvOf(BUSINESS_TYPES).optional(),
-  issue: csvOf(ISSUES).optional(),
+  issue: csvOf(ISSUE_CATEGORIES).optional(),
   since: z.iso.date().optional(),
 });
 
-const SourceOut = z.object({
-  title: z.string(),
-  url: z.url(),
-  publisher: z.string(),
-  published_at: z.string().nullable(),
-});
-
-const FeatureProps = z.object({
-  id: z.string(),
-  business_name: z.string(),
-  business_type: z.enum(BUSINESS_TYPES),
-  address: z.string().nullable(),
-  city: z.string(),
-  zip: z.string().nullable(),
-  location_precision: z.enum(["address", "street", "city"]),
+/**
+ * Feature properties are a full shared LawsuitRecord (unknown fields are omitted, never null,
+ * so clients validate with the shared schema as is), plus two map-only fields.
+ */
+export const FeatureProps = LawsuitRecordSchema.extend({
   /** True for city-level records placed at the city centroid ("Exact address not in source"). */
   approximate: z.boolean(),
-  filed_date: z.string().nullable(),
-  court: z.string().nullable(),
-  case_number: z.string().nullable(),
-  plaintiff: z.string().nullable(),
-  plaintiff_firm: z.string().nullable(),
-  issues: z.array(z.enum(ISSUES)),
-  laws_cited: z.array(z.string()),
-  outcome: z
-    .object({ status: z.enum(["settled", "dismissed", "judgment", "pending"]), amount: z.string().optional(), source_index: z.number() })
-    .nullable(),
   /** 0.1..1 for the heat layer: newer filings weigh more (24-month window). */
   recency_weight: z.number().min(0).max(1),
-  sources: z.array(SourceOut).min(1),
 });
 
 export const LawsuitFeatureCollection = z.object({
@@ -93,8 +61,17 @@ type Row = {
   id: string; business_name: string; business_type: string; address: string | null; city: string;
   zip: string | null; lat: number; lng: number; location_precision: "address" | "street" | "city";
   filed_date: string | null; court: string | null; case_number: string | null; plaintiff: string | null;
-  plaintiff_firm: string | null; issues: string; laws_cited: string; outcome: string | null;
+  plaintiff_firm: string | null; issues: string; issues_quoted: string; laws_cited: string; outcome: string | null;
+  confidence: number; first_seen: string; last_seen: string;
 };
+type SourceRow = { url: string; title: string; publisher: string; published_at: string | null };
+
+/** Drops keys whose value is null or undefined (SQLite NULL = unknown = absent in the contract). */
+export function omitNulls<T extends Record<string, unknown>>(o: T): { [K in keyof T]?: Exclude<T[K], null> } {
+  return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined)) as {
+    [K in keyof T]?: Exclude<T[K], null>;
+  };
+}
 
 export function recencyWeight(filed: string | null, now = Date.now()): number {
   if (!filed) return 0.3;
@@ -142,24 +119,32 @@ export function queryLawsuitGeoJson(db: DB, q: z.output<typeof MapQuery>): Lawsu
       id: r.id,
       geometry: { type: "Point" as const, coordinates: [r.lng, r.lat] as [number, number] },
       properties: {
-        id: r.id,
-        business_name: r.business_name,
-        business_type: r.business_type as BusinessType,
-        address: r.address,
-        city: r.city,
-        zip: r.zip,
-        location_precision: r.location_precision,
+        ...(omitNulls({
+          id: r.id,
+          business_name: r.business_name,
+          business_type: r.business_type,
+          address: r.address,
+          city: r.city,
+          zip: r.zip,
+          lat: r.lat,
+          lng: r.lng,
+          location_precision: r.location_precision,
+          filed_date: r.filed_date,
+          court: r.court,
+          case_number: r.case_number,
+          plaintiff: r.plaintiff,
+          plaintiff_firm: r.plaintiff_firm,
+          issues: parseJson<string[]>(r.issues, []),
+          issues_quoted: parseJson<string[]>(r.issues_quoted, []),
+          laws_cited: parseJson<string[]>(r.laws_cited, []),
+          outcome: parseJson<LawsuitRecord["outcome"] | null>(r.outcome, null),
+          confidence: r.confidence,
+          first_seen: r.first_seen,
+          last_seen: r.last_seen,
+          sources: (sourcesFor.all(r.id) as SourceRow[]).map((src) => omitNulls(src)),
+        }) as unknown as LawsuitRecord),
         approximate: r.location_precision === "city",
-        filed_date: r.filed_date,
-        court: r.court,
-        case_number: r.case_number,
-        plaintiff: r.plaintiff,
-        plaintiff_firm: r.plaintiff_firm,
-        issues: parseJson<IssueCategory[]>(r.issues, []),
-        laws_cited: parseJson<string[]>(r.laws_cited, []),
-        outcome: parseJson(r.outcome, null),
         recency_weight: recencyWeight(r.filed_date, now),
-        sources: sourcesFor.all(r.id) as z.infer<typeof SourceOut>[],
       },
     })),
   };
