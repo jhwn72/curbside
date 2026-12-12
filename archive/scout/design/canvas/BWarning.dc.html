@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clear Day click warning</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#1F2933}
+.ring{position:relative;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(31,41,51,.1)}
+.ring::before,.ring::after{content:"";position:absolute;inset:0;border-radius:50%;padding:2.5px;background:conic-gradient(from 0deg,transparent 0 58%,rgba(255,45,35,.6) 66%,#f5a524 71%,#ffd08a 79%,rgba(45,90,255,.55) 84%,transparent 90%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 6.5s linear infinite}
+.ring::after{filter:blur(6px);opacity:.55;transition:opacity .6s,filter .6s;background:conic-gradient(from 0deg,transparent 0 60%,rgba(255,170,95,.95) 74%,transparent 88%)}
+.ring.busy::after{opacity:1;filter:blur(10px)}
+.dim{animation:fade .3s cubic-bezier(.2,.6,.2,1) both}
+.pop{animation:pop .52s cubic-bezier(.34,1.4,.64,1) both;transform-origin:62% 118%}
+.halo{animation:halo 1.3s .35s cubic-bezier(.2,.6,.2,1) both}
+.rise{animation:rise .36s cubic-bezier(.2,.6,.2,1) both}
+.skel{background:linear-gradient(90deg,rgba(31,41,51,.06) 0%,rgba(31,41,51,.13) 40%,rgba(31,41,51,.06) 80%);background-size:200% 100%;animation:sheen 1.4s linear infinite}
+.shim{background:linear-gradient(90deg,rgba(31,41,51,.5) 0%,#1f2933 45%,rgba(31,41,51,.5) 60%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 2.2s linear infinite}
+.eq{display:inline-block;width:3px;border-radius:2px;background:currentColor;animation:eq .9s ease-in-out infinite alternate}
+.gbtn{transition:transform .35s cubic-bezier(.34,1.6,.64,1),background .2s}.gbtn:hover{transform:scale(1.03)}.gbtn:active{transform:scale(.96,.92);transition-duration:.12s}
+button:focus-visible,a:focus-visible{outline:3px solid #F5A524;outline-offset:3px}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.16) translateY(140px)}}@keyframes rise{from{opacity:0;transform:translateY(14px)}}@keyframes sheen{to{background-position:-200% 0}}@keyframes shim{to{background-position:-120% 0}}@keyframes eq{from{height:4px}to{height:16px}}@keyframes halo{from{box-shadow:0 0 0 0 rgba(245,165,36,.55)}to{box-shadow:0 0 0 26px rgba(245,165,36,0)}}
+@media (prefers-reduced-motion:reduce){.ring::before,.ring::after,.shim,.eq,.skel,.halo{animation:none}.pop,.rise{animation:fade .3s both}}
+</style>
+</helmet>
+<div style="width:1440px;height:1010px;box-sizing:border-box;padding:56px;background:#F3EEE6;color:#1F2933;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Helvetica Neue','Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;display:flex;gap:32px">
+
+  <div style="position:relative;width:900px;height:898px;flex:none;border-radius:28px;overflow:hidden;background:#F0F2F5;box-shadow:0 10px 40px rgba(60,40,20,.1)">
+    <div style="height:56px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.1);display:flex;align-items:center;gap:10px;padding:0 16px" aria-hidden="true"><span style="width:40px;height:40px;border-radius:50%;background:#1877F2"></span><span style="width:240px;height:40px;border-radius:20px;background:#F0F2F5"></span></div>
+    <div style="width:500px;margin:24px auto 0;background:#fff;border-radius:8px;box-shadow:0 1px 2px rgba(0,0,0,.2);font-family:Helvetica,Arial,sans-serif;color:#050505">
+      <div style="display:flex;gap:8px;align-items:center;padding:12px 16px"><span style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#7b5cff,#3fb6ff)"></span><span style="display:flex;flex-direction:column"><b style="font-size:15px">CerebraVive</b><span style="font-size:13px;color:#65676B">Sponsored · ◦</span></span></div>
+      <p style="margin:0;padding:0 16px 12px;font-size:15px;line-height:1.35">Neurologist reveals 8-second morning ritual that reverses memory loss Doctors are stunned…</p>
+      <div style="height:260px;background:linear-gradient(160deg,#dfe7ef,#b9c7d6);display:flex;align-items:flex-end;justify-content:center"><svg width="180" height="220" viewBox="0 0 180 220" aria-hidden="true"><circle cx="90" cy="70" r="46" fill="#8a9bb0"></circle><path d="M10 220c6-70 44-100 80-100s74 30 80 100z" fill="#f7f9fb"></path><path d="M78 120h24l-12 50z" fill="#4a6fa5"></path></svg></div>
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:#F0F2F5"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#65676B">HEALTHDAILYREPORT.NET</span><b style="font-size:16px">The 8-second ritual doctors won't tell you</b></span><button type="button" onClick="{{open}}" style="height:36px;padding:0 14px;border-radius:6px;border:0;background:#E4E6EB;font:600 15px Helvetica,Arial,sans-serif;color:#050505;cursor:pointer">Learn more</button></div>
+      <div style="height:44px;border-top:1px solid #CED0D4;margin:0 16px"></div>
+    </div>
+
+    <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+      <div class="rise" role="status" style="position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:14px 22px;border-radius:22px;background:rgba(255,251,245,.88);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);box-shadow:0 12px 30px rgba(60,40,20,.2);font-size:18px"><span class="ring" style="width:22px;height:22px" aria-hidden="true"></span>Opening the page. Scout will keep an eye on it.</div>
+    </sc-if>
+
+    <sc-if value="{{isOpen}}" hint-placeholder-val="{{ false }}">
+      <div class="dim" style="position:absolute;inset:0;background:rgba(48,36,24,.4);backdrop-filter:blur(8px) saturate(.9);-webkit-backdrop-filter:blur(8px) saturate(.9)"></div>
+      <div class="pop" role="dialog" aria-modal="true" aria-labelledby="w-title" style="position:absolute;left:110px;right:110px;top:40px">
+        <div class="halo" style="border-radius:38px;padding:30px 32px;background:rgba(255,251,245,.86);backdrop-filter:blur(28px) saturate(1.8);-webkit-backdrop-filter:blur(28px) saturate(1.8);box-shadow:inset 0 1px 0 #fff,0 40px 90px rgba(48,30,10,.35);display:flex;flex-direction:column;gap:18px">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="display:flex;align-items:center;gap:12px;font-size:17px;color:#46515B"><span class="{{ringClass}}" style="width:36px;height:36px;flex:none" aria-hidden="true"></span>Scout</span>
+            <span style="display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:999px;background:rgba(217,72,15,.12);color:#B8400D;font-size:16px;font-weight:600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"></path><path d="M12 10v4M12 17.5v.5"></path></svg>Serious concern</span>
+          </div>
+          <h2 id="w-title" style="margin:0;font-weight:400;font-size:32px;line-height:1.2;border-radius:12px;padding:2px 6px;margin-left:-6px;background:{{titleBg}};transition:background .3s">Before you go, here's what Scout found</h2>
+
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <sc-for list="{{reasons}}" as="r" hint-placeholder-count="2">
+              <div class="rise" onMouseEnter="{{r.enter}}" onMouseLeave="{{r.leave}}" style="display:flex;gap:14px;align-items:flex-start;padding:12px;margin:0 -12px;border-radius:20px;background:{{r.bg}};transition:background .25s">
+                <span style="width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;background:{{r.tint}};color:{{r.ink}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.icon}}"></path></svg></span>
+                <span style="flex:1;display:flex;flex-direction:column;gap:8px">
+                  <span style="font-size:20px;line-height:1.55">{{r.a}}<b style="font-weight:600">{{r.b}}</b>{{r.c}}</span>
+                  <a href="{{r.url}}" target="_blank" rel="noopener" onFocus="{{r.enter}}" onBlur="{{r.leave}}" style="align-self:flex-start;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 6px;border-radius:999px;background:rgba(255,255,255,.7);box-shadow:0 1px 3px rgba(60,40,20,.12);text-decoration:none;font-size:16px;font-weight:500;color:#1F2933"><span style="width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#1F2933;color:#FFFBF5;font-size:14px">{{r.n}}</span>{{r.source}}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+                </span>
+              </div>
+            </sc-for>
+            <sc-if value="{{pending}}" hint-placeholder-val="{{ true }}">
+              <div style="display:flex;gap:14px;padding:12px 0"><span class="skel" style="width:40px;height:40px;border-radius:50%"></span><span style="flex:1;display:flex;flex-direction:column;gap:10px;padding-top:4px"><span class="skel" style="height:16px;border-radius:8px;width:88%"></span><span class="skel" style="height:16px;border-radius:8px;width:55%"></span></span></div>
+            </sc-if>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+            <span style="display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 16px;border-radius:999px;background:rgba(31,41,51,.06);font-size:16px">
+              <sc-if value="{{pending}}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="rgba(31,41,51,.18)" stroke-width="2"></circle><path d="M8 2a6 6 0 0 1 6 6" fill="none" stroke="#1f2933" stroke-width="2" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" from="0 8 8" to="360 8 8" dur="1s" repeatCount="indefinite"></animateTransform></path></svg><span class="shim">{{phase}}</span></sc-if>
+              <sc-if value="{{done}}" hint-placeholder-val="{{ false }}"><svg class="rise" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1d7a3a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg><span class="rise" style="color:#2D3842">Checked 4 sources in 3 seconds</span></sc-if>
+            </span>
+            <button type="button" onClick="{{toggleRead}}" style="display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 20px;border-radius:999px;border:1px solid rgba(31,41,51,.2);background:transparent;color:#1F2933;font:inherit;font-size:18px;font-weight:500;cursor:pointer"><sc-if value="{{reading}}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:flex-end;gap:3px;height:16px;color:#B8400D" aria-hidden="true"><span class="eq"></span><span class="eq" style="animation-delay:.3s"></span><span class="eq" style="animation-delay:.15s"></span></span></sc-if><sc-if value="{{notReading}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"></path></svg></sc-if>{{readLabel}}</button>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
+            <button type="button" class="gbtn" onClick="{{close}}" style="height:60px;border-radius:999px;border:0;background:rgba(255,255,255,.75);box-shadow:inset 0 1px 0 #fff,0 4px 14px rgba(60,40,20,.14);color:#1F2933;font:inherit;font-size:20px;font-weight:500;cursor:pointer">Go back</button>
+            <button type="button" class="gbtn" onClick="{{proceed}}" style="height:60px;border-radius:999px;border:0;background:rgba(255,255,255,.75);box-shadow:inset 0 1px 0 #fff,0 4px 14px rgba(60,40,20,.14);color:#1F2933;font:inherit;font-size:20px;font-weight:500;cursor:pointer">Continue anyway</button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:20px">
+    <p style="margin:0;font-size:14px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#5B6670">Board 1 · Click warning</p>
+    <h1 style="margin:0;font-weight:400;font-size:36px;line-height:1.15">Click "Learn more" on the ad</h1>
+    <p style="margin:0;font-size:18px;line-height:1.6;color:#46515B">Then point at a source chip, try "Read this to me" (it really speaks), and press either button.</p>
+    <button type="button" class="gbtn" onClick="{{replay}}" style="align-self:flex-start;height:48px;padding:0 22px;border-radius:999px;border:0;background:#1F2933;color:#FFFBF5;font:inherit;font-size:17px;font-weight:500;cursor:pointer">Replay from the start</button>
+    <div style="border-top:1px solid #e2d9cc;padding-top:18px;display:flex;flex-direction:column;gap:12px;font-size:16px;line-height:1.5;color:#2D3842">
+      <span><b style="font-weight:600">0 ms</b> · Page dims and warms, blur 8</span>
+      <span><b style="font-weight:600">0 to 520 ms</b> · Card springs out of the button (Liquid Glass popover)</span>
+      <span><b style="font-weight:600">350 ms</b> · One amber halo pulse so it can't blend in</span>
+      <span><b style="font-weight:600">As each check lands</b> · A reason rises in; a shimmer row holds the next spot</span>
+      <span><b style="font-weight:600">When done</b> · Loader becomes a check; the ring's glow settles (same speed)</span>
+      <span><b style="font-weight:600">Point at a source</b> · Its reason lights up (Cited Answer)</span>
+      <span><b style="font-weight:600">Reading aloud</b> · The sentence being read lights up</span>
+      <span><b style="font-weight:600">Press</b> · Buttons squash like gel, then spring back</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1010}}'>
+class Component extends DCLogic {
+componentWillUnmount() { this.clear(); this.stopSpeech(); }
+clear() { this.timers = this.timers || []; this.timers.forEach(clearTimeout); this.timers = []; if (this.iv) clearInterval(this.iv); }
+later(ms, fn) { this.timers = this.timers || []; this.timers.push(setTimeout(fn, ms)); }
+stopSpeech() { try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {} }
+openCard() {
+  this.clear(); this.stopSpeech();
+  this.setState({ open: true, shown: 0, phase: 0, hover: -1, readIdx: -2, reading: false, toast: false });
+  this.iv = setInterval(() => this.setState({ phase: ((this.state && this.state.phase) || 0) + 1 }), 900);
+  this.later(700, () => this.setState({ shown: 1 }));
+  this.later(1600, () => this.setState({ shown: 2 }));
+  this.later(2900, () => { this.setState({ shown: 3 }); clearInterval(this.iv); });
+}
+data() {
+  return [
+    { a: "We couldn't find a medical license for \"Dr. Mark Hensley\" ", b: 'in any state', c: '.', source: 'NPI Registry (US government)', url: 'https://npiregistry.cms.hhs.gov/', tint: 'rgba(217,72,15,.13)', ink: '#B8400D', icon: 'M4 6h16v12H4zM8 10h3M8 14h6M15 10h1' },
+    { a: 'The FDA warned about a product with this same ingredient ', b: 'in 2025', c: '.', source: 'FDA.gov', url: 'https://www.fda.gov/', tint: 'rgba(217,72,15,.13)', ink: '#B8400D', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z' },
+    { a: 'This website was created ', b: '9 days ago', c: '.', source: 'Website registration record', url: 'https://rdap.org/', tint: 'rgba(245,165,36,.2)', ink: '#8A5300', icon: 'M4 6h16v14H4zM4 10h16M9 3v4M15 3v4' }
+  ];
+}
+speak() {
+  const parts = ["Before you go, here's what Scout found."].concat(this.data().map(d => d.a + d.b + d.c), ['You can go back, or continue anyway. It is your choice.']);
+  const done = () => this.setState({ reading: false, readIdx: -2 });
+  const ss = window.speechSynthesis;
+  if (!ss || typeof SpeechSynthesisUtterance === 'undefined') {
+    parts.forEach((p, i) => this.later(i * 2600, () => this.setState({ readIdx: i - 1 })));
+    this.later(parts.length * 2600, done); return;
+  }
+  ss.cancel();
+  parts.forEach((p, i) => { const u = new SpeechSynthesisUtterance(p); u.rate = 0.9; u.onstart = () => this.setState({ readIdx: i - 1 }); if (i === parts.length - 1) { u.onend = done; u.onerror = done; } ss.speak(u); });
+}
+renderVals() {
+  const s = Object.assign({ open: false, shown: 0, phase: 0, hover: -1, readIdx: -2, reading: false, toast: false }, this.state || {});
+  const phases = ["Looking up the doctor's license…", 'Reading FDA warnings…', 'Checking how old the website is…', 'Putting it in plain words…'];
+  const reasons = this.data().slice(0, s.shown).map((d, i) => {
+    const lit = s.hover === i || s.readIdx === i;
+    return Object.assign({}, d, { n: String(i + 1), bg: s.readIdx === i ? 'rgba(245,165,36,.22)' : (lit ? 'rgba(245,165,36,.13)' : 'transparent'), enter: () => this.setState({ hover: i }), leave: () => this.setState({ hover: -1 }) });
+  });
+  return {
+    isOpen: s.open, reasons, pending: s.shown < 3, done: s.shown >= 3,
+    phase: phases[s.phase % phases.length],
+    ringClass: s.shown < 3 ? 'ring busy' : 'ring',
+    titleBg: s.readIdx === -1 ? 'rgba(245,165,36,.22)' : 'transparent',
+    reading: s.reading, notReading: !s.reading, readLabel: s.reading ? 'Stop reading' : 'Read this to me',
+    toast: s.toast,
+    open: () => this.openCard(),
+    replay: () => { this.clear(); this.stopSpeech(); this.setState({ open: false, toast: false, reading: false, readIdx: -2 }); },
+    toggleRead: () => { if (s.reading) { this.stopSpeech(); this.setState({ reading: false, readIdx: -2 }); } else { this.setState({ reading: true }); this.speak(); } },
+    close: () => { this.stopSpeech(); this.clear(); this.setState({ open: false, reading: false, readIdx: -2 }); },
+    proceed: () => { this.stopSpeech(); this.clear(); this.setState({ open: false, reading: false, readIdx: -2, toast: true }); this.later(3200, () => this.setState({ toast: false })); }
+  };
+}
+}
+</script>
+</body>
+</html>
