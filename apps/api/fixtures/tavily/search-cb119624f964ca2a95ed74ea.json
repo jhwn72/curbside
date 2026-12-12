@@ -1,0 +1,78 @@
+{
+  "provider": "tavily",
+  "operation": "search",
+  "recorded_at": "2026-12-12T20:04:58.814Z",
+  "request": {
+    "query": "ADA lawsuit Seal Beach business",
+    "options": {
+      "includeUsage": true,
+      "startDate": "2024-12-12",
+      "endDate": "2026-12-12",
+      "includeRawContent": "markdown",
+      "maxResults": 5,
+      "topic": "news"
+    }
+  },
+  "response": {
+    "query": "ADA lawsuit Seal Beach business",
+    "responseTime": 1.65,
+    "images": [],
+    "results": [
+      {
+        "title": "Thousands of businesses face lawsuits over their websites violating ADA",
+        "url": "https://www.youtube.com/watch?v=WNmXfJHvYHU",
+        "content": "# Thousands of businesses face lawsuits over their websites violating ADA\nShe said it was a crippling lawsuit that alleged the company website wasn’t in compliance with the Americans with Disabilities Act. And Action 9 found thousands of businesses across the country may have been blindsided by similar lawsuits.\n\nBusinesses large and small across central Florida have been targeted with these types of ADA lawsuits including Walt Disney Parks and Resorts and Fun Spot.\n\nRead more:\n- Author: WFTV Channel 9\n- Channel: \n- Published: 2026-02-24\n- View count: 7,673 views [...] \n\n## Transcript\nIt said [music] that we were indeed being sued 5 days before Christmas. A crippling lawsuit against a small mom and daughter flower shop claiming its website wasn't in compliance with the Americans with Disabilities Act. And Action 9 found thousands of businesses across the country may have been blindsided by similar lawsuits. [music] Businesses large and small across Central Florida have been targeted by the ADA lawsuits, including Disney parks and even fun spots. [...] That's why when they were hit with a lawsuit in 2024 claiming the company website didn't comply with the Americans with Disabilities Act, it was a shock. A third party runs most of their website and they believed it complied with ADA standards. And I'm just sitting there thinking, what on earth is this a scam? They paid out more than $7,000 in legal fees and settlement payments after their attorney put it this way. It's cheaper to settle than to fight.",
+        "rawContent": "# Thousands of businesses face lawsuits over their websites violating ADA\n\n“It said that we were indeed being sued five days before Christmas,” said Ajeeta Khanna. The Orlando flower shop owner was talking about the moment she found out her business had been hit with a lawsuit in late 2024.\n\nShe said it was a crippling lawsuit that alleged the company website wasn’t in compliance with the Americans with Disabilities Act. And Action 9 found thousands of businesses across the country may have been blindsided by similar lawsuits.\n\nBusinesses large and small across central Florida have been targeted with these types of ADA lawsuits including Walt Disney Parks and Resorts and Fun Spot.\n\nRead more: https://www.wftv.com/news/local/busin...\n\n- **Author:** WFTV Channel 9\n- **Channel:** <https://www.youtube.com/@wftv>\n- **Published:** 2026-02-24\n- **View count:** 7,673 views\n\n## Transcript\n\nIt said [music] that we were indeed being sued 5 days before Christmas. A crippling lawsuit against a small mom and daughter flower shop claiming its website wasn't in compliance with the Americans with Disabilities Act. And Action 9 found thousands of businesses across the country may have been blindsided by similar lawsuits. [music] Businesses large and small across Central Florida have been targeted by the ADA lawsuits, including Disney parks and even fun spots. Now, Action 9 teamed up with our sister stations across the country to look at all sides of the issue. Consumer investigator Jeff De is live with us in studio. And Jeff, this could happen to just about any business. Yeah, any business with a website. And experts tell us it's nearly impossible to be 100% compliant with the ADA requirements. And while some believe the lawsuits help bring change for the blind, others believe most of these lawsuits lawsuits are more about making money than making a difference. Leaf and Blossom. I say that we're small, but we're mighty. The Orlando Flower Shop, a labor of love for Kitty Connor and her daughter Ajeta. We're just literally five people. We're not like 50 employees in, you know, a huge building or anything. That's why when they were hit with a lawsuit in 2024 claiming the company website didn't comply with the Americans with Disabilities Act, it was a shock. A third party runs most of their website and they believed it complied with ADA standards. And I'm just sitting there thinking, what on earth is this a scam? They paid out more than $7,000 in legal fees and settlement payments after their attorney put it this way. It's cheaper to settle than to fight. Action 9 and our sister stations comb through tens of thousands of lawsuits across the country. We found more than 15,000 in the past four years claiming visually impaired people had trouble accessing a company's website. In 2025 alone, we tracked nearly 4,000 cases and 90% were filed by just 16 law firms, including Rodrik v. Hannah Esquire from South Florida who often works with the law firm of Paleo Duran. One of their clients, Victor Ariza, a blind man who has sued hundreds of businesses, including Walt Disney Parks, SeaWorld, and Leaf and Blossom. Do you think the lawsuits are helping uh make things better for people who are blind? 100% a lot. Of course. Answering in Spanish at his Miami apartment, he told me the lawsuits are not cash grabs. As an advocate, he insists they mostly target large established businesses and believes the lawsuits have made a difference in bringing website accessibility for the visually impaired, but admitted he couldn't recall using Leaf and Blossom's website. Let's see, because as there's so many that I don't remember. Action 9 emailed, called, and stopped by the law offices for Paleo Duran and Rodri Hannah. But so far, neither attorney has commented on the cases. But one plaintiff attorney we found doesn't believe in the high volume strategy. I'm not an advocate of that approach. Uh and in fact, I think it can it can be a dis it can actually uh be a disservice to the to the disabled community. Attorney Bruce Carlson began filing website accessibility cases more than a decade ago. He says litigation can force change, but should be strategic with\n\nlegitimate claims. Small business owner nine Padra was offended when he got sued even after working to make his website accessible. I am morally a gasast by what is going on. Since then, he's made it his life's mission to expose what he calls serial fire alerts. He's even producing a documentary. So, we are being sued. Our website, our business got sued. What we got sued for to show what he believes that most of the suits are aimed at quick settlements to make money for attorneys. He and Aja Kana now want lawmakers to get involved to pass federal legislation that clarifies the website requirements and gives businesses a warning and grace period to correct any problems before a lawsuit can be filed. And that's unfair to us. We're hardworking. Why should we ding our bottom line? Why should we, you know, cut into our expenses for something so frivolous? Now, critics contend it not only hurts the businesses, but in the end, all of us as consumers pay for it if the businesses have to raise their prices. Despite the thousands of lawsuits so far, we haven't found a single case that's gone to trial. They all seem to get settled or dismissed. Live in studio, Jeff Deal, Channel 9 Eyewitness News. Whatever the case.\n\n## Related\n\n- <https://www.youtube.com/watch?v=lwdB0qnG3C8>\n- <https://www.youtube.com/watch?v=tKlMm5rmUmo>\n- <https://www.youtube.com/watch?v=grPpX6AGMv4>\n- <https://www.youtube.com/watch?v=Bu6vPaHD4G4>\n- <https://www.youtube.com/watch?v=7iB38tSGyyo>\n- <https://www.youtube.com/watch?v=Kk9uii_GgBc>\n- <https://www.youtube.com/watch?v=acnCP9VPw7A>\n- <https://www.youtube.com/watch?v=1Xjq9xWnwT0>\n- <https://www.youtube.com/watch?v=DxtRQqJjXQw>\n- <https://www.youtube.com/watch?v=HevXxPXEmSs>\n- <https://www.youtube.com/watch?v=1q8G45jbAYs>\n- <https://www.youtube.com/watch?v=loo8AECMTgw>\n- <https://www.youtube.com/watch?v=07vbC5vnClI>\n- <https://www.youtube.com/watch?v=AFwlvSinSHs>\n- <https://www.youtube.com/watch?v=VwNtCN-XwUA>\n- <https://www.youtube.com/watch?v=zTYHtQrLZOo>\n- <https://www.youtube.com/watch?v=KGBFp0lIn4I>\n- <https://www.youtube.com/watch?v=rwDwn_Z-5qU>\n- <https://www.youtube.com/watch?v=4UwGyPGa6BQ>\n- <https://www.youtube.com/watch?v=mja2-iWA8N4>\n",
+        "score": 0.26626188,
+        "publishedDate": "Tue, 24 Feb 2026 00:00:00 GMT",
+        "id": "988e48-00",
+        "images": []
+      },
+      {
+        "title": "ADA Discrimination Help for People with Disabilities in Florida",
+        "url": "https://propertyclaimlaw.com/practice-areas/ada-claims-legal-assistance",
+        "content": "In a private lawsuit against a business under Title III of the ADA, a court can order the business to fix the barrier or change its policy, and may award",
+        "rawContent": null,
+        "score": 0.24472383,
+        "publishedDate": "Sun, 16 Mar 2025 00:00:00 GMT",
+        "id": "f8c01e-01",
+        "images": []
+      },
+      {
+        "title": "Bar owners say a law firm targeted them with predatory discrimination ...",
+        "url": "https://lbpost.com/news/business/small-business/ada-lawsuits-bar-owners-long-beach-counter-suit",
+        "content": "All allege they were targeted with frivolous ADA lawsuits filed by a San Diego law firm in Long Beach Thursday, August 8, 2025. Photo by Thomas R. Cordova. At",
+        "rawContent": null,
+        "score": 0.1665398,
+        "publishedDate": "Thu, 14 Aug 2025 00:00:00 GMT",
+        "id": "77f83e-02",
+        "images": []
+      },
+      {
+        "title": "Long Beach Food Scene",
+        "url": "https://www.facebook.com/groups/longbeachfoodscene/posts/9802052373188649",
+        "content": "Hello all, I own Valentino’s Pizza on PCH and Ximeno. All fellow restauraunt owners. Please look out for law suits pertaining too ADA compliance and",
+        "rawContent": null,
+        "score": 0.14139993,
+        "publishedDate": null,
+        "id": "cd3451-03",
+        "images": []
+      },
+      {
+        "title": "Business Litigation and Contract Disputes in Long Beach",
+        "url": "https://www.potierlawgroup.com/business-law-services/business-litigation-contract-disputes",
+        "content": "Contract disputes, business litigation, and breach of agreement claims. Call 562-986-9900. We serve businesses throughout Long Beach, Call Potier Law Group:",
+        "rawContent": null,
+        "score": 0.050988145,
+        "publishedDate": "Sun, 22 Nov 2026 00:00:00 GMT",
+        "id": "8ed565-04",
+        "images": []
+      }
+    ],
+    "answer": null,
+    "requestId": "32abb22b-15c1-484c-9831-e9b9020fd80d",
+    "usage": {
+      "credits": 1
+    }
+  }
+}

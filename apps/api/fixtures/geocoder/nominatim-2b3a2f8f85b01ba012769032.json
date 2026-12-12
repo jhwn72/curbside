@@ -1,0 +1,14 @@
+{
+  "provider": "geocoder",
+  "operation": "nominatim",
+  "recorded_at": "2026-12-12T20:06:42.949Z",
+  "request": {
+    "address": "1420 w 1st st santa ana ca"
+  },
+  "response": {
+    "lat": 33.7455285,
+    "lng": -117.887298,
+    "display_name": "1420, West 1st Street, Santa Ana, Orange County, California, 92703, United States",
+    "provider": "nominatim"
+  }
+}

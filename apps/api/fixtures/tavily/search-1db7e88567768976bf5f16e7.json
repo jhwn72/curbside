@@ -1,0 +1,102 @@
+{
+  "provider": "tavily",
+  "operation": "search",
+  "recorded_at": "2026-12-12T20:04:53.020Z",
+  "request": {
+    "query": "Mr Bs Lawnmower Shop Orange County CA",
+    "options": {
+      "includeUsage": true,
+      "topic": "general",
+      "maxResults": 6,
+      "searchDepth": "basic",
+      "excludeDomains": [
+        "courtlistener.com",
+        "pacermonitor.com",
+        "trellis.law",
+        "unicourt.com",
+        "justia.com",
+        "casetext.com",
+        "law360.com",
+        "plainsite.org",
+        "courthousenews.com",
+        "docketbird.com",
+        "govinfo.gov",
+        "uscourts.gov",
+        "casemine.com",
+        "vlex.com",
+        "bizapedia.com",
+        "opencorporates.com",
+        "corporationwiki.com",
+        "buzzfile.com",
+        "dnb.com",
+        "zoominfo.com"
+      ]
+    }
+  },
+  "response": {
+    "query": "Mr Bs Lawnmower Shop Orange County CA",
+    "responseTime": 0.01,
+    "images": [],
+    "results": [
+      {
+        "title": "MR B'S LAWNMOWER SHOP - Reviews, Photos & Phone Number ...",
+        "url": "https://mr-b-s-lawnmower-shop.wheree.com",
+        "content": "Mr B's Lawnmower Shop is a well-regarded establishment located in Huntington Beach, CA, known for its extensive inventory of lawnmower parts and exceptional .",
+        "rawContent": null,
+        "score": 0.49750713,
+        "id": "1b7f4d-00",
+        "images": []
+      },
+      {
+        "title": "Mr B's Lawn Mower & Saw Shop Photos - Yelp",
+        "url": "https://www.yelp.com/biz/mr-bs-lawn-mower-and-saw-shop-huntington-beach",
+        "content": "MR B'S LAWN MOWER & SAW SHOP, 17031 Palmdale St, Huntington Beach, CA 92647, 12 Photos, (714) 847-6650, Mon - 7:00 am - 5:00 pm, Tue - 7:00 am - 5:00 pm,",
+        "rawContent": null,
+        "score": 0.4889163,
+        "id": "febf1b-01",
+        "images": []
+      },
+      {
+        "title": "Mr B's Lawn Mower & Saw Shop - MapQuest",
+        "url": "https://www.mapquest.com/us/california/mr-bs-lawn-mower-saw-shop-11425960",
+        "content": "&lt;h1&gt;JavaScript is disabled&lt;/h1&gt; In order to continue, we need to verify that you're not a robot. This requires JavaScript. Enable JavaScript and then reload the page.",
+        "rawContent": null,
+        "score": 0.32734567,
+        "id": "ce3b98-02",
+        "images": []
+      },
+      {
+        "title": "Mr. B's Air Duct Cleaning",
+        "url": "https://tavily.com/knowledge/company/OzSvreH1fz7y",
+        "content": "# Mr. B's Air Duct Cleaning\nID: OzSvreH1fz7y\nWebsite: www.mrbairduct.com\nHeadquarters: Columbia, Tennessee, United States\nLinkedIn: www.linkedin.com/company/mr.-b%27s-air-duct-cleaning · 43 followers\nIndustry: Consumer Services\nIndustry codes: SIC 73, 734, NAICS 56, 561\nCompany type: Privately Held\nFounded: 1998\nBusiness model: B2C, B2B\nSaaS: no\nSocial profiles: www.facebook.com/pages/mr-bs-air-duct-cleaning/90887469105, www.facebook.com/mrbairduct.cleaning, www.twitter.com/mrbairduct [...] Email: mrb@mrbairduct.com\nPhone: 615-244-1785\nDescription: Mr. B offers AC duct cleaning services in Nashville, Brentwood, Franklin, Murfreesboro, Columbia, and more.\n\n## Products and services\nBusiness areas: Air Duct Cleaning Services, HVAC Maintenance Services, Indoor Air Quality Services\nProducts: Residential Air Duct Cleaning, Commercial Air Duct Cleaning, HVAC System Cleaning, Indoor Air Quality Assessment [...] \n## Web traffic\n- Monthly visits: 6,062 (129.8% change)\n- Pages per visit: 1.25\n- Average visit duration: 7 seconds\n- Bounce rate: 66%\n- Global rank: 3,508,476\n- Country rank: 1,050,624\n## Reputation\n- Open roles: 0\n## Similar companies\n- hall medical clinic\n- hometown family medical\n- cool springs internal medicine & pediatrics, pllc\n- america's family doctors\n- gracepointe healthcare\n- familycare specialist\n- internal medicine associates, p.c\n- primarycareoftn",
+        "rawContent": null,
+        "score": 0.051749542,
+        "id": "8645e2-03",
+        "images": []
+      },
+      {
+        "title": "Mr B’s Fun Foods",
+        "url": "https://tavily.com/knowledge/company/cPgWMa1zS1w2",
+        "content": "# Mr B’s Fun Foods\nID: cPgWMa1zS1w2\nWebsite: www.mrbsfunfoods.com\nLegal name: MR BS FUN FOODS, INC\nHeadquarters: Connelly Springs, North Carolina, United States\nLinkedIn: www.linkedin.com/company/mr-b%E2%80%99s-fun-foods · 0 followers\nIndustry: Food & Beverages\nBusiness model: B2C\nSaaS: no\nSocial profiles: www.crunchbase.com/organization/mr-b-s-fun-foods\nPhone: +1-828-879-1901, 828-879-1901 [...] Description: Mr B's Fun Foods is a company that offers unique snacks like buttery popcorn, cotton candy, and more. They have a wide range of products and provide delicious treats in Lydia, SC.\n\n## Products and services\nBusiness areas: Artisanal Snack Food Manufacturing, Specialty Confectionery, Retail Food Sales\nProducts: Buttery Popcorn, Cotton Candy, Caramel Corn [...] \n\n## Headcount\n- Now: 7 · +1 yearly (16.7%) · 0 quarterly · 0 monthly\n## Web traffic\n- Monthly visits: 534 (-59.6% change)\n- Pages per visit: 1.09\n- Average visit duration: 0 seconds\n- Bounce rate: 34%\n- Global rank: 14,006,177\n## Reputation\n- Open roles: 0",
+        "rawContent": null,
+        "score": 0.041152887,
+        "id": "5ab2d3-04",
+        "images": []
+      },
+      {
+        "title": "George Baldwin LLC, Realtors",
+        "url": "https://tavily.com/knowledge/company/hqxnPZdRXy4K",
+        "content": "# George Baldwin LLC, Realtors\nID: hqxnPZdRXy4K\nWebsite: www.georgebaldwin.com\nHeadquarters: Erie, Pennsylvania, United States\nLinkedIn: www.linkedin.com/company/george-baldwin-llc-realtors · 0 followers\nIndustry: Real Estate\nIndustry codes: SIC 65, 653, NAICS 53121, 531\nCompany type: Private\nPhone: 1-631-261-8097\nDescription: See houses for sale in Erie, learn about our services, and Erie neighborhoods\n## Headcount\n- Now: 4 · 0 yearly (0%) · 0 quarterly · 0 monthly [...] \n\n## Financials\n- Annual revenue: 52.55M USD\n## Reputation\n- Open roles: 0\n## Similar companies\n- jlapc\n- the hot property group\n- realtytodayinc\n- coyne realty\n- starlightrealtyinc\n- starlightrealtytampa\n- moyna properties\n- beach access realty",
+        "rawContent": null,
+        "score": 0.003991728,
+        "id": "fdb9e8-05",
+        "images": []
+      }
+    ],
+    "answer": null,
+    "requestId": "76e9cd45-ddb9-477c-a456-c29f07cf9514",
+    "usage": {
+      "credits": 1
+    }
+  }
+}

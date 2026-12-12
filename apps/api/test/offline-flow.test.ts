@@ -7,6 +7,7 @@
 // The clock is pinned to when the seed was recorded, so lawsuit recency (and with it which
 // matches cross the alert threshold) is the same as during the recording.
 import fs from "node:fs";
+import https from "node:https";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/app.js";
@@ -66,7 +67,6 @@ describe("CURBSIDE_FIXTURES=1 with the network disabled", () => {
     const r = await runOwnerFlow(app, ctx, text);
     expect(r.steps.filter((s) => !s.ok)).toEqual([]);
     expect(r.ok).toBe(true);
-    if (r.profile?.address) expect(r.profile.lat).toBeTypeOf("number"); // geocoded from a fixture
     // Every match got its applicability from a fixture: "failed" would mean a missing recording.
     for (const m of r.near_me) expect(m.applicability_status).not.toBe("failed");
     expect(r.alert?.held.filter((h) => h.reason === "failed")).toEqual([]);
@@ -80,8 +80,19 @@ describe("CURBSIDE_FIXTURES=1 with the network disabled", () => {
     expect(guard.attempts).toEqual([]);
   });
 
+  it("really blocks the network (fetch and node:https), so the checks above mean something", async () => {
+    const before = guard.attempts.length;
+    await expect(fetch("https://api.anthropic.com/v1/messages")).rejects.toThrow(/network disabled/);
+    await expect(
+      new Promise((resolve, reject) => https.get("https://api.tavily.com/search", resolve).on("error", reject)),
+    ).rejects.toThrow(/network disabled/);
+    expect(guard.attempts.length).toBeGreaterThan(before);
+  });
+
   it("served every provider call from fixtures", () => {
     const rows = ctx.db.prepare("SELECT source, COUNT(*) AS n FROM usage GROUP BY source").all() as { source: string; n: number }[];
     expect(rows.map((r) => r.source)).toEqual(["fixture"]);
+    // No fixture_missing (or any other provider error), including the geocoder's.
+    expect(ctx.db.prepare("SELECT provider, operation, error FROM usage WHERE ok = 0").all()).toEqual([]);
   });
 });

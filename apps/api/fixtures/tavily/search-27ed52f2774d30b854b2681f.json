@@ -1,0 +1,64 @@
+{
+  "provider": "tavily",
+  "operation": "search",
+  "recorded_at": "2026-12-12T20:07:38.752Z",
+  "request": {
+    "query": "City of Westminster small business grant rebate program ADA accessibility improvements CASp inspection storefront",
+    "options": {
+      "includeUsage": true,
+      "searchDepth": "advanced",
+      "maxResults": 4,
+      "includeDomains": [
+        "westminster-ca.gov"
+      ]
+    }
+  },
+  "response": {
+    "query": "City of Westminster small business grant rebate program ADA accessibility improvements CASp inspection storefront",
+    "responseTime": 2.4,
+    "images": [],
+    "results": [
+      {
+        "title": "Business Grants | Westminster, CA",
+        "url": "https://www.westminster-ca.gov/business/apply-for/business-grants",
+        "content": "# Business Grants\nThe Westminster City Council has established Small Business Technology Grants for eligible brick and mortar businesses located within the City of Westminster.\n\n##### Apply for the Retail Refresh and Eats Fresh Eyes - Reimbursement Grant\n\n##### Reimbursable up to $2,500 per business\n\nThe Retail Refresh and Eats Fresh Eyes Reimbursement Program helps small businesses evaluate and strengthen their marketing strategies, storefront presentation, visual merchandising, and customer experience. The program is designed to increase foot traffic, improve sales, and support business modernization through an actionable improvement plan. [...] To qualify, participants must complete a one-on-one consultation with a Small Business Development Center (SBDC) consultant and participate in the applicable Retail Refresh or Eats Fresh Eyes program evaluation, in accordance with grant guidelines. Upon successful completion of the evaluation, eligible participants may receive a reimbursement grant of up to $2,500 to invest in improvements to their business.\n\nThis new grant is open to Westminster businesses that have not received previous grant funding in the Level Up, Tech for Transformation, or Tech for Accessibility, Cybersecurity, and Workforce Development cycles. [...] The Tech for Accessibility, Cybersecurity, and Workforce Development Reimbursement Program supports businesses in enhancing accessibility, strengthening cybersecurity, and implementing workforce technology to modernize IT infrastructure or training programs. Participants are required to attend a one-on-one consultation with a Small Business Development Center (SBDC) consultant and submit a program proposal for goods or services which improve business function in accordance with the grant guidelines. Upon successful completion of the program, participants will receive up to a $1,000 reimbursement grant to invest in accessibility, cybersecurity, and workforce development products or services for their business. Don't miss this opportunity to elevate your business!",
+        "rawContent": null,
+        "score": 0.45507753,
+        "id": "eef590-00",
+        "images": []
+      },
+      {
+        "title": "Economic Development Newsletter - October 2026 | Business Grants | Westminster, CA",
+        "url": "https://www.westminster-ca.gov/Home/Components/News/News/1266/684",
+        "content": "# Business Grants\nThe Westminster City Council has established Small Business Technology Grants for eligible brick and mortar businesses located within the City of Westminster.\n\n##### Apply for the Retail Refresh and Eats Fresh Eyes - Reimbursement Grant\n\n##### Reimbursable up to $2,500 per business\n\nThe Retail Refresh and Eats Fresh Eyes Reimbursement Program helps small businesses evaluate and strengthen their marketing strategies, storefront presentation, visual merchandising, and customer experience. The program is designed to increase foot traffic, improve sales, and support business modernization through an actionable improvement plan. [...] To qualify, participants must complete a one-on-one consultation with a Small Business Development Center (SBDC) consultant and participate in the applicable Retail Refresh or Eats Fresh Eyes program evaluation, in accordance with grant guidelines. Upon successful completion of the evaluation, eligible participants may receive a reimbursement grant of up to $2,500 to invest in improvements to their business.\n\nThis new grant is open to Westminster businesses that have not received previous grant funding in the Level Up, Tech for Transformation, or Tech for Accessibility, Cybersecurity, and Workforce Development cycles. [...] The Tech for Accessibility, Cybersecurity, and Workforce Development Reimbursement Program supports businesses in enhancing accessibility, strengthening cybersecurity, and implementing workforce technology to modernize IT infrastructure or training programs. Participants are required to attend a one-on-one consultation with a Small Business Development Center (SBDC) consultant and submit a program proposal for goods or services which improve business function in accordance with the grant guidelines. Upon successful completion of the program, participants will receive up to a $1,000 reimbursement grant to invest in accessibility, cybersecurity, and workforce development products or services for their business. Don't miss this opportunity to elevate your business!",
+        "rawContent": null,
+        "score": 0.4019210117535572,
+        "id": "9d068f-01",
+        "images": []
+      },
+      {
+        "title": "Get To Know Your City Leaders: Interim Assistant City Manager Adolfo Ozaeta | Business Grants | Westminster, CA",
+        "url": "https://www.westminster-ca.gov/Home/Components/News/News/270/684?arch=1",
+        "content": "# Business Grants\nThe Westminster City Council has established Small Business Technology Grants for eligible brick and mortar businesses located within the City of Westminster.\n\n##### Apply for the Retail Refresh and Eats Fresh Eyes - Reimbursement Grant\n\n##### Reimbursable up to $2,500 per business\n\nThe Retail Refresh and Eats Fresh Eyes Reimbursement Program helps small businesses evaluate and strengthen their marketing strategies, storefront presentation, visual merchandising, and customer experience. The program is designed to increase foot traffic, improve sales, and support business modernization through an actionable improvement plan. [...] To qualify, participants must complete a one-on-one consultation with a Small Business Development Center (SBDC) consultant and participate in the applicable Retail Refresh or Eats Fresh Eyes program evaluation, in accordance with grant guidelines. Upon successful completion of the evaluation, eligible participants may receive a reimbursement grant of up to $2,500 to invest in improvements to their business.\n\nThis new grant is open to Westminster businesses that have not received previous grant funding in the Level Up, Tech for Transformation, or Tech for Accessibility, Cybersecurity, and Workforce Development cycles. [...] The Tech for Accessibility, Cybersecurity, and Workforce Development Reimbursement Program supports businesses in enhancing accessibility, strengthening cybersecurity, and implementing workforce technology to modernize IT infrastructure or training programs. Participants are required to attend a one-on-one consultation with a Small Business Development Center (SBDC) consultant and submit a program proposal for goods or services which improve business function in accordance with the grant guidelines. Upon successful completion of the program, participants will receive up to a $1,000 reimbursement grant to invest in accessibility, cybersecurity, and workforce development products or services for their business. Don't miss this opportunity to elevate your business!",
+        "rawContent": null,
+        "score": 0.39956071268069365,
+        "id": "b1b4a5-02",
+        "images": []
+      },
+      {
+        "title": "Americans with Disabilities Act (ADA) Self-Evaluation and Transition Plan | Project Proposals and Bids | Westminster, CA",
+        "url": "https://www.westminster-ca.gov/Home/Components/RFP/RFP/146/114",
+        "content": "# Requests for Proposals, Qualifications, and Bids\n## Americans with Disabilities Act (ADA) Self-Evaluation and Transition Plan\nThis Request for Proposals (RFP) seeks to secure the most qualified consultant to compile and implement a comprehensive ADA Self-Evaluation and Transition Plan for City-owned facilities, including, but not limited to, buildings, parks, parking lots, street intersections and sidewalks, and curb ramps. The selected consultant will, among other tasks, perform field investigations within the City right-of-way and of City facilities and parks in order to identify obstacles limiting accessibility, describe methods to improve accessibility and specify a schedule for achieving ADA compliance. The City is approximately 10.04 square miles and has approximately 191 centerline miles of streets. [...] Certain sections and tasks within the project scope should be phased such that a separate scope and cost are provided for three (3) primary categories: (A) Public Right-of-Way, (B) Public Buildings, and (C) Parks & Recreational Facilities.\n\nResponses to RFP will be accepted until Friday, February 13, 2026, at 4:00 p.m. Proposals received after this date/time will not be considered. It is the responsibility of the proposer to ensure that any proposals submitted have sufficient time to be received by the City of Westminster prior to this proposal due date and time. Interviews are tentatively scheduled for the week of March 2, 2026.\n\nClick here to view the full RFQ document (PDF)\n\nFor question submittals, please contact Vinny Huang at vhuang@westminster-ca.gov\n\nTentative Schedule [...] The City of Westminster reserves the right to make changes to the schedule below, but plans to adhere to the implementation of this RFP process as follows:\n|  |  |\n|---|---|\n| Request for Proposals (RFP) Release | Monday, January 12, 2026 |\n| Deadline for Written Questions and Requests | January 23, 2026 |\n| Responses and Addenda Issued | February 4, 2026 |\n| Proposals Due | February 13, 2026 |\n| Interview Firms (TBD based on City review of written proposal) | Week of March 2, 2026 |\n| Proposed Approval of Selected Consultant by City Council | April 8, 2026 |",
+        "rawContent": null,
+        "score": 0.3497937972320584,
+        "id": "4a4eb1-03",
+        "images": []
+      }
+    ],
+    "answer": null,
+    "requestId": "84635f81-6197-4558-a314-b8c3af3fa68d",
+    "usage": {
+      "credits": 2
+    }
+  }
+}

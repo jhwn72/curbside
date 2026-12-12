@@ -1,0 +1,33 @@
+{
+  "provider": "tavily",
+  "operation": "extract",
+  "recorded_at": "2026-12-12T20:05:13.514Z",
+  "request": {
+    "urls": [
+      "https://leginfo.legislature.ca.gov/faces/billCompareClient.xhtml?bill_id=202520260AB649&showamends=false"
+    ],
+    "options": {
+      "includeUsage": true,
+      "query": "bill construction-related accessibility claims small business statutory damages Civil Code 55.56 website accessibility 2025 2026 2027",
+      "chunksPerSource": 5,
+      "extractDepth": "advanced",
+      "format": "markdown"
+    }
+  },
+  "response": {
+    "responseTime": 0.09,
+    "results": [
+      {
+        "url": "https://leginfo.legislature.ca.gov/faces/billCompareClient.xhtml?bill_id=202520260AB649&showamends=false",
+        "title": "Today's Law As Amended - AB-649 Disability access: construction-related accessibility claim.",
+        "rawContent": "_This business is a public accommodation that qualifies for, and is participating in, the Small Business Right to Cure Program set forth in paragraph (4) of subdivision (g) of Section 55.56 of the Civil Code. The business will correct any violation of a construction-related accessibility standard on the premises of the place of public accommodation about which we are notified within 120 days of notification, except as provided and limited by state law. Subject to a public accommodation’s compliance with all requirements of the program, state law provides that a public accommodation participating in the program is not liable for minimum statutory damages in a construction-related accessibility claim if all violations are corrected within 120 days, except as provided and limited by state [...] ###### 55.56.\n\n(a)Statutory damages under either subdivision (a) of Section 52 or subdivision (a) of Section 54.3 may be recovered in a construction-related accessibility claim against a place of public accommodation only if a violation or violations of one or more construction-related accessibility standards denied the plaintiff full and equal access to the place of public accommodation on a particular occasion.\n\n(b)A plaintiff is denied full and equal access only if the plaintiff personally encountered the violation on a particular occasion, or the plaintiff was deterred from accessing a place of public accommodation on a particular occasion. [...] _###### 55.56.\n\n(a)Statutory damages under either subdivision (a) of Section 52 or subdivision (a) of Section 54.3 may be recovered in a construction-related accessibility claim against a place of public accommodation only if a violation or violations of one or more construction-related accessibility standards denied the plaintiff full and equal access to the place of public accommodation on a particular occasion.\n\n(b)A plaintiff is denied full and equal access only if the plaintiff personally encountered the violation on a particular occasion, or the plaintiff was deterred from accessing a place of public accommodation on a particular occasion. [...] (d)_(1)_ Commencing in 2014, and notwithstanding Section 10231.5, the commission shall make an annual report to the Legislature and the Chairs of the Senate and Assembly Committees on Judiciary by March 31 of each year of the tabulated data for the preceding calendar year as set forth in subdivisions (a) to (c), inclusive. A report to be submitted pursuant to this subdivision shall be submitted in compliance with Section 9795.\n\n_(2)Beginning on or before July 1, 2027, the commission shall include, in the annual report pursuant to paragraph (1), information about the number of businesses that participate in the Small Business Right to Cure Program established pursuant to paragraph (4) of subdivision (g) of Section 55.56 of the Civil Code._ [...] (4)The CASp shall file, within 10 days of inspecting a business pursuant to subparagraph (A) of paragraph (3) of subdivision (g) of Section 55.56, a notice with the State Architect for listing on the State Architect’s internet website, as provided by subdivision (d) of Section 4459.7 of the Government Code, indicating that the CASp has inspected the business, the name and address of the business, the date of the filing, the date of the inspection of the business, the name and license number of the CASp, and a description of the structure or area inspected by the CASp.",
+        "images": []
+      }
+    ],
+    "failedResults": [],
+    "requestId": "1e47deaa-86d5-472a-87d5-b1b98e4a0c3a",
+    "usage": {
+      "credits": 1
+    }
+  }
+}

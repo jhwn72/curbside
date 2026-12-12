@@ -1,0 +1,64 @@
+{
+  "provider": "tavily",
+  "operation": "search",
+  "recorded_at": "2026-12-12T20:07:30.154Z",
+  "request": {
+    "query": "Certified Access Specialist CASp program business owner hire inspection",
+    "options": {
+      "includeUsage": true,
+      "searchDepth": "advanced",
+      "maxResults": 4,
+      "includeDomains": [
+        "dgs.ca.gov"
+      ]
+    }
+  },
+  "response": {
+    "query": "Certified Access Specialist CASp program business owner hire inspection",
+    "responseTime": 0.01,
+    "images": [],
+    "results": [
+      {
+        "title": "Disability Access and Education Revolving (DAER) Fund",
+        "url": "https://www.dgs.ca.gov/-/media/Divisions/CCDA/Tabs/Resources-Page/Documents/2026/DAER-Fund-QRG-2026-Edition.pdf",
+        "content": "# Quick Reference Guide\n## What is the Fund's Purpose?\nProvides outreach and educational resources for facility owners and business owners to facilitate compliance with the Americans with Disabilities Act (ADA), Unruh Civil Rights Act (Civil Code section 51), and the California Building Code, as they relate to providing full and equal access for persons with disabilities to places of public accommodation.\n\n## Scan to learn more about the DAER Fund\n\n# What is a Certified Access Specialist (CASp)?\n\nSB 262 (2003) authorized DSA to create the CASp program. A CASp is an individual who has been tested and certified by DSA as a specialist in state and federal construction-related accessibility standards. [...] The California Legislature through the Construction-related Accessibility Standards Compliance Act (Civil Code section 55.51) established a process where business owners can voluntarily hire a CASp to inspect their buildings to ensure compliance with applicable construction-related accessibility standards. By hiring a CASp to perform an inspection of their facility, a facility owner or business owner can ensure and maintain compliance with applicable construction-related accessibility standards and receive legal benefits if sued.",
+        "rawContent": null,
+        "score": 0.8322367,
+        "id": "230b1a-00",
+        "images": []
+      },
+      {
+        "title": "CASp Property Inspection",
+        "url": "https://www.dgs.ca.gov/DSA/Resources/CASp-Property-Inspection",
+        "content": "# CASp Property Inspection\nHaving a business/property reviewed by a CASp shows that business owners care about ensuring equal access for all customers, and the intent to follow the law. A CASp will know which standards apply to a property based on the age of the facility and its history of improvements. While a licensed design professional, such as an architect or engineer, can provide an access compliance evaluation of a facility, only a CASp can provide services that offer “qualified defendant” status in a construction-related accessibility lawsuit. The good-faith effort of hiring a CASp may lessen a business or property owner's liability and provide certain legal benefits if an accessibility claim is filed against them. [...] Am I required by law to hire a CASp?\n\nThere is no law that requires a property owner or tenant to hire a CASp. If you are a business or property owner, your election not to hire a CASp shall not be admissible to prove your lack of intent to comply with the ADA or California law. If a CASp solicits your business with threat of legal action of a construction-related accessibility claim if you do not contract for services, you should immediately file a complaint with DSA.\n\nHow do I find a CASp? [...] To participate in the CalCAP/ADA loan program, small businesses must:\n1. Have their property reviewed by a Certified Access Specialist List,\n2. Provide the CASp inspection report which has been completed in accordance with Civil Code Section 55.53,\n3. Have obtained cost estimate(s) that address the retrofits and alternations necessary to help the business become ADA compliant.",
+        "rawContent": null,
+        "score": 0.6342758860678657,
+        "id": "d069ef-01",
+        "images": []
+      },
+      {
+        "title": "My business is accessible. Is yours?",
+        "url": "https://www.dgs.ca.gov/-/media/Divisions/DSA/Publications/casp/Additional-Information---CASp-Property-Information/English_CASp-Benefits_.pdf",
+        "content": "# HIRE A CASp. GET LEGAL BENEFITS.\n### My business is accessible. Is yours?\n\nIS YOUR BUSINESS ACCESS COMPLIANT UNDER FEDERAL ADA STANDARDS & CALIFORNIA LAW? A Certified Access Specialist (CASp) can help determine if your facility is access compliant. WITH A CASp INSPECTION, YOU GET … [...] \n|A review by a professional who|An action plan for changes|Legal benefits that may|\n|---|---|---|\n|knows which accessibility|needed for your facility to|reduce your financial liability|\n|standards apply to your facility.|become compliant.|in a lawsuit.| [...] \nFor more information and to find a CASp in your area, visit www.dgs.ca.gov/DSA/Resources/CASp-Property-Inspection\n\nDSA DIVISION OF THE STATE ARCHITECT DEPARTMENT OF GENERAL SERVICES",
+        "rawContent": null,
+        "score": 0.6342076032993762,
+        "id": "12b4f5-02",
+        "images": []
+      },
+      {
+        "title": "CASp Best Practices Manual",
+        "url": "https://www.dgs.ca.gov/-/media/Divisions/DSA/Publications/casp/CASp1_Manual2024.pdf",
+        "content": "# I. INSPECTION REPORTS\n## INSPECTION REPORTS PROVIDED BY THE INDEPENDENT CASp\nThe minimum requirements of an inspection report are not specified by the CASp Program. There is implied, however, a minimum of two types of inspection reports a CASp can issue: an inspection report that is issued according to Civil Code sections 55.51-55.545 Construction-Related Accessibility Standards Compliance Act (CRASCA) and an inspection report that is not issued according to CRASCA.\n\n### Inspection Reports Issued According to CRASCA\n\nAn inspection to the applicable standards, with an inspection report that is issued according to CRASCA, offers legal benefits to a business/facility owner that hires a CASp and commits to achieving compliance according to an established schedule. [...] CRASCA states specific content for the inspection report provided by a CASp if the report is a deliverable that provides \"qualified defendant\" status to a business/facility owner who hires a CASp for that purpose. Such requirements are stated in statute and in the CASp Examination, Certification, and Practice Standards Handbook under section VIII Professional Standards: CASp Inspection Reports Issued According to Civil Code section 55.53. A CASp may review section II Best Practices, included herein, for information that may be relevant to include in the report, beyond the minimum requirements as specified in CRASCA. [...] \n## CASP REQUIRED ACTIONS FOR OWNERS WHO OPT FOR 120-DAY COMPLIANCE\nThe CASp shall file with DSA a <u>Notice of Access Inspection and 120-Day Grace Period</u>, within 10 days of inspecting a business, for the purpose of listing the notice on DSA’s website. DSA has made the notice available on the CASp Program website. The notice is fillable online and may be submitted directly to the CASp Program at <u>CASprogram@dgs.ca.gov</u>.\n\nThe CASp shall post the same notice at the inspected site, in a conspicuous location within five feet of all public entrances to the building, on the date of the inspection and instruct the business to keep it in place until the earlier of either of the following:",
+        "rawContent": null,
+        "score": 0.5974727672634065,
+        "id": "0dab56-03",
+        "images": []
+      }
+    ],
+    "answer": null,
+    "requestId": "e8f69f3d-7336-47f3-a16c-6f87f84cb902",
+    "usage": {
+      "credits": 2
+    }
+  }
+}

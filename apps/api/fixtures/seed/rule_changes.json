@@ -1,0 +1,42 @@
+{
+  "table": "rule_changes",
+  "exported_at": "2026-12-12T20:07:46.582Z",
+  "columns": [
+    "id",
+    "title",
+    "jurisdiction",
+    "kind",
+    "status",
+    "effective_date",
+    "record",
+    "confidence",
+    "first_seen",
+    "last_seen"
+  ],
+  "rows": [
+    {
+      "id": "8466c88cb46b9102",
+      "title": "Surf City ADA Improvement Grant Program",
+      "jurisdiction": "Huntington Beach",
+      "kind": "program",
+      "status": "program_open",
+      "effective_date": null,
+      "record": "{\"id\":\"8466c88cb46b9102\",\"title\":\"Surf City ADA Improvement Grant Program\",\"jurisdiction\":\"Huntington Beach\",\"kind\":\"program\",\"status\":\"program_open\",\"summary_plain\":\"Huntington Beach offers small businesses open to the public money back for accessibility work. A business with 50 or fewer employees can get up to $10,000 for permitted improvements that passed final city inspection on or after January 1, 2026. Money is given first-come, first-served until it runs out.\",\"affects_business_types\":\"all\",\"affects_features\":[\"entrance_ramp\",\"path_of_travel\",\"restroom\",\"counter_height\",\"door_width_threshold\"],\"sources\":[{\"title\":\"Surf City ADA Improvement Grant Program\",\"url\":\"https://www.huntingtonbeachca.gov/business/index.php\",\"publisher\":\"City of Huntington Beach\"}],\"confidence\":0.9}",
+      "confidence": 0.9,
+      "first_seen": "2026-12-12T20:06:32.976Z",
+      "last_seen": "2026-12-12T20:06:32.976Z"
+    },
+    {
+      "id": "dae410dda5963a53",
+      "title": "2025 California Building Code Chapter 11B accessibility amendments",
+      "jurisdiction": "california",
+      "kind": "code_adoption",
+      "status": "effective",
+      "effective_date": "2026-01-01",
+      "record": "{\"id\":\"dae410dda5963a53\",\"title\":\"2025 California Building Code Chapter 11B accessibility amendments\",\"jurisdiction\":\"california\",\"kind\":\"code_adoption\",\"status\":\"effective\",\"effective_date\":\"2026-01-01\",\"summary_plain\":\"California's 2025 building code took effect January 1, 2026. Its accessibility chapter (11B) has updates that touch private businesses, such as detectable warnings at blended sidewalk transitions being 36 inches deep. It also says the clear floor space at dining surfaces must not overlap the accessible route, and it updates guest room toilet and bathing room rules for hotels.\",\"affects_business_types\":[\"restaurant\",\"cafe_bakery\",\"bar\",\"hotel_motel\",\"retail\"],\"affects_features\":[\"dining_surfaces\",\"path_of_travel\",\"restroom\",\"lodging_room\",\"parking\"],\"sources\":[{\"title\":\"2025 Part 2 Chapter 11B Accessibility to Public Buildings\",\"url\":\"https://www.dgs.ca.gov/BSC/Resources/2025-Title-24-California-Code-Changes/2025-Part-2-Chapter-11B-Accessibility-to-Public-Buildings\",\"publisher\":\"California Department of General Services\"}],\"confidence\":0.85}",
+      "confidence": 0.85,
+      "first_seen": "2026-12-12T20:06:32.976Z",
+      "last_seen": "2026-12-12T20:06:32.976Z"
+    }
+  ]
+}

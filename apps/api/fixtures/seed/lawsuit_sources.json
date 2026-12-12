@@ -1,0 +1,136 @@
+{
+  "table": "lawsuit_sources",
+  "exported_at": "2026-12-12T20:07:46.582Z",
+  "columns": [
+    "lawsuit_id",
+    "url",
+    "title",
+    "publisher",
+    "published_at",
+    "link_status",
+    "checked_at",
+    "added_at"
+  ],
+  "rows": [
+    {
+      "lawsuit_id": "ls_6c49bf0a736fe6b66345",
+      "url": "https://www.courtlistener.com/docket/74987150/1/julio-cruz-v-mnnns-inc/",
+      "title": "Complaint, Julio Cruz v. Mnnns, INC., 8:26-cv-03068",
+      "publisher": "CourtListener (RECAP)",
+      "published_at": "2026-10-19",
+      "link_status": "ok",
+      "checked_at": "2026-12-12T20:04:48.062Z",
+      "added_at": "2026-12-12T19:23:43.170Z"
+    },
+    {
+      "lawsuit_id": "ls_6c49bf0a736fe6b66345",
+      "url": "https://www.courtlistener.com/docket/74987150/julio-cruz-v-mnnns-inc/",
+      "title": "Julio Cruz v. Mnnns, INC., 8:26-cv-03068 (C.D. Cal.)",
+      "publisher": "CourtListener",
+      "published_at": "2026-10-19",
+      "link_status": "ok",
+      "checked_at": "2026-12-12T20:04:48.062Z",
+      "added_at": "2026-12-12T19:23:43.170Z"
+    },
+    {
+      "lawsuit_id": "ls_7a24e333427d00b63ab1",
+      "url": "https://www.courtlistener.com/docket/74661102/jerry-ong-v-wilshire-fireplace-shop-inc/",
+      "title": "Jerry Ong v. Wilshire Fireplace Shop, Inc., 8:26-cv-02284 (C.D. Cal.)",
+      "publisher": "CourtListener",
+      "published_at": "2026-08-17",
+      "link_status": "ok",
+      "checked_at": "2026-12-12T20:04:48.062Z",
+      "added_at": "2026-12-12T20:04:59.146Z"
+    },
+    {
+      "lawsuit_id": "ls_7a24e333427d00b63ab1",
+      "url": "https://www.wilshirefireplace.com?p=67",
+      "title": "Contact Wilshire Fireplace Shop| Fireplace Equipment Shop | California",
+      "publisher": "wilshirefireplace.com",
+      "published_at": null,
+      "link_status": "ok",
+      "checked_at": "2026-12-12T20:04:48.062Z",
+      "added_at": "2026-12-12T20:04:59.146Z"
+    },
+    {
+      "lawsuit_id": "ls_992274ae58a3cc1ab105",
+      "url": "https://www.courtlistener.com/docket/74720161/1/dena-peterson-v-rapid-gas-inc/",
+      "title": "Complaint, Dena Peterson v. Rapid Gas, Inc., 8:26-cv-02469",
+      "publisher": "CourtListener (RECAP)",
+      "published_at": "2026-08-28",
+      "link_status": "ok",
+      "checked_at": "2026-12-12T20:04:48.062Z",
+      "added_at": "2026-12-12T20:03:33.466Z"
+    },
+    {
+      "lawsuit_id": "ls_992274ae58a3cc1ab105",
+      "url": "https://www.courtlistener.com/docket/74720161/dena-peterson-v-rapid-gas-inc/",
+      "title": "Dena Peterson v. Rapid Gas, Inc., 8:26-cv-02469 (C.D. Cal.)",
+      "publisher": "CourtListener",
+      "published_at": "2026-08-28",
+      "link_status": "ok",
+      "checked_at": "2026-12-12T20:04:48.062Z",
+      "added_at": "2026-12-12T20:03:33.466Z"
+    },
+    {
+      "lawsuit_id": "ls_99391724bf4cbd070e49",
+      "url": "https://www.courtlistener.com/docket/74720000/1/dena-peterson-v-mygalley/",
+      "title": "Complaint, Dena Peterson v. Mygalley, 8:26-cv-02463",
+      "publisher": "CourtListener (RECAP)",
+      "published_at": "2026-08-28",
+      "link_status": "ok",
+      "checked_at": "2026-12-12T20:04:48.062Z",
+      "added_at": "2026-12-12T20:03:33.466Z"
+    },
+    {
+      "lawsuit_id": "ls_99391724bf4cbd070e49",
+      "url": "https://www.courtlistener.com/docket/74720000/dena-peterson-v-mygalley/",
+      "title": "Dena Peterson v. Mygalley, 8:26-cv-02463 (C.D. Cal.)",
+      "publisher": "CourtListener",
+      "published_at": "2026-08-28",
+      "link_status": "ok",
+      "checked_at": "2026-12-12T20:04:48.062Z",
+      "added_at": "2026-12-12T20:03:33.466Z"
+    },
+    {
+      "lawsuit_id": "ls_ac77f116ff18d44732e1",
+      "url": "https://www.courtlistener.com/docket/74719999/1/jerry-ong-v-balboa-beach-bicycle-boutique-llc/",
+      "title": "Complaint, Jerry Ong v. Balboa Beach & Bicycle Boutique LLC, 8:26-cv-02460",
+      "publisher": "CourtListener (RECAP)",
+      "published_at": "2026-08-28",
+      "link_status": "ok",
+      "checked_at": "2026-12-12T20:04:48.062Z",
+      "added_at": "2026-12-12T20:03:33.467Z"
+    },
+    {
+      "lawsuit_id": "ls_ac77f116ff18d44732e1",
+      "url": "https://www.courtlistener.com/docket/74719999/jerry-ong-v-balboa-beach-bicycle-boutique-llc/",
+      "title": "Jerry Ong v. Balboa Beach & Bicycle Boutique LLC, 8:26-cv-02460 (C.D. Cal.)",
+      "publisher": "CourtListener",
+      "published_at": "2026-08-28",
+      "link_status": "ok",
+      "checked_at": "2026-12-12T20:04:48.062Z",
+      "added_at": "2026-12-12T20:03:33.467Z"
+    },
+    {
+      "lawsuit_id": "ls_cc5ce83c0fc1616d9d8b",
+      "url": "https://www.courtlistener.com/docket/74720004/1/dena-peterson-v-grounded-coffee-house-llc/",
+      "title": "Complaint, Dena Peterson v. Grounded Coffee House, LLC, 8:26-cv-02461",
+      "publisher": "CourtListener (RECAP)",
+      "published_at": "2026-08-28",
+      "link_status": "ok",
+      "checked_at": "2026-12-12T20:04:48.062Z",
+      "added_at": "2026-12-12T20:03:33.466Z"
+    },
+    {
+      "lawsuit_id": "ls_cc5ce83c0fc1616d9d8b",
+      "url": "https://www.courtlistener.com/docket/74720004/dena-peterson-v-grounded-coffee-house-llc/",
+      "title": "Dena Peterson v. Grounded Coffee House, LLC, 8:26-cv-02461 (C.D. Cal.)",
+      "publisher": "CourtListener",
+      "published_at": "2026-08-28",
+      "link_status": "ok",
+      "checked_at": "2026-12-12T20:04:48.062Z",
+      "added_at": "2026-12-12T20:03:33.466Z"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "provider": "tavily",
+  "operation": "extract",
+  "recorded_at": "2026-12-12T20:05:03.669Z",
+  "request": {
+    "urls": [
+      "https://www.dgs.ca.gov/-/media/Divisions/OFS/Pricebooks/FY-2026-27-Price-Book.pdf",
+      "https://www.dgs.ca.gov/-/media/Divisions/DSA/Publications/access/2025-CBC-Advisory-Manual-Triennial.pdf"
+    ],
+    "options": {
+      "includeUsage": true,
+      "query": "Division of the State Architect access compliance new regulations amendments public accommodations 2025 2026 2027",
+      "chunksPerSource": 5,
+      "extractDepth": "advanced",
+      "format": "markdown"
+    }
+  },
+  "response": {
+    "responseTime": 0.48,
+    "results": [
+      {
+        "url": "https://www.dgs.ca.gov/-/media/Divisions/OFS/Pricebooks/FY-2026-27-Price-Book.pdf",
+        "title": "2026-2027",
+        "rawContent": "DSA rates are defined in statute by the Government Code and Education Code sections that establish the guidelines for each of its special funds.\n\n### DSA Rates\n\n#### Access Compliance\n\nDSA reviews construction plans and specifications for essential services buildings and other state-funded buildings and facilities. In addition, DSA reviews construction plans and specifications for K-12 public schools and California Community Colleges. Reviewing these projects is necessary to ensure compliance with state accessibility requirements for people with disabilities.\n\n#### Fire and Life Safety [...] |DIVISION OF THE STATE ARCHITECT RATES|||\n---\n|DESCRIPTION|CY 2026 - 27|BY 2027 - 28|\n|Access Compliance Rates||| [...] |State funded buildings and facilities access compliance plan review|Effective July 1, 2026, Access Compliance Rates will be reduced to the following levels: 0.36% of the first $500,000 of project cost plus 0.18% of excess greater than $500,000 to $2,000,000 plus 0.07% of excess greater than $2,000,000 to $25,000,000 plus 0.06% of excess greater than $25,000,000 to $50,000,000 plus 0.04% of excess greater than $50,000,000 to $100,000,000 plus 0.03% of excess greater than $100,000,000 (Minimum Fee $500.00).|0.36% of the first $500,000 of project cost plus 0.18% of excess greater than $500,000 to $2,000,000 plus 0.07% of excess greater than $2,000,000 to $25,000,000 plus 0.06% of excess greater than $25,000,000 to $50,000,000 plus 0.04% of excess greater than $50,000,000 to $100,000,000 [...] In addition, DSA reviews plans and specifications for the construction of state-owned/occupied essential services buildings to ensure structural safety, as defined in the “Essential Services Building Act.” This fee includes a charge for access compliance review services.\n\nDSA also examines and reports on the structural safety of existing California public school buildings. [...] |Elementary, secondary, and California Community College access compliance plan review|Effective July 1, 2026, Access Compliance Rates will be reduced to the following levels: 0.36% of the first $500,000 of project cost plus 0.18% of excess greater than $500,000 to $2,000,000 plus 0.07% of excess greater than $2,000,000 to $25,000,000 plus 0.06% of excess greater than $25,000,000 to $50,000,000 plus 0.04% of excess greater than $50,000,000 to $100,000,000 plus 0.03% of excess greater than $100,000,000 (Minimum Fee $500.00).|0.36% of the first $500,000 of project cost plus 0.18% of excess greater than $500,000 to $2,000,000 plus 0.07% of excess greater than $2,000,000 to $25,000,000 plus 0.06% of excess greater than $25,000,000 to $50,000,000 plus 0.04% of excess greater than $50,000,000",
+        "images": []
+      },
+      {
+        "url": "https://www.dgs.ca.gov/-/media/Divisions/DSA/Publications/access/2025-CBC-Advisory-Manual-Triennial.pdf",
+        "title": null,
+        "rawContent": "2025 CALIFORNIA ACCESS COMPLIANCE ADVISORY REFERENCE MANUAL STATE OF CALIFORNIA DEPARTMENT OF GENERAL SERVICES DIVISION OF THE STATE ARCHITECT This advisory manual includes the 2025 California Building Code Triennial Cycle updates, published on July 1, 2025 Effective January 1, 2026 Excerpted from: Title 24, Part 2, California Building Code Effective date: January 1, 2026 2 of 367 DSA’s 2025 California Access Compliance Advisory Reference Manual is part of DSA’s ongoing effort to promote consistency in the design and construction of projects. The 2025 California Access Compliance Advisory Reference Manual may be used as a companion document to the 2025 California Building Code; this manual provides editorial and explanatory remarks regarding accessibility regulations promulgated by DSA. [...] Excerpted from: Title 24, Part 2, California Building Code Effective date: January 1, 2026 360 of 367 CHAPTER 30 ELEVATORS AND CONVEYING SYSTEMS SECTION 3001 GENERAL 3001.4 Accessibility. Passenger elevators and platform (wheelchair) lifts required to be accessible or to serve as part of an accessible means of egress shall comply with Sections 1009 and either Chapter 11A for applications listed in Section 1.8.2.1.2 regulated by the Department of Housing and Community Development or Chapter 11B for applications listed in Section 1.9.1 regulated by the Division of the State Architect─Access Compliance. Excerpted from: Title 24, Part 2, California Building Code Effective date: January 1, 2026 361 of 367 CHAPTER 31 SPECIAL CONSTRUCTION SECTION 3104 PEDESTRIAN WALKWAYS AND TUNNELS 3104.2 [...] has been approved. An alternative material, design or method of construction shall be approved where the building official finds that the proposed design is satisfactory and complies with the intent of the provisions of this code, and that the material, method or work offered is, for the purpose intended, at least the equivalent of that prescribed in this code in quality, strength, effectiveness, fire resistance, durability and safety. SECTION 1.9 DIVISION OF THE STATE ARCHITECT 1.9.1 Division of the State Architect ─ Access Compliance. General. The purpose of this code is to ensure that barrier-free design is incorporated in all buildings, facilities, site work and other improvements to which this code applies in compliance with state law to ensure that these improvements are accessible [...] in compliance with this code. ACCESSIBILITY FUNCTION BUTTON. [DSA-AC] A button on an elevator hall call console in a destination-oriented elevator system that when pressed will activate a series of visual and verbal prompts and announcements providing instruction regarding hall call console operation and direction to an assigned elevator. ACCESSIBLE. [DSA-AC] A site, building, facility, or portion thereof that is approachable and usable by persons with disabilities in compliance with this code. ACCESSIBLE ELEMENT. [DSA-AC] An element specified by the regulations adopted by the Division of the State Architect-Access Compliance. Advisory Definition of ACCESSIBLE ELEMENT. An ACCESSIBLE ELEMENT can include a room, area, route, feature or device which provides accessibility for persons with [...] In addition to the requirement of this chapter, means of egress, which provide access to, or egress from, buildings or facilities where accessibility is required for applications listed in Section 1.8.2.1.2 regulated by the Department of Housing and Community Development, or Section 1.9.1 regulated by the Division of the State Architect-Access Compliance, shall also comply with Chapter 11A or Chapter 11B, as applicable. SECTION 1009 ACCESSIBLE MEANS OF EGRESS 1009.1 Accessible means of egress required. Accessible means of egress shall comply with this section. Accessible spaces shall be provided with not less than one accessible means of egress. Where more than one means of egress are required by Section 1006.2 or 1006.3 from any accessible space, each accessible portion of the space",
+        "images": []
+      }
+    ],
+    "failedResults": [],
+    "requestId": "a2b6a867-84c2-47b0-bcda-2a36299c0a16",
+    "usage": {
+      "credits": 1
+    }
+  }
+}
