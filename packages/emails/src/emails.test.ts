@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BUSINESS_TYPES, ISSUE_CATEGORIES, NOT_LEGAL_ADVICE, type LawsuitRecord } from "@curbside/shared";
 import type * as PublicEntry from "../index.js";
-import { findProblems, placeholderInput, renderAlertEmail, type AlertEmailInput } from "./index";
+import { findProblems, placeholderInput, renderAlertEmail, type AlertEmailInput, type RenderOptions } from "./index";
 import { color } from "./layout";
 import { LOCALES, matchLocale, STRINGS } from "./strings";
 
@@ -173,13 +173,14 @@ test("checks can count into their own source list, shown with the record's as on
   const [{ record, applicability }] = input.items;
   applicability.checks = [{ text: "[check A]", source_index: 0 }, { text: "[check B]", source_index: 1 }, { text: "[check C]", source_index: 9 }];
   const own = { applicabilitySources: { [record.id]: [source("rule"), source("docket")] } };
-  const lines = async (options?: typeof own) => flat((await renderAlertEmail(input, options)).text);
+  const lines = async (options?: RenderOptions) => flat((await renderAlertEmail(input, options)).text);
 
   const merged = await lines(own);
   assert.match(merged, /Settled \[2\] \S+docket/);
   assert.match(merged, /\[check A\] \[3\] \S+rule \[check B\] \[2\] \S+docket \[check C\] Sources 1 \[news\]/);
   assert.match(merged, /Sources 1 \[news\] \S+ \[publisher\] 2 \[docket\] \S+ \[publisher\] 3 \[rule\] \S+ \[publisher\] Curbside/);
-  assert.match(await lines(), /\[check A\] \[1\] \S+news \[check B\] \[2\] \S+docket/);
+  // Without a list for the record, a check shows no link rather than a possibly wrong one.
+  for (const missing of [undefined, { applicabilitySources: {} }]) assert.match(await lines(missing), /\[check A\] \[check B\] \[check C\] Sources 1 \[news\] \S+ \[publisher\] 2 \[docket\]/);
 
   own.applicabilitySources[record.id][0].url = "javascript:alert(1)";
   assert.match(findProblems(input, own).join(), /not a web link/);
@@ -241,5 +242,6 @@ test("Gmail shows the whole email: 8 suits, the weekly limit, stay under its 102
   const suits = Array.from({ length: 8 }, (_, i) => ({ id: `placeholder-${i}`, sources, issues: ISSUE_CATEGORIES.slice(0, 4) }));
   const input: AlertEmailInput = { ...withSuits("vi", ...suits), kind: "weekly" };
   for (const item of input.items) item.applicability.checks = [0, 1, 2].map((source_index) => ({ text: `[${"kiểm tra ".repeat(12)}]`, source_index }));
-  assert.ok(Buffer.byteLength((await renderAlertEmail(input, { dashboardUrl: "https://placeholder.invalid/dashboard" })).html) < 102_000);
+  const applicabilitySources = Object.fromEntries(suits.map((s) => [s.id, sources]));
+  assert.ok(Buffer.byteLength((await renderAlertEmail(input, { dashboardUrl: "https://placeholder.invalid/dashboard", applicabilitySources })).html) < 102_000);
 });

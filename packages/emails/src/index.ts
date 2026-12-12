@@ -12,7 +12,7 @@ export { placeholderInput } from "./placeholders";
 
 export type RenderOptions = {
   dashboardUrl?: string;
-  /** By record id: the list each applicability check's source_index counts into. Without one, checks count into record.sources. */
+  /** By record id: the list each applicability check's source_index counts into. Without a list, that record's checks show no link. */
   applicabilitySources?: SourceLists;
 };
 export type RenderedEmail = { subject: string; html: string; text: string };

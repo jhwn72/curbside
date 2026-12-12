@@ -141,12 +141,11 @@ function Rule({ record, listed, level, t }: { record: RuleChange; listed: Source
 }
 
 /** One suit or rule as a card. `level` keeps the headings in order under whatever is above the card. */
-export function Item({ item, checkSources, profile, locale, level }: { item: AlertItem; checkSources?: Source[]; level: Level; profile: BusinessProfile; locale: Locale }) {
+export function Item({ item, checkSources = [], profile, locale, level }: { item: AlertItem; checkSources?: Source[]; level: Level; profile: BusinessProfile; locale: Locale }) {
   const t = STRINGS[locale];
   const { applicability, record } = item;
-  // Checks can count into their own list. Both lists show as one, with each page once.
-  const checked = checkSources ?? record.sources;
-  const listed = [...record.sources, ...checked].filter((s, i, all) => all.findIndex((o) => o.url === s.url) === i);
+  // Checks count into their own list, never record.sources: no link is better than a wrong one. Both lists show as one, with each page once.
+  const listed = [...record.sources, ...checkSources].filter((s, i, all) => all.findIndex((o) => o.url === s.url) === i);
   const heading = { role: "heading", "aria-level": level === "h2" ? 3 : 4 };
   return (
     <Card>
@@ -167,7 +166,7 @@ export function Item({ item, checkSources, profile, locale, level }: { item: Ale
           <td style={{ ...text, padding: "10px 0", verticalAlign: "top" }}>
             <span lang={applicability.language}>{check.text}</span>
             {check.rule_ref && <span style={{ color: color.muted }}> ({check.rule_ref})</span>}
-            <Cite source={checked[check.source_index]} listed={listed} />
+            <Cite source={checkSources[check.source_index]} listed={listed} />
           </td>
         </tr>
       ))}</Rows>
