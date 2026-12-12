@@ -11,3 +11,6 @@ dist/
 *.sqlite
 *.sqlite-journal
 *.db
+*.sqlite-wal
+*.sqlite-shm
+apps/api/data/
