@@ -21,7 +21,7 @@ mkdir -p "$(dirname "$out")"
 tmp="$(mktemp -d)/seed.sqlite"
 sqlite3 "$src" ".backup '$tmp'"
 
-for t in applicability_sources matches checklist_state emails magic_links onboarding_suggestions onboarding_lookups businesses usage cache; do
+for t in alert_deliveries alert_email_records alert_tokens applicability_sources matches checklist_state emails magic_links onboarding_suggestions onboarding_lookups businesses usage cache; do
   if [ -n "$(sqlite3 "$tmp" "SELECT name FROM sqlite_master WHERE type='table' AND name='$t'")" ]; then
     sqlite3 "$tmp" "PRAGMA foreign_keys = OFF; DELETE FROM $t;"
   fi

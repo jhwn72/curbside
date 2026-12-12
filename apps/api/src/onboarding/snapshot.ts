@@ -12,7 +12,8 @@
 //
 // The ramble text is left out to keep the cookie under the 4 KB browser limit.
 // The extract stream's session_token also carries the snapshot, so the
-// POST /v1/auth/session right after onboarding works on any instance.
+// POST /v1/auth/session right after onboarding works on any instance, and so
+// does the magic-link token, so GET /v1/auth/verify works on any instance.
 import crypto from "node:crypto";
 import zlib from "node:zlib";
 import type { MiddlewareHandler } from "hono";
@@ -97,6 +98,17 @@ function restoreFrom(ctx: AppContext, secret: string, pid: string, snapshot: str
   if (row && row.id === pid) restoreRow(ctx, row);
 }
 
+/** Set by src/vercel.ts. Off everywhere else, so local magic links stay short. */
+export const SNAPSHOT_TOKENS_ENV = "CURBSIDE_SNAPSHOT_TOKENS";
+
+/** The snapshot to put inside a magic-link token, or null when not serverless (or too big). */
+export function tokenSnapshot(ctx: AppContext, id: string): string | null {
+  const secret = ctx.env.SESSION_SECRET;
+  if (process.env[SNAPSHOT_TOKENS_ENV] !== "1" || !secret) return null;
+  const row = loadRow(ctx, id);
+  return row ? encodeSnapshot(secret, row) : null;
+}
+
 type SnapPayload = { k: "s"; pid: string; exp: number; snap?: string };
 
 /**
@@ -161,6 +173,11 @@ export function profileSnapshot(): MiddlewareHandler<AppEnv> {
       const body = (await c.req.raw.clone().json().catch(() => null)) as { session_token?: unknown } | null;
       const token = typeof body?.session_token === "string" ? body.session_token : "";
       const p = token ? (verify(ctx.env, token, "s") as SnapPayload | null) : null;
+      if (p) restoreFrom(ctx, secret, p.pid, p.snap);
+    }
+    if (c.req.method === "GET" && c.req.path === "/v1/auth/verify") {
+      const token = c.req.query("token");
+      const p = token ? verify(ctx.env, token, "m") : null;
       if (p) restoreFrom(ctx, secret, p.pid, p.snap);
     }
 

@@ -5,8 +5,10 @@
 // - session: { k: "s", pid, exp }  set as the HttpOnly cookie `curbside_session`
 //   when onboarding starts and when a magic link is opened; also accepted as
 //   `Authorization: Bearer <token>`.
-// - magic:   { k: "m", pid, jti, exp } emailed once; the magic_links row with
-//   id = jti makes it single-use.
+// - magic:   { k: "m", pid, jti, exp, email, snap? } emailed once; the magic_links
+//   row with id = jti makes it single-use. `email` lets an instance that never
+//   saw the request verify it (serverless, src/vercel.ts), and `snap` (only there)
+//   carries the profile row, see snapshot.ts.
 import crypto from "node:crypto";
 import type { Context } from "hono";
 import { getCookie, setCookie } from "hono/cookie";
@@ -18,7 +20,7 @@ export const SESSION_COOKIE = "curbside_session";
 export const SESSION_DAYS = 90;
 export const MAGIC_LINK_HOURS = 24;
 
-type Payload = { k: "s" | "m"; pid: string; exp: number; jti?: string };
+type Payload = { k: "s" | "m"; pid: string; exp: number; jti?: string; email?: string; snap?: string };
 
 let devSecret: string | undefined;
 function secret(env: Env): string {

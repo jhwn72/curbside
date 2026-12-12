@@ -6,8 +6,11 @@
 #
 # Usage (from a checkout linked with `vercel link`):
 #   scripts/vercel-env.sh [path/to/apps/api/.env]
+#   PUBLIC_WEB_URL=https://your-domain scripts/vercel-env.sh   (default https://curbside-black.vercel.app)
 #
 # Pushed when set in .env: ANTHROPIC_API_KEY, TAVILY_API_KEY, RESEND_API_KEY, EMAIL_FROM
+# Always set (Production only, not secret): PUBLIC_WEB_URL, the public address that email links
+#   (magic link, unsubscribe, delete) start with. Previews use their own URL. The .env value is for local dev.
 # Generated here if the project doesn't have one yet: SESSION_SECRET (signs sessions and magic links)
 # Never pushed: COURTLISTENER_TOKEN and ADMIN_TOKEN (the radar and admin refresh run on your Mac, not on Vercel)
 set -euo pipefail
@@ -32,6 +35,14 @@ for name in ANTHROPIC_API_KEY TAVILY_API_KEY RESEND_API_KEY EMAIL_FROM; do
   val="$(get "$name")"
   if [ -n "$val" ]; then push "$name" "$val"; else echo "  $name not in .env, skipped"; fi
 done
+
+web="${PUBLIC_WEB_URL:-https://curbside-black.vercel.app}"
+web="${web%/}"
+if printf '%s' "$web" | vercel env add PUBLIC_WEB_URL production --force --yes >/dev/null 2>&1; then
+  echo "  PUBLIC_WEB_URL set to $web (Production)"
+else
+  echo "  PUBLIC_WEB_URL FAILED (run again, or check: vercel env ls)"; exit 1
+fi
 
 if vercel env ls production 2>/dev/null | grep -q "SESSION_SECRET"; then
   echo "  SESSION_SECRET already set, kept (changing it signs everyone out)"

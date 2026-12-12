@@ -121,4 +121,59 @@ describe("profile snapshot across instances", () => {
     });
     expect(plain.status).toBe(404);
   });
+
+  it("verifies a magic link on an instance that never saw the request, once per instance", async () => {
+    const a = instance();
+    const b = instance();
+    const p = profile({ id: "biz-snap-4" });
+    insertBusiness(a.ctx.db, p);
+    const session = sessionToken(a.ctx.env, p.id);
+    const sent = await a.app.request("/v1/auth/magic-link", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${session}` },
+      body: JSON.stringify({ profile_id: p.id, email: "Owner@Example.com" }),
+    });
+    expect(sent.status).toBe(202);
+    const sentBody = (await sent.json()) as Record<string, unknown>;
+    expect(sentBody.dev_link).toBeUndefined(); // never a link in the response
+    const mail = a.ctx.db.prepare("SELECT text FROM emails WHERE kind = 'magic_link'").get() as { text: string };
+    const link = new URL(mail.text.match(/https?:\/\/\S+\/v1\/auth\/verify\?token=[^\s)]+/)![0]);
+    const verifyPath = `${link.pathname}${link.search}`;
+
+    const ok = await b.app.request(verifyPath, { headers: { accept: "application/json" } });
+    expect(ok.status).toBe(200);
+    expect(await ok.json()).toMatchObject({ email: "owner@example.com", email_confirmed: true });
+    expect(cookieValue(ok, SNAPSHOT_COOKIE)).toBeTruthy();
+
+    const again = await b.app.request(verifyPath, { headers: { accept: "application/json" } });
+    expect(again.status).toBe(400);
+
+    // A forged address inside the token breaks the signature.
+    const [body, mac] = link.searchParams.get("token")!.split(".");
+    const payload = JSON.parse(Buffer.from(body!, "base64url").toString("utf8"));
+    const forged = `${Buffer.from(JSON.stringify({ ...payload, email: "x@example.com" })).toString("base64url")}.${mac}`;
+    const c = instance();
+    const bad = await c.app.request(`/v1/auth/verify?token=${encodeURIComponent(forged)}`, { headers: { accept: "application/json" } });
+    expect(bad.status).toBe(400);
+  });
+
+  it("refuses a magic link whose address another profile on this instance already has", async () => {
+    const a = instance();
+    const b = instance();
+    const p = profile({ id: "biz-snap-5" });
+    insertBusiness(a.ctx.db, p);
+    insertBusiness(b.ctx.db, profile({ id: "biz-snap-6" }));
+    b.ctx.db.prepare("UPDATE businesses SET email = 'taken@example.com', email_confirmed_at = '2026-01-01T00:00:00Z' WHERE id = 'biz-snap-6'").run();
+    await a.app.request("/v1/auth/magic-link", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${sessionToken(a.ctx.env, p.id)}` },
+      body: JSON.stringify({ profile_id: p.id, email: "taken@example.com" }),
+    });
+    const mail = a.ctx.db.prepare("SELECT text FROM emails WHERE kind = 'magic_link'").get() as { text: string };
+    const link = new URL(mail.text.match(/https?:\/\/\S+\/v1\/auth\/verify\?token=[^\s)]+/)![0]);
+    const res = await b.app.request(`${link.pathname}${link.search}`, { headers: { accept: "application/json" } });
+    expect(res.status).toBe(409);
+    const owner = b.ctx.db.prepare("SELECT id FROM businesses WHERE email = 'taken@example.com'").all();
+    expect(owner).toEqual([{ id: "biz-snap-6" }]);
+  });
 });

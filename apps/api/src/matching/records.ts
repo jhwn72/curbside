@@ -20,7 +20,7 @@ type LawsuitRow = {
   outcome: string | null; confidence: number; first_seen: string; last_seen: string;
 };
 
-type SourceRow = { lawsuit_id: string; url: string; title: string; publisher: string; published_at: string | null };
+type SourceRow = { lawsuit_id: string; url: string; title: string; publisher: string; published_at: string | null; link_status: string };
 
 const undef = <T>(v: T | null): T | undefined => (v === null ? undefined : v);
 
@@ -37,8 +37,8 @@ export function loadLawsuits(db: DB, ids?: string[]): Loaded<LawsuitRecord> {
   const sources = new Map<string, SourceRow[]>();
   const srcRows = db
     .prepare(
-      `SELECT lawsuit_id, url, title, publisher, published_at FROM lawsuit_sources
-       WHERE link_status != 'dead' ORDER BY added_at, url`,
+      // Same order as the radar (radar/store.ts), which numbers outcome.source_index over every source, dead or not.
+      `SELECT lawsuit_id, url, title, publisher, published_at, link_status FROM lawsuit_sources ORDER BY added_at, rowid`,
     )
     .all() as SourceRow[];
   for (const s of srcRows) {
@@ -49,6 +49,12 @@ export function loadLawsuits(db: DB, ids?: string[]): Loaded<LawsuitRecord> {
   const items: LawsuitRecord[] = [];
   const invalid: string[] = [];
   for (const r of rows) {
+    // Dead sources are dropped, so renumber the outcome's citation; an outcome whose source is dead is left out.
+    const all = sources.get(r.id) ?? [];
+    const live = all.filter((s) => s.link_status !== "dead");
+    const rawOutcome = parseJson<{ source_index: number } | undefined>(r.outcome, undefined);
+    const cited = rawOutcome ? all[rawOutcome.source_index] : undefined;
+    const outcome = rawOutcome && cited && cited.link_status !== "dead" ? { ...rawOutcome, source_index: live.indexOf(cited) } : undefined;
     const candidate = {
       id: r.id,
       business_name: r.business_name,
@@ -67,8 +73,8 @@ export function loadLawsuits(db: DB, ids?: string[]): Loaded<LawsuitRecord> {
       issues: parseJson(r.issues, []),
       issues_quoted: parseJson(r.issues_quoted, []),
       laws_cited: parseJson(r.laws_cited, []),
-      outcome: parseJson(r.outcome, undefined),
-      sources: (sources.get(r.id) ?? []).map((s) => ({
+      outcome,
+      sources: live.map((s) => ({
         title: s.title,
         url: s.url,
         publisher: s.publisher,

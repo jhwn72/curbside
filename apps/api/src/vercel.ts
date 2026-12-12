@@ -14,7 +14,7 @@ import { Hono } from "hono";
 import { createApp } from "./app.js";
 import { createContext } from "./context.js";
 import { loadEnv } from "./env.js";
-import { profileSnapshot } from "./onboarding/snapshot.js";
+import { profileSnapshot, SNAPSHOT_TOKENS_ENV } from "./onboarding/snapshot.js";
 import type { AppEnv } from "./context.js";
 import type { RouteModule } from "./modules.js";
 
@@ -31,11 +31,15 @@ export function createVercelApp(modules: RouteModule[], opts: VercelOptions) {
   if (!fs.existsSync(dbPath) && fs.existsSync(seed)) fs.copyFileSync(seed, dbPath);
   const bundledSrc = path.join(opts.bundleDir, "src");
   if (fs.existsSync(bundledSrc)) process.env.CURBSIDE_SRC_DIR ||= bundledSrc;
+  process.env[SNAPSHOT_TOKENS_ENV] = "1";
 
   const env = loadEnv({
     ...process.env,
     NODE_ENV: "production",
     DATABASE_PATH: dbPath,
+    // Links in emails (magic link, unsubscribe, delete) point here and need /v1 to reach this function.
+    // Set in the project for production (scripts/vercel-env.sh); a preview falls back to its own URL.
+    PUBLIC_WEB_URL: process.env.PUBLIC_WEB_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined),
     // Replay mode reads repo fixtures, which aren't shipped; jobs never start here.
     CURBSIDE_FIXTURES: "0",
     RADAR_SCHEDULE: "0",
