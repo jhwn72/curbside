@@ -8,8 +8,8 @@ The product spec is [docs/BRIEF.md](docs/BRIEF.md). Read the sections that touch
 
 | Area | Owner | Paths |
 |---|---|---|
-| Email and alerts | Jerry | `packages/emails/`, `apps/api/src/alerts/` (alert generation, instant + weekly dispatcher, first alert, `/v1/alerts/*`, `/dev/outbox`, Resend) |
-| Everything else in the app | John | `apps/web/`, `apps/api/` outside `src/alerts/`, radars, onboarding, map, matching |
+| After a match: rules, explanations, emails | Jerry | `apps/api/src/rules/` (rule-change radar, brief 4.2), `apps/api/src/programs/` (help programs, 3.2), `apps/api/src/applicability/` ("how this applies to you", 5.2), `apps/api/src/alerts/` (first/instant/weekly alerts, dispatcher, Resend, `/v1/alerts/*`, `/v1/rules`, `/dev/outbox`), `packages/emails/` |
+| Before a match: data, app, matching | John | `apps/web/` (all UI incl. side panel), `apps/api/` everything else: lawsuit radar, onboarding, geocoding, map, relevance scoring, server setup |
 | Shared contracts | Both | `packages/shared/` (types, Zod schemas, taxonomy, relevance scoring, brand.ts), root config files |
 
 - Only edit files in your owner's area. If you need a change in someone else's area, describe it in the PR or ask the human to pass it on. Don't make it yourself.
