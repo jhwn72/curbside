@@ -11,8 +11,9 @@ import { llmFromClaude, searchFromTavily, tvlyCliSearch, type FetchLike, type Ll
 import { LawsuitRecordSchema, SOURCE_IDS, type Candidate, type PendingDocket, type SourceId } from "./schema.js";
 import {
   collectCcda, collectCourtListener, collectTavilyNews, collectTavilyTracking,
-  type AdapterCtx, type AdapterResult,
+  type AdapterCtx, type AdapterResult, type Funnel,
 } from "./sources.js";
+import { collectTavilyDockets, pageKey, pendingFrom, type DocketFinding } from "./dockets.js";
 import { getCursor, markSeen, SqliteRadarStore, type RadarStore } from "./store.js";
 import { isLocated, locateDocket } from "./locate.js";
 
@@ -41,6 +42,8 @@ export type SourceReport = {
   merged: number;
   context_stats?: number;
   counts: Record<string, number>;
+  /** Tavily sources: where the search results went. */
+  funnel?: Funnel;
 };
 
 export type RunReport = {
@@ -134,6 +137,20 @@ async function runOnce(deps: RadarDeps, opts: RunOpts): Promise<RunReport> {
     if (source !== "ccda" && !deps.llm && !opts.collectOnly) { rep.skipped = "ANTHROPIC_API_KEY missing (needed for extraction)"; continue; }
     log(`[radar] ${source}: collecting ${from} → ${to}`);
 
+    if (source === "tavily_dockets") {
+      try {
+        await runDockets(deps, ctx, opts, rep, state, nowIso, touched, apiVerifiedUrls, log);
+      } catch (e: any) {
+        rep.skipped = `adapter failed: ${e.message}`;
+        continue;
+      }
+      created += rep.created;
+      merged += rep.merged;
+      cursor.last_run = nowIso;
+      log(`[radar] ${source}: ${rep.candidates} verified dockets, ${rep.created} new, ${rep.merged} merged, ${rep.rejected.length} rejected`);
+      continue;
+    }
+
     let res: AdapterResult;
     try {
       res =
@@ -146,6 +163,7 @@ async function runOnce(deps: RadarDeps, opts: RunOpts): Promise<RunReport> {
       continue;
     }
     rep.counts = res.counts;
+    rep.funnel = res.funnel;
     rep.stopped = res.stopped;
     rep.candidates = res.candidates.length;
     if (res.pending) cursor.pending = res.pending;
@@ -331,7 +349,7 @@ async function locatePending(
   await mapLimit(batch, 3, async ([key, p]) => {
     rep.counts.locate_attempted!++;
     try {
-      const r = await locateDocket(search, llm, p.docket!, p.docket_url!);
+      const r = await locateDocket(search, llm, p.docket!, p.docket_url!, p.publisher);
       if (!isLocated(r)) {
         p.locate_attempted = nowIso;
         p.reason = `lookup: ${r.reason}`;
@@ -353,6 +371,101 @@ async function locatePending(
   });
 }
 
+/**
+ * tavily_dockets: verified dockets from court-record pages. A case already on the map gains this
+ * page as a source (no Claude call); a case CourtListener parked is taken over (its API-verified
+ * docket link is kept as a source); a page that places the business becomes a record; the rest are
+ * parked for the defendant lookup, exactly like CourtListener dockets.
+ */
+async function runDockets(
+  deps: RadarDeps, ctx: AdapterCtx, opts: RunOpts, rep: SourceReport, state: Awaited<ReturnType<RadarStore["load"]>>,
+  nowIso: string, touched: Set<string>, apiVerifiedUrls: Set<string>, log: (m: string) => void,
+) {
+  const res = await collectTavilyDockets(deps.search!, deps.llm!, ctx, { seeds: docketSeeds(state), ...(opts.collectOnly ? { pagesMax: 0 } : {}) });
+  rep.counts = res.counts;
+  rep.funnel = res.funnel;
+  rep.candidates = res.findings.length;
+  rep.rejected.push(...res.rejected);
+  if (opts.collectOnly) return;
+  const pending = (ctx.cursor.pending ??= {});
+  const clPending = state.cursors.courtlistener?.pending ?? {};
+  const c = (rep.counts);
+  c.matched_existing = 0; c.took_over_courtlistener = 0; c.placed_by_page = 0; c.parked_for_lookup = 0;
+  const src = (f: DocketFinding) => ({ title: f.doc.title, url: f.doc.url, publisher: f.doc.publisher, ...(f.doc.published_at ? { published_at: f.doc.published_at } : {}) });
+
+  for (const f of res.findings) {
+    apiVerifiedUrls.add(f.doc.url);
+    const num = f.facts.case_number ? normCaseNumber(f.facts.case_number) : "";
+    const existing = num ? Object.values(state.records).find((r) => r.case_number && r.court === f.facts.court && normCaseNumber(r.case_number) === num) : undefined;
+    if (existing && !f.draft) {
+      const sources = newSources(existing, [src(f)], apiVerifiedUrls);
+      if (!sources.length) continue;
+      const id = upsertValidated(state.records, { ...recordAsDraft(existing), sources, issues: [] }, nowIso, rep);
+      if (id) { touched.add(id); c.matched_existing++; }
+      continue;
+    }
+    const extra: Draft["sources"] = [];
+    if (num) {
+      for (const [k, p] of Object.entries(clPending)) {
+        if (!p.docket || normCaseNumber(p.docket.case_number) !== num) continue;
+        if (p.docket_url) { extra.push({ title: `${p.docket.case_name}, ${p.docket.case_number} (C.D. Cal.)`, url: p.docket_url, publisher: "CourtListener", ...(p.docket.filed_date ? { published_at: p.docket.filed_date } : {}) }); apiVerifiedUrls.add(p.docket_url); }
+        f.facts.docket_id = p.docket.docket_id;
+        delete clPending[k];
+        c.took_over_courtlistener++;
+      }
+    }
+    if (f.draft) {
+      const all = [...f.draft.sources, ...extra];
+      const draft = { ...f.draft, sources: existing ? newSources(existing, all, apiVerifiedUrls) : all, docket_id: f.facts.docket_id };
+      if (!draft.sources.length) continue;
+      const id = upsertValidated(state.records, { ...draft, issues: await normalizeIssues(deps.llm!, draft.issues_quoted) }, nowIso, rep);
+      if (id) { touched.add(id); c.placed_by_page++; log(`    placed by page: ${draft.business_name}, ${draft.city} | ${f.facts.case_number || "no case number"} | ${f.doc.url}`); }
+      continue;
+    }
+    const [key, p] = pendingFrom(f, nowIso);
+    if (!pending[key]) { pending[key] = p; c.parked_for_lookup++; }
+  }
+  if (Object.keys(pending).length) {
+    const max = opts.locateMax ?? (Number(process.env.RADAR_LOCATE_MAX) || 40);
+    await locatePending(pending, deps.search!, deps.llm!, max, nowIso, rep, state.records, touched, apiVerifiedUrls, log);
+  }
+}
+
+/**
+ * Sources the record doesn't cite yet: the same docket page under another URL slug or host counts as cited,
+ * and the record's own URL for it counts as verified, since that page was just read.
+ */
+function newSources(existing: LawsuitRecord, sources: Draft["sources"], verified: Set<string>): Draft["sources"] {
+  const have = new Map(existing.sources.map((s) => [pageKey(s.url), s.url]));
+  return sources.filter((s) => {
+    const k = pageKey(s.url);
+    const cited = have.get(k);
+    if (cited) { if (verified.has(s.url)) verified.add(cited); return false; }
+    have.set(k, s.url);
+    return true;
+  });
+}
+
+/** Plaintiffs and firms on federal records and parked dockets, most frequent first: search angles for more of their suits. */
+function docketSeeds(state: Awaited<ReturnType<RadarStore["load"]>>): { plaintiffs: string[]; firms: string[] } {
+  const tally = (names: (string | undefined)[]) => {
+    const m = new Map<string, number>();
+    for (const n of names) if (n && n.length > 3) m.set(n, (m.get(n) ?? 0) + 1);
+    return [...m.entries()].sort((a, b) => b[1] - a[1]).map(([n]) => n);
+  };
+  const dockets = Object.values(state.cursors).flatMap((c) => Object.values(c?.pending ?? {})).map((p) => p.docket).filter((d) => d?.court === "C.D. Cal.");
+  const recs = Object.values(state.records).filter((r) => r.court === "C.D. Cal.");
+  return {
+    plaintiffs: tally([...recs.map((r) => r.plaintiff), ...dockets.map((d) => d?.plaintiff)]),
+    firms: tally([...recs.map((r) => r.plaintiff_firm), ...dockets.map((d) => d?.plaintiff_firm)]),
+  };
+}
+
+function recordAsDraft(r: LawsuitRecord): Draft {
+  const { id: _id, issues: _i, lat: _a, lng: _b, first_seen: _f, last_seen: _l, ...rest } = r;
+  return { ...rest, outcome: undefined } as Draft;
+}
+
 /** Groups free-text model reasons for the report. */
 function simplifyReason(r: string): string {
   return r.replace(/^no clear listing \(.*\)$/, "no clear listing").replace(/^listing is in ".*", not Orange County$/, "listing is outside Orange County").replace(/^best page is not a listing \(.*\)$/, "best page is not a listing").replace(/^confidence .*$/, "low confidence");
@@ -367,6 +480,10 @@ export function formatReport(r: RunReport): string {
       `  ${s.source.padEnd(16)} candidates ${s.candidates}, relevant ${s.triaged_in}, extracted ${s.records_extracted}, new ${s.created}, merged ${s.merged}, rejected ${s.rejected.length}` +
         (s.context_stats ? `, context stats ${s.context_stats}` : "") + (s.stopped ? `\n${" ".repeat(19)}stopped early: ${s.stopped}` : ""),
     );
+    if (s.funnel) {
+      const f = s.funnel;
+      lines.push(`${" ".repeat(19)}queries run ${f.queries_run} (deferred ${f.queries_deferred}); hits ${f.hits}: already seen ${f.already_seen}, duplicate ${f.duplicate}, unusable host ${f.blocked_host}, no access terms ${f.no_access_terms}, other court ${f.other_court}, too old ${f.too_old}, kept ${f.kept}`);
+    }
     const reasons = new Map<string, number>();
     for (const x of s.rejected) reasons.set(x.reason, (reasons.get(x.reason) ?? 0) + 1);
     for (const [reason, n] of reasons) lines.push(`${" ".repeat(19)}rejected ${n}× ${reason}`);

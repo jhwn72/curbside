@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { BudgetExhausted, CourtListenerClient, docketDoc, docketFacts } from "./courtlistener.js";
 import { CACD_SOUTHERN_PREFIX, OC_CITIES } from "./oc.js";
-import type { SearchHit, WebSearch } from "./providers.js";
+import type { SearchHit, SearchOptions, WebSearch } from "./providers.js";
 import type { Candidate, ContextStat, SourceCursor, SourceDoc } from "./schema.js";
 
 export type AdapterResult = {
@@ -16,15 +16,20 @@ export type AdapterResult = {
   /** Adapter stopped early (budget, missing key); the cursor still advances only for what was read. */
   stopped?: string;
   pending?: SourceCursor["pending"];
+  /** Where Tavily results went (hits, already seen, filtered, kept). */
+  funnel?: Funnel;
 };
 
 export type AdapterCtx = { from: string; to: string; cursor: SourceCursor; log: (msg: string) => void };
 
 // ---------------- shared helpers ----------------
 
-const BLOCKED_HOSTS = [
+export const BLOCKED_HOSTS = [
   "facebook.com", "instagram.com", "youtube.com", "tiktok.com", "x.com", "twitter.com",
   "web.archive.org", "archive.ph", "tavily.com", "reddit.com", "apple.news", "pinterest.com",
+  // Court-record sites whose terms or robots.txt forbid automated reading (checked 2026-12-12, SOURCES.md
+  // section 8). CourtListener data comes through its REST API (courtlistener.ts) instead.
+  "pacermonitor.com", "trellis.law", "unicourt.com", "dockets.justia.com", "courtlistener.com",
 ];
 
 const PUBLISHERS: Record<string, string> = {
@@ -93,39 +98,108 @@ export function toIsoDate(s: string): string | undefined {
   return Number.isNaN(d.getTime()) ? undefined : d.toISOString().slice(0, 10);
 }
 
-async function runQueries(
-  search: WebSearch,
-  queries: { q: string; opts: Parameters<WebSearch["search"]>[1] }[],
-  ctx: AdapterCtx,
-  source: Candidate["source"],
-): Promise<AdapterResult> {
+export type QuerySpec = { q: string; opts: SearchOptions };
+
+/** Funnel counters every Tavily adapter reports, so "nothing new" says why. */
+export type Funnel = { queries_run: number; queries_deferred: number; hits: number; blocked_host: number; already_seen: number; duplicate: number; no_access_terms: number; too_old: number; other_court: number; kept: number };
+export const emptyFunnel = (): Funnel => ({ queries_run: 0, queries_deferred: 0, hits: 0, blocked_host: 0, already_seen: 0, duplicate: 0, no_access_terms: 0, too_old: 0, other_court: 0, kept: 0 });
+
+const DAY = 86_400_000;
+/** A news query whose date range ends within this many days of today covers "now" and reruns every time. */
+const PAST_SLICE_DAYS = 14;
+/** Past slices and undated queries rerun at most once per this many days. */
+export const QUERY_COOLDOWN_DAYS = 30;
+
+export function queryKey({ q, opts }: QuerySpec): string {
+  return [q, opts?.topic ?? "", opts?.startDate ?? "", opts?.endDate ?? "", (opts?.includeDomains ?? []).join(",")].join("|");
+}
+
+/**
+ * Picks this run's queries. News queries over the current weeks (endDate within 14 days of today)
+ * run every time, since new articles appear there. Past slices and undated queries that ran within
+ * the last 30 days are deferred: their results barely change, so rerunning them only returns pages
+ * already seen (the cause of "43 queries returned nothing new"). At most `max` run per call.
+ */
+export function pickQueries(all: QuerySpec[], ctx: AdapterCtx, max: number): { run: QuerySpec[]; deferred: number } {
+  const today = Date.parse(`${ctx.to}T00:00:00Z`);
+  const log = ctx.cursor.query_log ?? {};
+  const due = all.filter((x) => {
+    const end = x.opts?.endDate ? Date.parse(`${x.opts.endDate}T00:00:00Z`) : NaN;
+    const live = x.opts?.topic === "news" && Number.isFinite(end) && today - end <= PAST_SLICE_DAYS * DAY;
+    if (live) return true;
+    const last = log[queryKey(x)];
+    return !last || today - Date.parse(`${last}T00:00:00Z`) >= QUERY_COOLDOWN_DAYS * DAY;
+  });
+  const run = due.slice(0, Math.max(0, max));
+  return { run, deferred: all.length - run.length };
+}
+
+export function recordQuery(ctx: AdapterCtx, x: QuerySpec): void {
+  const log = (ctx.cursor.query_log ??= {});
+  log[queryKey(x)] = ctx.to;
+  // Keep the log bounded: entries older than twice the cooldown no longer defer anything.
+  const cutoff = Date.parse(`${ctx.to}T00:00:00Z`) - 2 * QUERY_COOLDOWN_DAYS * DAY;
+  for (const [k, d] of Object.entries(log)) if (Date.parse(`${d}T00:00:00Z`) < cutoff) delete log[k];
+}
+
+/** Splits [from, to] into slices of `months` months, newest first. Used for news, which is dated. */
+export function timeSlices(from: string, to: string, months = 3): { startDate: string; endDate: string }[] {
+  const out: { startDate: string; endDate: string }[] = [];
+  let end = new Date(`${to}T00:00:00Z`);
+  const stop = new Date(`${from}T00:00:00Z`);
+  while (end > stop && out.length < 24) {
+    const start = new Date(end);
+    start.setUTCMonth(start.getUTCMonth() - months);
+    const s = start < stop ? stop : start;
+    out.push({ startDate: s.toISOString().slice(0, 10), endDate: end.toISOString().slice(0, 10) });
+    end = new Date(s.getTime() - DAY);
+  }
+  return out;
+}
+
+export function queryMax(): number {
+  return Number(process.env.RADAR_TAVILY_QUERY_MAX) || 30;
+}
+
+async function runQueries(search: WebSearch, queries: QuerySpec[], ctx: AdapterCtx, source: Candidate["source"]): Promise<AdapterResult> {
   const counts: Record<string, number> = {};
+  const funnel = emptyFunnel();
   const byUrl = new Map<string, Candidate>();
   let newest: string | undefined;
-  for (const { q, opts } of queries) {
+  const { run, deferred } = pickQueries(queries, ctx, queryMax());
+  funnel.queries_deferred = deferred;
+  for (const x of run) {
+    const { q, opts } = x;
     let hits: SearchHit[] = [];
     try {
-      hits = await search.search(q, opts);
+      // Social, video and archive hosts are never usable sources: keep them out of the result slots
+      // (a third of the news hits were YouTube, Facebook and the like).
+      hits = await search.search(q, opts?.includeDomains?.length ? opts : { ...opts, excludeDomains: BLOCKED_HOSTS });
     } catch (e: any) {
       ctx.log(`  query failed (${q}): ${e.message}`);
       counts[`error: ${q}`] = 1;
       continue;
     }
+    funnel.queries_run++;
+    recordQuery(ctx, x);
     let kept = 0;
     for (const h of hits) {
-      if (!isUsableUrl(h.url)) continue;
+      funnel.hits++;
+      if (!isUsableUrl(h.url)) { funnel.blocked_host++; continue; }
       const key = canonicalUrl(h.url);
-      if (byUrl.has(key) || ctx.cursor.seen_keys.includes(key)) continue;
+      if (ctx.cursor.seen_keys.includes(key)) { funnel.already_seen++; continue; }
+      if (byUrl.has(key)) { funnel.duplicate++; continue; }
       const doc = hitToDoc(h);
-      if (!mentionsAccess(`${doc.title}\n${doc.text}`)) continue;
-      if (doc.published_at && doc.published_at < ctx.from) continue;
+      if (!mentionsAccess(`${doc.title}\n${doc.text}`)) { funnel.no_access_terms++; continue; }
+      if (doc.published_at && doc.published_at < ctx.from) { funnel.too_old++; continue; }
       if (doc.published_at && (!newest || doc.published_at > newest)) newest = doc.published_at;
       byUrl.set(key, { source, key, docs: [doc] });
       kept++;
+      funnel.kept++;
     }
-    counts[q] = kept;
+    counts[`${q}${opts?.startDate && opts.topic === "news" ? ` [${opts.startDate}..${opts.endDate}]` : ""}`] = kept;
   }
-  return { candidates: [...byUrl.values()], counts, newest };
+  return { candidates: [...byUrl.values()], counts, newest, funnel };
 }
 
 // ---------------- CourtListener ----------------
@@ -217,16 +291,29 @@ function shiftDays(iso: string, days: number): string {
 
 const NEWS_DOMAINS_EN = ["latimes.com", "ocregister.com", "voiceofoc.org", "dailypilot.com", "patch.com", "abc7.com", "ktla.com", "nbclosangeles.com", "foxla.com", "disabilityscoop.com"];
 
-export function newsQueries(ctx: AdapterCtx, cities: readonly string[] = OC_CITIES) {
-  const base = { startDate: ctx.from, endDate: ctx.to, includeRawContent: "markdown" as const, maxResults: 8 };
-  const news = { ...base, topic: "news" as const };
-  const general = { ...base, topic: "general" as const };
+/** OC cities in groups of five: one query per group instead of one per city (34 per-city news queries returned 1 to 5 hits each, mostly other kinds of lawsuits). */
+export function cityGroups(cities: readonly string[] = OC_CITIES, size = 5): string[][] {
+  const out: string[][] = [];
+  for (let i = 0; i < cities.length; i += size) out.push(cities.slice(i, i + size));
+  return out;
+}
+
+/**
+ * News queries. English news-topic queries are dated, so a long window is split into 3-month
+ * slices (each slice returns different articles); the newest slice reruns every time and older
+ * ones once a month. Undated general and non-English queries rerun once a month.
+ */
+export function newsQueries(ctx: AdapterCtx, cities: readonly string[] = OC_CITIES): QuerySpec[] {
+  const base = { includeRawContent: "markdown" as const, maxResults: 10 };
+  const slices = timeSlices(ctx.from, ctx.to, 3);
+  const news = (q: string) => slices.map((s) => ({ q, opts: { ...base, ...s, topic: "news" as const } }));
+  const general = { ...base, topic: "general" as const, startDate: ctx.from, endDate: ctx.to };
   return [
-    { q: "ADA lawsuit Orange County restaurant", opts: news },
-    { q: "ADA accessibility lawsuit Orange County small business sued", opts: news },
-    { q: "Unruh Act disability access lawsuit Orange County", opts: news },
+    ...news("ADA lawsuit Orange County restaurant"),
+    ...news("ADA accessibility lawsuit Orange County small business sued"),
+    ...news("Unruh Act disability access lawsuit Orange County"),
     { q: "disability access lawsuit Orange County business", opts: { ...general, includeDomains: NEWS_DOMAINS_EN } },
-    ...cities.map((c) => ({ q: `ADA lawsuit ${c} business`, opts: { ...news, maxResults: 5 } })),
+    ...cityGroups(cities).map((g) => ({ q: `disability access ADA lawsuit filed against business in ${g.join(", ")} California`, opts: general })),
     // Korean media had the best non-English coverage (SOURCES.md section 2).
     { q: "장애인 소송 오렌지카운티 업소 ADA", opts: { ...general, includeDomains: ["koreadaily.com", "koreatimes.com", "knewsla.com"] } },
     { q: "장애인 공익소송 한인 업주 피소 어바인 가든그로브 부에나팍", opts: { ...general, includeDomains: ["koreadaily.com", "koreatimes.com", "knewsla.com"] } },
@@ -254,6 +341,8 @@ export function trackingQueries(ctx: AdapterCtx) {
     { q: "Santa Ana federal court ADA accessibility lawsuit filed against restaurant", opts },
     { q: "Unruh Act construction-related accessibility claim Orange County", opts },
     { q: "ADA Title III lawsuit filings California", opts },
+    // Defense-firm pages that list a plaintiff's recent suits by business and city.
+    { q: "ADA plaintiff lawsuits filed against businesses Orange County list", opts: { ...opts, includeDomains: ["karlinlaw.com", "skylinebusinesslaw.com", "nklegal.com"] } },
   ];
 }
 
