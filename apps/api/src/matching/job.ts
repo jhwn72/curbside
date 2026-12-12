@@ -2,8 +2,10 @@
 // with the pure functions in packages/shared, and keep `matches` in sync.
 //
 // Idempotent: a second run with the same data changes nothing but `scored_at`.
-// Pairs that score 0 (or whose record disappeared) are removed. A profile edit clears the
-// cached Applicability for that business, because it was written for the old profile.
+// Pairs that score 0 (or whose record disappeared) are removed. Cached Applicability is cleared
+// when it may be out of date: the owner's profile changed (profile_hash), or the record's
+// substance changed (record_hash; first_seen, last_seen, confidence and sources don't count,
+// so routine radar runs don't trigger paid rewrites).
 import {
   alertTier,
   countFirmSuitsInCity,
@@ -26,11 +28,11 @@ import {
   type ApplicabilityStatus,
   type MatchedRecord,
 } from "./applicability.js";
-import { loadBusiness, loadBusinesses, loadLawsuits, loadRuleChanges, profileHash } from "./records.js";
+import { loadBusiness, loadBusinesses, loadLawsuits, loadRuleChanges, profileHash, recordHash } from "./records.js";
 
 export type RecordKind = "lawsuit" | "rule";
 
-type Scored = { kind: RecordKind; record_id: string; score: number };
+type Scored = { kind: RecordKind; record_id: string; score: number; hash: string };
 
 export type MatchReport = {
   businesses: number;
@@ -42,6 +44,8 @@ export type MatchReport = {
   removed: number;
   /** Businesses whose cached applicability was cleared because the profile changed. */
   profiles_changed: number;
+  /** Match rows whose cached applicability was cleared because the record's content changed. */
+  records_changed: number;
   skipped_invalid: { businesses: string[]; lawsuits: string[]; rules: string[] };
 };
 
@@ -51,6 +55,7 @@ function scoreAll(
   rules: RuleChange[],
   now: Date,
   firmCountsByCity: Map<string, Record<string, number>>,
+  hashes: Map<LawsuitRecord | RuleChange, string>,
 ): Scored[] {
   const cityKey = (profile.city ?? "").trim().toLowerCase();
   let firms = firmCountsByCity.get(cityKey);
@@ -61,14 +66,24 @@ function scoreAll(
   const out: Scored[] = [];
   for (const r of lawsuits) {
     const s = scoreLawsuit(profile, r, { now, firmSuitsInOwnerCity: firms });
-    if (s.score > 0) out.push({ kind: "lawsuit", record_id: r.id, score: s.score });
+    if (s.score > 0) out.push({ kind: "lawsuit", record_id: r.id, score: s.score, hash: hashes.get(r)! });
   }
   for (const r of rules) {
     const s = scoreRuleChange(profile, r);
-    if (s.applies && s.score > 0) out.push({ kind: "rule", record_id: r.id, score: s.score });
+    if (s.applies && s.score > 0) out.push({ kind: "rule", record_id: r.id, score: s.score, hash: hashes.get(r)! });
   }
   return out;
 }
+
+type ExistingRow = {
+  record_kind: RecordKind;
+  record_id: string;
+  score: number;
+  profile_hash: string | null;
+  record_hash: string | null;
+  applicability: string | null;
+  dashboard_only: number;
+};
 
 /**
  * Score businesses (all, or `businessIds`) and upsert `matches`.
@@ -81,15 +96,24 @@ export function runMatching(db: DB, opts: { now?: Date; businessIds?: string[] }
   const lawsuits = loadLawsuits(db);
   const rules = loadRuleChanges(db);
   const firmCounts = new Map<string, Record<string, number>>();
+  const hashes = new Map<LawsuitRecord | RuleChange, string>(
+    [...lawsuits.items, ...rules.items].map((r) => [r, recordHash(r)]),
+  );
 
   const existing = db.prepare(
-    "SELECT record_kind, record_id, score, profile_hash FROM matches WHERE business_id = ?",
+    "SELECT record_kind, record_id, score, profile_hash, record_hash, applicability, dashboard_only FROM matches WHERE business_id = ?",
   );
+  // A row from before record_hash existed (NULL) adopts the current hash without clearing.
   const upsert = db.prepare(
-    `INSERT INTO matches (business_id, record_kind, record_id, score, profile_hash, scored_at)
-     VALUES (@business_id, @kind, @record_id, @score, @hash, @now)
+    `INSERT INTO matches (business_id, record_kind, record_id, score, profile_hash, record_hash, scored_at)
+     VALUES (@business_id, @kind, @record_id, @score, @hash, @record_hash, @now)
      ON CONFLICT (business_id, record_kind, record_id)
-     DO UPDATE SET score = excluded.score, profile_hash = excluded.profile_hash, scored_at = excluded.scored_at`,
+     DO UPDATE SET score = excluded.score, profile_hash = excluded.profile_hash, scored_at = excluded.scored_at,
+       applicability = CASE WHEN matches.record_hash IS NOT NULL AND matches.record_hash != excluded.record_hash
+                            THEN NULL ELSE matches.applicability END,
+       dashboard_only = CASE WHEN matches.record_hash IS NOT NULL AND matches.record_hash != excluded.record_hash
+                             THEN 0 ELSE matches.dashboard_only END,
+       record_hash = excluded.record_hash`,
   );
   const clearText = db.prepare(
     "UPDATE matches SET applicability = NULL, dashboard_only = 0 WHERE business_id = ? AND (profile_hash IS NULL OR profile_hash != ?)",
@@ -103,27 +127,34 @@ export function runMatching(db: DB, opts: { now?: Date; businessIds?: string[] }
     changed: 0,
     removed: 0,
     profiles_changed: 0,
+    records_changed: 0,
     skipped_invalid: { businesses: businesses.invalid, lawsuits: lawsuits.invalid, rules: rules.invalid },
   };
 
   const tx = db.transaction((profile: BusinessProfile) => {
     const hash = profileHash(profile);
     const before = new Map(
-      (existing.all(profile.id) as { record_kind: RecordKind; record_id: string; score: number; profile_hash: string | null }[]).map(
+      (existing.all(profile.id) as ExistingRow[]).map(
         (r) => [`${r.record_kind}:${r.record_id}`, r],
       ),
     );
     if ([...before.values()].some((r) => r.profile_hash !== hash)) {
       if (clearText.run(profile.id, hash).changes > 0) report.profiles_changed++;
     }
-    const scored = scoreAll(profile, lawsuits.items, rules.items, now, firmCounts);
+    const scored = scoreAll(profile, lawsuits.items, rules.items, now, firmCounts, hashes);
     const keep = new Set<string>();
     for (const s of scored) {
       const key = `${s.kind}:${s.record_id}`;
       keep.add(key);
       const prev = before.get(key);
       if (!prev || prev.score !== s.score) report.changed++;
-      upsert.run({ business_id: profile.id, kind: s.kind, record_id: s.record_id, score: s.score, hash, now: nowIso });
+      if (prev?.record_hash && prev.record_hash !== s.hash && (prev.applicability !== null || prev.dashboard_only)) {
+        report.records_changed++;
+      }
+      upsert.run({
+        business_id: profile.id, kind: s.kind, record_id: s.record_id, score: s.score,
+        hash, record_hash: s.hash, now: nowIso,
+      });
     }
     for (const [key, r] of before) {
       if (!keep.has(key)) {
