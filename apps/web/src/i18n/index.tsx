@@ -73,5 +73,8 @@ export function formatDate(iso: string | undefined, locale: Locale): string | un
   if (!iso) return undefined;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return new Intl.DateTimeFormat(locale, { year: "numeric", month: "short", day: "numeric" }).format(d);
+  // A date-only value ("2026-10-19", a filing date) is a calendar day, not a UTC instant:
+  // format it in UTC so it doesn't shift to the day before west of Greenwich.
+  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(iso);
+  return new Intl.DateTimeFormat(locale, { year: "numeric", month: "short", day: "numeric", ...(dateOnly ? { timeZone: "UTC" } : {}) }).format(d);
 }

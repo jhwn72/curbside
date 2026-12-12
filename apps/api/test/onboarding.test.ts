@@ -3,6 +3,7 @@
 // tool inputs for those rambles (not recordings), and the Tavily results are
 // placeholder pages on reserved .example / .test domains, not real listings.
 import fs from "node:fs";
+import { geocodeQuery } from "../src/onboarding/store.js";
 import path from "node:path";
 import type { BetaMessage } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import type { TavilyExtractResponse, TavilySearchResponse } from "@tavily/core";
@@ -631,7 +632,21 @@ describe("profile and auth", () => {
     const u = new URL(dev_link);
     const res = await app.request(`${u.pathname}${u.search}`, { headers: { accept: "text/html" } });
     expect(res.status).toBe(302);
-    expect(res.headers.get("location")).toBe("http://localhost:5173/#/map");
+    expect(res.headers.get("location")).toBe("http://localhost:5173/#/map?confirmed=1");
     expect(res.headers.get("set-cookie")).toContain("HttpOnly");
+  });
+});
+
+describe("geocodeQuery", () => {
+  it("names street, city, state and ZIP once each", () => {
+    expect(geocodeQuery({ address: "9200 Bolsa Ave", city: "Westminster", zip: "92683" })).toBe("9200 Bolsa Ave, Westminster, CA 92683");
+    expect(geocodeQuery({ address: "9200 Bolsa Ave", city: "Westminster" })).toBe("9200 Bolsa Ave, Westminster, CA");
+    // A confirmed lookup address is already complete.
+    expect(geocodeQuery({ address: "15041 Moran St, Westminster, CA 92683", city: "Westminster", zip: "92683" })).toBe(
+      "15041 Moran St, Westminster, CA 92683",
+    );
+    // A street named after the city is not the city.
+    expect(geocodeQuery({ address: "5981 Westminster Blvd", city: "Westminster" })).toBe("5981 Westminster Blvd, Westminster, CA");
+    expect(geocodeQuery({ address: "100 Main St, Santa Ana, CA", city: "Santa Ana", zip: "92701" })).toBe("100 Main St, Santa Ana, CA, 92701");
   });
 });
