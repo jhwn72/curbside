@@ -16,7 +16,7 @@ Everything below runs on recorded real responses (fixture mode) with no network 
 ```bash
 git clone https://github.com/jhwn72/curbside.git && cd curbside
 pnpm install
-CURBSIDE_FIXTURES=1 pnpm api      # API on http://localhost:8787, seeds the empty database from fixtures/seed
+CURBSIDE_FIXTURES=1 CURBSIDE_DEV_LINKS=1 pnpm api   # API on http://localhost:8787, seeds the empty database from fixtures/seed
 ```
 
 In a second terminal:
@@ -28,7 +28,7 @@ pnpm web                          # web app on http://localhost:5173
 Then open http://localhost:5173 and walk the flow:
 
 1. **Onboarding.** Paste one of the test rambles from [apps/api/fixtures/rambles/](apps/api/fixtures/rambles/) (in fixture mode only these five have recorded answers). The profile card fills in as it streams.
-2. **Email.** Enter any address. Without an email provider the link stays in the outbox, and the dev build shows "open your confirmation link".
+2. **Email.** Enter any address. Without an email provider the link stays in the outbox, and with `CURBSIDE_DEV_LINKS=1` (local development only, never on a server others can reach) the dev build shows "open your confirmation link".
 3. **Map.** The link confirms the email and opens the map, which flies to the business and shows the real lawsuits around it, with sources.
 4. **First alert.** The inbox preview opens with the first alert. Until `POST /v1/alerts/send-first` is on the server it shows the real near-me matches instead.
 

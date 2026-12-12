@@ -4,7 +4,7 @@
 //
 //   1. POST /v1/onboard/extract       streaming profile from the ramble (Claude), geocoded address
 //   2. GET  /v1/map/lawsuits          the OC map
-//   3. POST /v1/auth/magic-link       email step (outbox without Resend; dev_link in development)
+//   3. POST /v1/auth/magic-link       email step (outbox without Resend; dev_link needs CURBSIDE_DEV_LINKS=1)
 //   4. GET  /v1/auth/verify           confirm the email, session
 //   5. GET  /v1/feed/near-me          matches near the business with "how this applies to you" (Claude)
 //   6. first alert                    alert items (matching + applicability) rendered with @curbside/emails
@@ -83,7 +83,7 @@ export async function runOwnerFlow(
   const email = opts.email ?? `owner-${profile.id.slice(0, 8)}@example.com`;
   const ml = await app.request("/v1/auth/magic-link", { method: "POST", headers: auth, body: JSON.stringify({ profile_id: profile.id, email }) });
   const mlBody = (await ml.json()) as { status: string; dev_link?: string };
-  if (!step("auth/magic-link", ml.status === 202 && Boolean(mlBody.dev_link), `${ml.status} ${mlBody.status}`)) return result;
+  if (!step("auth/magic-link", ml.status === 202 && Boolean(mlBody.dev_link), `${ml.status} ${mlBody.status}${mlBody.dev_link ? "" : " (no dev_link: set CURBSIDE_DEV_LINKS=1)"}`)) return result;
   const token = new URL(mlBody.dev_link!).searchParams.get("token")!;
   const verify = await app.request(`/v1/auth/verify?token=${encodeURIComponent(token)}`);
   if (!step("auth/verify", verify.ok, `${verify.status}`)) return result;

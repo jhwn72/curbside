@@ -36,6 +36,7 @@ beforeAll(async () => {
     loadEnv({
       NODE_ENV: "test",
       CURBSIDE_FIXTURES: "1",
+      CURBSIDE_DEV_LINKS: "1",
       DATABASE_PATH: ":memory:",
       SESSION_SECRET: "offline-flow-test-secret-not-a-real-key",
       PUBLIC_WEB_URL: "http://localhost:5173",

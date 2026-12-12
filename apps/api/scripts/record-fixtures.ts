@@ -55,7 +55,7 @@ const PRICES: Record<string, [number, number, number]> = {
   "claude-opus-5-5": [4, 20, 0.2],
 };
 
-const env = loadEnv({ ...process.env, CURBSIDE_FIXTURES: "record" });
+const env = loadEnv({ ...process.env, CURBSIDE_FIXTURES: "record", CURBSIDE_DEV_LINKS: "1" });
 const missing = (["ANTHROPIC_API_KEY", "TAVILY_API_KEY", "COURTLISTENER_TOKEN"] as const).filter((k) => !env[k]);
 if (missing.length) {
   console.error(`Missing ${missing.join(", ")} in apps/api/.env (scripts/set-key.sh saves one from the clipboard).`);
