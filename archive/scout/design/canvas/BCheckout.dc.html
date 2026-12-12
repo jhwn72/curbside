@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clear Day checkout summary</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#1F2933}
+.ring{position:relative;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(31,41,51,.1)}
+.ring::before,.ring::after{content:"";position:absolute;inset:0;border-radius:50%;padding:2px;background:conic-gradient(from 0deg,transparent 0 58%,rgba(255,45,35,.6) 66%,#f5a524 71%,#ffd08a 79%,rgba(45,90,255,.55) 84%,transparent 90%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 6.5s linear infinite}
+.ring::after{filter:blur(5px);opacity:.7;background:conic-gradient(from 0deg,transparent 0 60%,rgba(255,170,95,.95) 74%,transparent 88%)}
+.dim{animation:fade .3s cubic-bezier(.2,.6,.2,1) both}
+.pop{animation:pop .5s cubic-bezier(.34,1.35,.64,1) both;transform-origin:30% 100%}
+.line{transform-origin:0 50%;animation:grow .9s .45s cubic-bezier(.6,0,.2,1) both}
+.n1{animation:rise .36s .5s both}.n2{animation:rise .36s .8s both}.n3{animation:rise .36s 1.1s both}
+.rise{animation:rise .36s cubic-bezier(.2,.6,.2,1) both}
+.gbtn{transition:transform .35s cubic-bezier(.34,1.6,.64,1)}.gbtn:hover{transform:scale(1.03)}.gbtn:active{transform:scale(.96,.92);transition-duration:.12s}
+button:focus-visible,a:focus-visible{outline:3px solid #F5A524;outline-offset:3px}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.2) translateY(160px)}}@keyframes grow{from{transform:scaleX(0)}}@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){.ring::before,.ring::after{animation:none}.pop,.line,.n1,.n2,.n3,.rise{animation:fade .3s both}}
+</style>
+</helmet>
+<div style="width:1440px;height:1120px;box-sizing:border-box;padding:56px;background:#F3EEE6;color:#1F2933;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Helvetica Neue','Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;display:flex;gap:32px">
+
+  <div style="position:relative;width:900px;height:1008px;flex:none;border-radius:28px;overflow:hidden;background:#fff;box-shadow:0 10px 40px rgba(60,40,20,.1)">
+    <div style="display:flex;height:100%;font-family:Helvetica,Arial,sans-serif;color:#333">
+      <div style="flex:1;padding:40px 36px;display:flex;flex-direction:column;gap:14px">
+        <b style="font-size:24px;color:#5b3fd6">CerebraVive</b>
+        <span style="font-size:13px;color:#777">Cart › Information › Shipping › <b style="color:#333">Payment</b></span>
+        <b style="font-size:18px;margin-top:10px">Payment</b>
+        <button type="button" onClick="{{openSummary}}" style="height:48px;border:2px solid #5b3fd6;border-radius:6px;background:#fff;text-align:left;padding:0 14px;font:15px Helvetica,Arial,sans-serif;color:#777;cursor:text">Card number</button>
+        <div style="display:flex;gap:10px"><span style="flex:1;height:48px;border:1px solid #d9d9d9;border-radius:6px"></span><span style="flex:1;height:48px;border:1px solid #d9d9d9;border-radius:6px"></span></div>
+        <label style="display:flex;gap:10px;align-items:center;font-size:15px;margin-top:6px"><input type="checkbox" checked="{{addon}}" onChange="{{toggleAddon}}" style="width:18px;height:18px">Add Express Protection for $9.99</label>
+        <span style="height:54px;border-radius:6px;background:#5b3fd6;color:#fff;font-weight:700;display:grid;place-items:center;margin-top:8px">Pay now</span>
+        <p style="margin:auto 0 0;font-size:11px;line-height:1.5;color:#888">By ordering you agree to join the VIP Brain Club. You will be charged $89.95 every 30 days starting 14 days after purchase until cancelled by phone.</p>
+      </div>
+      <div style="width:300px;background:#fafafa;border-left:1px solid #e6e6e6;padding:40px 28px;display:flex;flex-direction:column;gap:12px;font-size:14px">
+        <span style="display:flex;justify-content:space-between"><span>CerebraVive × 1</span><span>$39.95</span></span>
+        <sc-if value="{{addon}}" hint-placeholder-val="{{ true }}"><span style="display:flex;justify-content:space-between"><span>Express Protection</span><span>$9.99</span></span></sc-if>
+        <span style="display:flex;justify-content:space-between;border-top:1px solid #e6e6e6;padding-top:12px;font-size:18px;font-weight:700"><span>Total</span><span>{{total}}</span></span>
+      </div>
+    </div>
+
+    <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+      <div class="rise" role="status" style="position:absolute;left:50%;top:24px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:14px;padding:14px 22px;border-radius:22px;background:rgba(255,251,245,.92);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);box-shadow:0 12px 30px rgba(60,40,20,.22)"><span class="ring" style="width:26px;height:26px;flex:none" aria-hidden="true"></span><span style="display:flex;flex-direction:column;gap:2px"><b style="font-size:18px;font-weight:600">Scout let Sarah know</b><span style="font-size:15px;color:#46515B">She'll get a text that you're about to pay $39.95 here.</span></span></div>
+    </sc-if>
+
+    <sc-if value="{{open}}" hint-placeholder-val="{{ true }}">
+      <div class="dim" style="position:absolute;inset:0;background:rgba(48,36,24,.38);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)"></div>
+      <div class="pop" role="dialog" aria-labelledby="c-title" style="position:absolute;left:70px;right:70px;top:44px;border-radius:38px;padding:28px 30px;background:rgba(255,251,245,.88);backdrop-filter:blur(28px) saturate(1.8);-webkit-backdrop-filter:blur(28px) saturate(1.8);box-shadow:inset 0 1px 0 #fff,0 40px 90px rgba(48,30,10,.35);display:flex;flex-direction:column;gap:18px">
+        <span style="display:flex;align-items:center;gap:12px;font-size:17px;color:#46515B"><span class="ring" style="width:32px;height:32px" aria-hidden="true"></span>Scout</span>
+        <h2 id="c-title" style="margin:0;font-weight:400;font-size:32px;line-height:1.2">Before you pay $39.95, here's what Scout found</h2>
+
+        <div style="border-radius:24px;background:rgba(255,255,255,.7);padding:20px 22px;display:flex;flex-direction:column;gap:14px">
+          <span style="font-size:20px;line-height:1.5">This isn't a one-time purchase. The small print signs you up for <b style="font-weight:600">a monthly charge</b>.</span>
+          <div style="position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-top:14px">
+            <span class="line" style="position:absolute;top:21px;left:8%;right:8%;height:3px;border-radius:2px;background:linear-gradient(90deg,#F5A524,#D9480F)"></span>
+            <span class="n1" style="position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center"><span style="width:18px;height:18px;border-radius:50%;background:#F5A524;box-shadow:0 0 0 5px #FFFBF5"></span><b style="font-size:22px;font-weight:600">$39.95</b><span style="font-size:16px;color:#46515B">Today</span></span>
+            <span class="n2" style="position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center"><span style="width:18px;height:18px;border-radius:50%;background:#E57A1A;box-shadow:0 0 0 5px #FFFBF5"></span><b style="font-size:22px;font-weight:600;color:#B8400D">$89.95</b><span style="font-size:16px;color:#46515B">In 14 days</span></span>
+            <span class="n3" style="position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center"><span style="width:18px;height:18px;border-radius:50%;background:#D9480F;box-shadow:0 0 0 5px #FFFBF5"></span><b style="font-size:22px;font-weight:600;color:#B8400D">$89.95</b><span style="font-size:16px;color:#46515B">Every 30 days after</span></span>
+          </div>
+          <span style="font-size:18px;line-height:1.5;color:#2D3842">That's about <b style="font-weight:600;color:#1F2933">$1,119 in the first year</b>, and you can only cancel by phone.</span>
+          <span style="font-size:15px;line-height:1.5;color:#5B6670;border-left:3px solid #e2d9cc;padding-left:12px">"You will be charged $89.95 every 30 days starting 14 days after purchase until cancelled by phone."</span>
+        </div>
+
+        <sc-if value="{{addon}}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;align-items:center;gap:14px;border-radius:20px;background:rgba(245,165,36,.14);padding:12px 12px 12px 18px"><span style="flex:1;font-size:18px;line-height:1.45">A <b style="font-weight:600">$9.99 add-on</b> was already checked for you.</span><button type="button" class="gbtn" onClick="{{toggleAddon}}" style="height:44px;padding:0 18px;border-radius:999px;border:0;background:#fff;box-shadow:0 1px 3px rgba(60,40,20,.15);color:#1F2933;font:inherit;font-size:16px;font-weight:500;cursor:pointer">Uncheck it</button></div>
+        </sc-if>
+        <sc-if value="{{noAddon}}" hint-placeholder-val="{{ false }}">
+          <div class="rise" style="display:flex;align-items:center;gap:10px;border-radius:20px;background:rgba(29,122,58,.08);padding:14px 18px;font-size:18px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1d7a3a" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg>Add-on removed. Your total is now $39.95.</div>
+        </sc-if>
+
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+          <span style="border-radius:18px;background:rgba(255,255,255,.7);padding:12px 14px;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;color:#5B6670">Website age</span><b style="font-size:18px;font-weight:600">9 days</b></span>
+          <span style="border-radius:18px;background:rgba(255,255,255,.7);padding:12px 14px;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;color:#5B6670">Street address</span><b style="font-size:18px;font-weight:600">None found</b></span>
+          <span style="border-radius:18px;background:rgba(255,255,255,.7);padding:12px 14px;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;color:#5B6670">Return policy</span><b style="font-size:18px;font-weight:600">None found</b></span>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
+          <button type="button" class="gbtn" onClick="{{close}}" style="height:60px;border-radius:999px;border:0;background:rgba(255,255,255,.8);box-shadow:inset 0 1px 0 #fff,0 4px 14px rgba(60,40,20,.14);color:#1F2933;font:inherit;font-size:20px;font-weight:500;cursor:pointer">Go back</button>
+          <button type="button" class="gbtn" onClick="{{close}}" style="height:60px;border-radius:999px;border:0;background:rgba(255,255,255,.8);box-shadow:inset 0 1px 0 #fff,0 4px 14px rgba(60,40,20,.14);color:#1F2933;font:inherit;font-size:20px;font-weight:500;cursor:pointer">Continue to payment</button>
+        </div>
+        <button type="button" onClick="{{askSarah}}" style="align-self:center;min-height:44px;border:0;background:transparent;color:#1F2933;font:inherit;font-size:18px;font-weight:500;text-decoration:underline;text-underline-offset:4px;cursor:pointer">Ask Sarah first</button>
+      </div>
+    </sc-if>
+  </div>
+
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:20px">
+    <p style="margin:0;font-size:14px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#5B6670">Board 4 · Checkout</p>
+    <h1 style="margin:0;font-weight:400;font-size:36px;line-height:1.15">The moment of truth</h1>
+    <p style="margin:0;font-size:18px;line-height:1.6;color:#46515B">Try "Uncheck it" (it really changes the order), "Ask Sarah first", then tap the card field to bring the summary back.</p>
+    <div style="border-top:1px solid #e2d9cc;padding-top:18px;display:flex;flex-direction:column;gap:12px;font-size:16px;line-height:1.5;color:#2D3842">
+      <span><b style="font-weight:600">New:</b> a charge timeline that draws left to right, plus the first-year total in one plain sentence</span>
+      <span><b style="font-weight:600">New:</b> a one-tap fix for pre-checked add-ons</span>
+      <span><b style="font-weight:600">Seller facts</b> as three calm tiles, not a list of alarms</span>
+      <span><b style="font-weight:600">Family alert</b> toast: Liquid Glass toast, 22px radius, never silent</span>
+    </div>
+    <p style="margin:8px 0 0;font-size:14px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#5B6670">Toolbar popup</p>
+    <div style="border-radius:28px;padding:20px;background:rgba(255,251,245,.92);box-shadow:inset 0 1px 0 #fff,0 16px 40px rgba(60,40,20,.14);display:flex;flex-direction:column;gap:12px">
+      <span style="display:flex;align-items:center;gap:12px"><span class="ring" style="width:34px;height:34px;flex:none" aria-hidden="true"></span><b style="font-size:20px;font-weight:500">Nothing to worry about here</b></span>
+      <span style="font-size:16px;line-height:1.5;color:#46515B">Scout learned about 14 new scams this week. Last updated 2 hours ago.</span>
+      <span style="display:flex;gap:8px"><span style="flex:1;height:44px;border-radius:999px;background:rgba(31,41,51,.06);display:grid;place-items:center;font-size:16px;font-weight:500">Settings</span><span style="flex:1;height:44px;border-radius:999px;background:rgba(31,41,51,.06);display:grid;place-items:center;font-size:16px;font-weight:500">Text size</span></span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1120}}'>
+class Component extends DCLogic {
+componentWillUnmount() { clearTimeout(this.t); }
+renderVals() {
+  const s = Object.assign({ open: true, addon: true, toast: false }, this.state || {});
+  return {
+    open: s.open, addon: s.addon, noAddon: !s.addon, toast: s.toast,
+    total: s.addon ? '$49.94' : '$39.95',
+    openSummary: () => this.setState({ open: true }),
+    close: () => this.setState({ open: false }),
+    toggleAddon: () => this.setState({ addon: !s.addon }),
+    askSarah: () => { this.setState({ open: false, toast: true }); clearTimeout(this.t); this.t = setTimeout(() => this.setState({ toast: false }), 4000); }
+  };
+}
+}
+</script>
+</body>
+</html>
