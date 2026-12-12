@@ -1,6 +1,6 @@
-import { findProblems, renderAlertEmail, type AlertEmailInput } from "./emails.ts";
-import type { Outbox, StoredEmail } from "./outbox.ts";
-import { sendWithResend, type ResendConfig } from "./resend.ts";
+import { findProblems, renderAlertEmail, type AlertEmailInput } from "./emails";
+import type { Outbox, StoredEmail } from "./outbox";
+import { sendWithResend, type ResendConfig } from "./resend";
 
 /** Who gets the email. AlertEmailInput doesn't carry this yet, so it's proposed here. */
 export type AlertRecipient = {

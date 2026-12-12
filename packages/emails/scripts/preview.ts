@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { resolve } from "node:path";
-import { findProblems, placeholderInput, renderAlertEmail, type AlertEmailInput } from "../src/index.ts";
+import { findProblems, placeholderInput, renderAlertEmail, type AlertEmailInput } from "../src/index";
 
 const kinds = ["first", "instant", "weekly"] as const;
 // pnpm runs scripts from the package folder; INIT_CWD is where the command was typed.

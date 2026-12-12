@@ -1,9 +1,9 @@
 import * as React from "react";
 import { Heading, Link, Section, Text } from "react-email";
 import type { AlertItem, BusinessProfile, LawsuitRecord, RuleChange } from "@curbside/shared";
-import { capitalize, formatDate, joinList, milesAway } from "./format.ts";
-import { color, link, small, text } from "./layout.tsx";
-import { BUSINESS, ISSUE, OUTCOME, RULE_STATUS } from "./strings.ts";
+import { capitalize, formatDate, joinList, milesAway } from "./format";
+import { color, link, small, text } from "./layout";
+import { BUSINESS, ISSUE, OUTCOME, RULE_STATUS } from "./strings";
 
 const label = { ...small, fontWeight: 700, margin: "16px 0 4px" };
 type Source = LawsuitRecord["sources"][number];

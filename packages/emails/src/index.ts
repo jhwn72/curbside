@@ -1,12 +1,12 @@
 import * as React from "react";
 import { render, toPlainText } from "react-email";
 import type { AlertEmailInput } from "@curbside/shared";
-import { buildSubject } from "./format.ts";
-import { FirstAlert, InstantAlert, WeeklySummary } from "./templates.tsx";
+import { buildSubject } from "./format";
+import { FirstAlert, InstantAlert, WeeklySummary } from "./templates";
 
 export type { AlertEmailInput } from "@curbside/shared";
-export { findProblems } from "./check.ts";
-export { placeholderInput } from "./placeholders.ts";
+export { findProblems } from "./check";
+export { placeholderInput } from "./placeholders";
 
 export type RenderedEmail = { subject: string; html: string; text: string };
 

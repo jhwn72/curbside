@@ -5,10 +5,10 @@ import { existsSync } from "node:fs";
 import { createServer } from "node:http";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
-import { placeholderInput } from "./emails.ts";
-import { createOutbox } from "./outbox.ts";
-import { createAlertRoutes } from "./routes.ts";
-import { resendFromEnv } from "./send.ts";
+import { placeholderInput } from "./emails";
+import { createOutbox } from "./outbox";
+import { createAlertRoutes } from "./routes";
+import { resendFromEnv } from "./send";
 
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 if (existsSync(here("../../.env"))) process.loadEnvFile(here("../../.env"));

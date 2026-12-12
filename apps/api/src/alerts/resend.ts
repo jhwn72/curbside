@@ -1,4 +1,4 @@
-import type { StoredEmail } from "./outbox.ts";
+import type { StoredEmail } from "./outbox";
 
 export type ResendConfig = { apiKey: string; from: string; fetch?: typeof fetch };
 /** refused: definitely not sent, safe to retry any time. unknown: it may have gone out. */

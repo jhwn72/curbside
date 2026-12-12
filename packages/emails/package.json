@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "main": "src/index.ts",
+  "main": "index.js",
   "scripts": {
     "preview": "tsx scripts/preview.ts",
     "dev:alerts": "tsx ../../apps/api/src/alerts/dev-server.ts",
@@ -17,9 +17,7 @@
     "react-email": "^6.11.20"
   },
   "devDependencies": {
-    "@types/node": "^26.6.12",
-    "@types/react": "^19.3.3",
-    "tsx": "^4.23.15",
-    "typescript": "^7.0.2"
-  }
+    "@types/react": "^19.3.3"
+  },
+  "types": "index.d.ts"
 }

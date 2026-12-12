@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { NOT_LEGAL_ADVICE } from "@curbside/shared";
-import { findProblems, placeholderInput, renderAlertEmail } from "./index.ts";
+import type * as PublicEntry from "../index.js";
+import { findProblems, placeholderInput, renderAlertEmail } from "./index";
+
+// Fails the typecheck if index.d.ts stops matching the real code.
+({ findProblems, placeholderInput, renderAlertEmail }) satisfies typeof PublicEntry;
 
 for (const kind of ["first", "instant", "weekly"] as const) {
   test(`${kind}: HTML and plain text both carry the required parts`, async () => {

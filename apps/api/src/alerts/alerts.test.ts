@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
-import { placeholderInput } from "./emails.ts";
-import { createOutbox } from "./outbox.ts";
-import { createAlertRoutes } from "./routes.ts";
-import { dedupeKey, resendFromEnv, sendAlert } from "./send.ts";
+import { placeholderInput } from "./emails";
+import { createOutbox } from "./outbox";
+import { createAlertRoutes } from "./routes";
+import { dedupeKey, resendFromEnv, sendAlert } from "./send";
 
 const recipient = { email: "owner@placeholder.invalid", confirmed: true, instant: true, weekly: true };
 const start = new Date("2026-12-14T18:00:00Z");

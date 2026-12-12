@@ -1,3 +1,3 @@
-// The one place alerts reach into packages/emails. Once apps/api has a package.json that
-// depends on @curbside/emails, change this path to "@curbside/emails".
-export * from "../../../../packages/emails/src/index.ts";
+// The one place alerts reach into packages/emails. If apps/api ever lists @curbside/emails as a
+// dependency, change this path to "@curbside/emails".
+export * from "../../../../packages/emails/index.js";

@@ -2,9 +2,9 @@
 //   const alerts = createAlertRoutes({ outbox, resend, loadAlert });
 //   app.all("/v1/alerts/*", (c) => alerts(c.req.raw));
 //   app.all("/dev/outbox/*", (c) => alerts(c.req.raw));  // also matches /dev/outbox
-import { renderAlertEmail, type AlertEmailInput } from "./emails.ts";
-import type { StoredEmail } from "./outbox.ts";
-import { sendAlert, type AlertRecipient, type SendDeps } from "./send.ts";
+import { renderAlertEmail, type AlertEmailInput } from "./emails";
+import type { StoredEmail } from "./outbox";
+import { sendAlert, type AlertRecipient, type SendDeps } from "./send";
 
 /**
  * John's side: work out which business the request's session belongs to, then return its matches.

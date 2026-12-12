@@ -1,5 +1,5 @@
 import type { AlertEmailInput, AlertItem, BusinessProfile, LawsuitRecord } from "@curbside/shared";
-import { BUSINESS, ISSUE, RULE_STATUS } from "./strings.ts";
+import { BUSINESS, ISSUE, RULE_STATUS } from "./strings";
 
 export const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 

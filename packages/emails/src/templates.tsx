@@ -1,9 +1,9 @@
 import * as React from "react";
 import { Heading, Text } from "react-email";
 import { BRAND, type AlertEmailInput } from "@curbside/shared";
-import { buildSubject } from "./format.ts";
-import { Item } from "./items.tsx";
-import { Layout, text } from "./layout.tsx";
+import { buildSubject } from "./format";
+import { Item } from "./items";
+import { Layout, text } from "./layout";
 
 type Props = { input: AlertEmailInput };
 
