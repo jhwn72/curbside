@@ -15,7 +15,7 @@ export const EligibilitySchema = z.object({
     .optional(),
   /** true: for building owners only. false: for tenants only. */
   owns_building: z.boolean().optional(),
-  /** Other conditions the profile can't answer, worded to follow "Check whether ". */
+  /** Other conditions the profile can't answer, worded to follow "Check whether ". Those that rule people out come first. */
   other_checks: z.array(z.string()),
 });
 
@@ -33,6 +33,8 @@ export const HelpProgramSchema = z.object({
   deadline: z.iso.date().optional(),
   /** The page's own words when its deadline isn't one full date, such as a range. Never set with `deadline`. */
   deadline_text: z.string().optional(),
+  /** True when no page says whether the program is still open. The summary says so too. */
+  open_not_stated: z.literal(true).optional(),
   eligibility: EligibilitySchema,
   sources: z.array(SourceSchema).min(1),
   checked_at: z.iso.datetime(),

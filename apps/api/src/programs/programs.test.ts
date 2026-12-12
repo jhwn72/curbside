@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import { BusinessProfileSchema, type BusinessProfile } from "@curbside/shared";
 import { createApp } from "../app.js";
 import type { ClaudeTransport } from "../lib/claude.js";
+import { SpendCeilingError } from "../lib/limits.js";
+import { MissingKeyError } from "../lib/provider.js";
 import type { TavilyTransport } from "../lib/tavily.js";
 import { sessionToken } from "../onboarding/session.js";
 import { testContext, toolReply } from "../../test/helpers.js";
@@ -10,7 +12,7 @@ import type { FoundProgram } from "./extract.js";
 import { listPrograms, refreshDue, refreshPrograms } from "./refresh.js";
 import programs from "./routes.js";
 import { programsFor } from "./select.js";
-import { officialPublisher, TARGETS } from "./targets.js";
+import { knownUrls, officialPublisher, outdated, publisherFor, TARGETS } from "./targets.js";
 import type { HelpProgram, Page } from "./types.js";
 import { toProgram } from "./verify.js";
 
@@ -21,6 +23,7 @@ const TEXT = `# [placeholder grant] program
 The **[placeholder grant]** is open to shops on [placeholder street].
 Placeholder awards go up to $1,111 per shop.
 Apply by June 30, 2030 at the placeholder desk.
+Applications stay open until funds run out.
 Shops must have 11 or fewer placeholder workers.
 Only placeholder building owners may apply.`;
 const page = (content = TEXT): Page => ({ title: "[placeholder page]", url: URL_A, publisher: "City of Tustin", content });
@@ -31,11 +34,12 @@ const found = (over: Partial<FoundProgram> = {}): FoundProgram => ({
   availability: "available_now",
   evidence: [{ source: 1, quote: "The [placeholder grant] is open to shops" }],
   summary_sentences: ["This is a [placeholder summary]."],
-  amount: { text: "Up to $1,111", source: 1, quote: "awards go up to $1,111 per shop" },
+  open_now: { source: 1, quote: "Applications stay open until funds run out" },
+  amount: { text: "Up to $1,111", quotes: [{ source: 1, quote: "awards go up to $1,111 per shop" }] },
   deadline: { date_as_printed: "June 30, 2030", source: 1, quote: "Apply by June 30, 2030 at the placeholder desk" },
   max_employees: { limit: 11, only_test: true, check: "your shop has 11 or fewer workers", source: 1, quote: "11 or fewer placeholder workers" },
   building: { open_to: "owners_only", source: 1, quote: "Only placeholder building owners may apply" },
-  other_checks: [{ check: "your shop is on [placeholder street]", source: 1, quote: "open to shops on [placeholder street]" }],
+  other_checks: [{ check: "your shop is on [placeholder street]", rules_out: true, source: 1, quote: "open to shops on [placeholder street]" }],
   ...over,
 });
 const verify = (over: Partial<FoundProgram> = {}, now = NOW) => toProgram(found(over), TUSTIN, [page()], now);
@@ -72,11 +76,52 @@ describe("toProgram", () => {
   });
 
   it("drops amounts the quote doesn't print", () => {
+    const amountOf = (text: string, ...quotes: string[]) =>
+      record({ amount: { text, quotes: quotes.map((quote) => ({ source: 1, quote })) } }).amount_text;
     const quote = "awards go up to $1,111 per shop";
-    expect(record({ amount: { text: "Up to $2,222", source: 1, quote } }).amount_text).toBeUndefined();
-    expect(record({ amount: { text: "Up to $2,222", source: 1, quote: "awards go up to $2,222 per shop" } }).amount_text).toBeUndefined();
-    expect(record({ amount: { text: "Free", source: 1, quote } }).amount_text).toBeUndefined();
-    expect(record({ amount: { text: "Up to $11", source: 1, quote: "Shops must have 11 or fewer" } }).amount_text).toBeUndefined();
+    expect(amountOf("Up to $2,222", quote)).toBeUndefined();
+    expect(amountOf("Up to $2,222", "awards go up to $2,222 per shop")).toBeUndefined();
+    expect(amountOf("Free", quote)).toBeUndefined();
+    expect(amountOf("Up to $11", "Shops must have 11 or fewer")).toBeUndefined();
+    expect(amountOf("Half of costs, up to $1,111", quote)).toBeUndefined();
+    expect(amountOf("Up to $1,111")).toBeUndefined();
+  });
+
+  it("backs an amount with figures from more than one quote, and says why one is missing", () => {
+    const form = page(`${TEXT}\nMultiply line 5 by 50% (0.50)\nAdd lines 6 and 7, but do not enter more than $1,111.`);
+    const quotes = [{ source: 1, quote: "Multiply line 5 by 50%" }, { source: 1, quote: "do not enter more than $1,111" }];
+    const why: string[] = [];
+    const read = (text: string, q = quotes) =>
+      toProgram(found({ amount: { text, quotes: q } }), TUSTIN, [form], NOW, (reason) => why.push(reason));
+    for (const text of ["50% of [placeholder] costs, up to $1,111", "Half of [placeholder] costs, up to $1,111"]) {
+      expect(read(text)).toMatchObject({ amount_text: text });
+    }
+    expect(why).toEqual([]);
+    expect(read("50% of [placeholder] costs, up to $1,111", quotes.slice(1))).not.toHaveProperty("amount_text");
+    expect(why).toEqual([expect.stringContaining("amount its quotes don't support")]);
+  });
+
+  it("never calls a city program open unless a page does", () => {
+    const listed = { ...TUSTIN, urls: [URL_A] };
+    const unstated = { availability: "not_clear" as const, deadline: null, open_now: null };
+    const read = (over: Partial<FoundProgram>, target: typeof TUSTIN = listed, text = TEXT) => toProgram(found({ ...unstated, ...over }), target, [page(text)], NOW);
+    expect(read({})).toMatchObject({ open_not_stated: true, summary_plain: expect.stringContaining("do not say whether it is still open") });
+    // Claude saying so isn't enough, and neither is a quote about who may apply.
+    expect(read({ availability: "available_now" })).toHaveProperty("open_not_stated");
+    expect(read({ availability: "available_now", open_now: { source: 1, quote: "The [placeholder grant] is open to shops" } })).toHaveProperty("open_not_stated");
+    expect(read({ availability: "available_now", open_now: found().open_now })).not.toHaveProperty("open_not_stated");
+    // On a page nobody has looked at, or one that says it closed, an unstated program isn't shown.
+    expect(read({}, TUSTIN)).toHaveProperty("dropped");
+    const closed = `${TEXT}\nThe application process for this [placeholder] year is now closed.`;
+    expect(read({ availability: "available_now" }, listed, closed)).toHaveProperty("dropped");
+  });
+
+  it("keeps every condition that rules someone out, first, and limits the rest", () => {
+    const c = (check: string, rules_out: boolean) => ({ check, rules_out, source: 1, quote: "open to shops on [placeholder street]" });
+    const checksOf = (...other_checks: ReturnType<typeof c>[]) => record({ other_checks }).eligibility.other_checks;
+    expect(checksOf(c("a", false), c("b", false), c("c", true), c("d", false), c("e", false))).toEqual(["c", "a", "b", "d"]);
+    expect(checksOf(...["a", "b", "c", "d", "e"].map((x) => c(x, true)), c("f", false))).toEqual(["a", "b", "c", "d", "e"]);
+    expect(checksOf(c("you know that [placeholder] is optional", true), c("a", false))).toEqual(["a"]);
   });
 
   const deadlineOf = (date: string, quote = `[placeholder] apply by ${date}`) =>
@@ -114,7 +159,7 @@ describe("toProgram", () => {
     const { eligibility } = record({
       max_employees: { limit: 12, only_test: true, check: "you have 12 workers", source: 1, quote: "11 or fewer placeholder workers" },
       building: { open_to: "tenants_only", source: 1, quote: "Only placeholder tenants may apply" },
-      other_checks: [{ check: "[placeholder]", source: 1, quote: "a condition nobody printed" }],
+      other_checks: [{ check: "[placeholder]", rules_out: true, source: 1, quote: "a condition nobody printed" }],
     });
     expect(eligibility).toEqual({ other_checks: [] });
   });
@@ -127,10 +172,32 @@ describe("toProgram", () => {
   });
 });
 
-it("every target's known pages are on its own official sites", () => {
-  for (const { topic, urls = [], domains } of TARGETS) {
-    for (const url of [...urls, ...domains.map((d) => `https://${d}/`)]) expect(officialPublisher(url, domains), `${topic}: ${url}`).toBeTruthy();
+it("every target's known pages are ones it may use, and up to date", () => {
+  for (const target of TARGETS) {
+    for (const url of target.domains.map((d) => `https://${d}/`)) expect(officialPublisher(url, target.domains), url).toBeTruthy();
+    for (const url of knownUrls(target, NOW)) {
+      expect(publisherFor(url, target), `${target.topic}: ${url}`).toBeTruthy();
+      expect(url).not.toMatch(/[{}]/);
+      expect(outdated(url, NOW)).toBe(false);
+    }
   }
+  expect(new Set(TARGETS.map((t) => t.topic)).size).toBe(TARGETS.length);
+});
+
+it("trusts a city's partner only on the pages we listed, and only for that city", () => {
+  const westminster = TARGETS.find((t) => t.city === "Westminster")!;
+  const [url] = westminster.partner!.urls;
+  expect(publisherFor(url!.replace(/\/$/, "#apply"), westminster)).toContain("for the City of Westminster");
+  expect(publisherFor(url!, TUSTIN)).toBeUndefined();
+  for (const other of ["/", "/local-grants/", "/city-of-westminster-tech-for-accessibility/more"]) {
+    expect(publisherFor(new URL(other, url).href, westminster)).toBeUndefined();
+  }
+});
+
+it("skips tax forms from past years", () => {
+  expect(outdated("https://www.irs.gov/pub/irs-prior/f8826--1992.pdf", NOW)).toBe(true);
+  expect(outdated("https://www.ftb.ca.gov/forms/2022/2022-3548.pdf", NOW)).toBe(true);
+  expect(outdated("https://www.ftb.ca.gov/forms/2029/2029-3548.pdf", NOW)).toBe(false);
 });
 
 describe("programsFor", () => {
@@ -161,6 +228,10 @@ describe("programsFor", () => {
     ]);
   });
 
+  it("asks the owner to check a program whose pages don't say it is open", () => {
+    expect(pick({}, { ...program, open_not_stated: true })[0]!.notes).toEqual(["Check whether it is still taking applications."]);
+  });
+
   it("doesn't hide a bigger business when the page has another way in", () => {
     const open = record({ max_employees: { ...found().max_employees!, only_test: false } });
     expect(pick({ employees: 12 }, open)[0]!.notes).toContain("Check whether your shop has 11 or fewer workers.");
@@ -169,7 +240,7 @@ describe("programsFor", () => {
 
 /** Fake providers: the search finds URL_A for Tustin only; `site` says what the pages and Claude return. */
 function setup(env: Record<string, string> = {}) {
-  const site = { text: TEXT as string | null, others: true, down: false, claudeDown: false, reply: [found()] };
+  const site = { text: TEXT as string | null, others: true, down: false, claudeDown: false, fail: [] as Error[], reply: [found()] };
   const prompts: string[] = [];
   const read: string[] = [];
   const tavilyTransport = {
@@ -196,6 +267,8 @@ function setup(env: Record<string, string> = {}) {
       if (site.claudeDown) throw new Error("[placeholder outage]");
       const prompt = JSON.stringify(params.messages);
       prompts.push(prompt);
+      const error = prompt.includes("City of Tustin") && site.fail.shift();
+      if (error) throw error;
       return toolReply("record_programs", { programs: prompt.includes("City of Tustin") ? site.reply : [] });
     },
   };
@@ -239,6 +312,29 @@ describe("refreshPrograms", () => {
     expect(listPrograms(ctx.db, undefined, new Date("2030-07-02T12:00:00Z"))).toHaveLength(0);
   });
 
+  it("asks once more when Claude's answer is garbled, and only then", async () => {
+    const garbled = () => new Error(`Unable to parse tool parameter JSON from model. JSON: ${"[placeholder]".repeat(100)}`);
+    const asked = (prompts: string[]) => prompts.filter((p) => p.includes("City of Tustin")).length;
+    for (const { fail, saved, calls } of [
+      { fail: [garbled()], saved: 1, calls: 2 },
+      { fail: [garbled(), garbled()], saved: 0, calls: 2 },
+      { fail: [new SpendCeilingError()], saved: 0, calls: 1 },
+      { fail: [new Error("[placeholder outage]")], saved: 0, calls: 1 },
+    ]) {
+      const { run, site, prompts } = setup();
+      site.fail = fail;
+      const report = await run();
+      expect(report.saved).toBe(saved);
+      expect(asked(prompts)).toBe(calls);
+      expect(report.failed).toHaveLength(saved ? 0 : 1);
+      for (const { error } of report.failed) expect(error.length).toBeLessThanOrEqual(300);
+    }
+    const { run, site, prompts } = setup();
+    site.fail = [new MissingKeyError("ANTHROPIC_API_KEY")];
+    await expect(run()).rejects.toThrow(MissingKeyError);
+    expect(asked(prompts)).toBe(1);
+  });
+
   it("shares a refresh that is already running, and queues one it doesn't cover", async () => {
     const { ctx, prompts } = setup();
     const full = refreshPrograms(ctx, { now: NOW });
@@ -261,6 +357,27 @@ describe("refreshPrograms", () => {
     const prompt = prompts.find((p) => p.includes("City of Tustin"))!;
     expect(prompt.match(/<\s*source/gi)).toHaveLength(1);
     expect(prompt.match(/<\s*\/\s*source/gi)).toHaveLength(1);
+  });
+
+  it("reads a partner's page only while it names the city", async () => {
+    const westminster = TARGETS.find((t) => t.city === "Westminster")!;
+    for (const [content, pagesRead] of [["[placeholder] for the City of Westminster", 1], ["[placeholder] for another city", 0]] as const) {
+      const { ctx } = setup();
+      ctx.tavily.extract = async (urls) =>
+        ({ results: urls.filter((u) => u === westminster.partner!.urls[0]).map((url) => ({ url, title: null, rawContent: content })), failedResults: [] }) as never;
+      const { topics } = await refreshPrograms(ctx, { now: NOW, city: "Westminster" });
+      expect(topics.find((t) => t.topic === westminster.topic)!.pagesRead).toBe(pagesRead);
+    }
+  });
+
+  it("clears the separate entry for CASp inspections and lawsuits that older runs stored", async () => {
+    const { run, ids, ctx } = setup();
+    await run();
+    const id = "how-a-casp-inspection-affects-damages-in-a-lawsuit";
+    ctx.db.prepare("INSERT INTO help_programs (id, topic, record, checked_at) VALUES (?, ?, ?, ?)")
+      .run(id, "How a CASp inspection affects damages in a lawsuit", JSON.stringify({ ...record(), id }), NOW.toISOString());
+    expect((await refreshPrograms(ctx, { now: NOW, city: "Tustin" })).removed).toEqual([id]);
+    expect(ids()).toEqual(["tustin--placeholder-grant"]);
   });
 
   it("removes programs whose topic we no longer look for", async () => {
