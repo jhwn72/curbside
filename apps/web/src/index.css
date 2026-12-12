@@ -24,6 +24,9 @@ body {
 
 a { color: var(--cs-ink); text-underline-offset: 3px; }
 
+/* Long words (translations, 125% text, narrow phones) wrap instead of pushing the layout wider. */
+:where(h1, h2, h3, h4, p, li, label, dt, dd, figcaption, blockquote) { overflow-wrap: break-word; }
+
 .cs-eyebrow {
   font-size: var(--cs-eyebrow); font-weight: 600; letter-spacing: .12em;
   text-transform: uppercase; color: var(--cs-ink-muted);

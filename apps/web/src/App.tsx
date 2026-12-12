@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { motion } from "motion/react";
+import { spring, startRoute } from "@/design/motion";
 import { BRAND } from "@curbside/shared";
 import { LOCALES, useI18n, type Locale } from "@/i18n";
 import { ToastProvider } from "@/components/ui";
@@ -18,7 +20,7 @@ const parseHash = () => {
     linkIssue: q.get("link") === "expired" ? ("expired" as const) : q.get("link") === "in_use" ? ("in_use" as const) : undefined,
   };
 };
-const routeFromHash = (): Route => parseHash().route;
+const routeFromHash = Object.assign((): Route => parseHash().route, { last: undefined as Route | undefined });
 
 type ProfileResponse = { profile: PartialProfile; email_confirmed: boolean };
 
@@ -45,8 +47,14 @@ export function App() {
   useEffect(() => {
     const on = () => {
       const h = parseHash();
-      setRoute(h.route);
-      setFlags({ confirmed: h.confirmed, linkIssue: h.linkIssue });
+      const apply = () => {
+        setRoute(h.route);
+        setFlags({ confirmed: h.confirmed, linkIssue: h.linkIssue });
+      };
+      // Page changes cross-fade with the View Transitions API (instant under reduced motion).
+      if (h.route !== routeFromHash.last) startRoute(apply);
+      else apply();
+      routeFromHash.last = h.route;
     };
     addEventListener("hashchange", on);
     return () => removeEventListener("hashchange", on);
@@ -66,11 +74,13 @@ export function App() {
       href={r === "map" ? "#/map" : "#/"}
       aria-current={route === r ? "page" : undefined}
       className={
-        "inline-flex min-h-11 items-center rounded-full px-4 text-chip font-medium no-underline transition-colors " +
-        (route === r ? "bg-ink text-card" : "text-ink hover:bg-fill-subtle")
+        "cs-focus-glow relative inline-flex min-h-11 items-center rounded-full px-4 text-chip font-medium whitespace-nowrap no-underline transition-colors duration-300 " +
+        (route === r ? "text-card" : "text-ink hover:bg-fill-subtle")
       }
     >
-      {label}
+      {/* The active pill slides between links (shared element, spring.shared). */}
+      {route === r && <motion.span layoutId="cs-nav-pill" transition={spring.shared} aria-hidden="true" className="absolute inset-0 rounded-full bg-ink" />}
+      <span className="relative">{label}</span>
     </a>
   );
 
@@ -79,12 +89,12 @@ export function App() {
       <a href="#main" className="sr-only-focusable fixed top-3 left-3 z-50 rounded-full bg-ink px-5 py-3 text-card">
         {t("app.skip")}
       </a>
-      <header className="cs-glass z-40 border-b border-hairline sm:sticky sm:top-0">
+      <header className="cs-glass z-40 border-b border-hairline shadow-[inset_0_-1px_0_rgba(255,255,255,.7)] sm:sticky sm:top-0">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 sm:px-6">
           <a href="#/" className="mr-auto text-[22px] font-semibold tracking-tight text-ink no-underline">
             {BRAND.name}
           </a>
-          <nav aria-label={t("nav.label")} className="order-last flex w-full gap-1 sm:order-none sm:w-auto">
+          <nav aria-label={t("nav.label")} className="order-last flex w-full gap-1 md:order-none md:w-auto">
             {navLink("profile", t("nav.profile"))}
             {navLink("map", t("nav.map"))}
           </nav>

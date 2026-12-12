@@ -143,7 +143,7 @@ export function Onboarding({
   return (
     <div className="relative isolate min-h-[calc(100vh-64px)]">
       <Backdrop />
-      <div className="mx-auto grid w-full max-w-[1360px] items-start gap-6 px-4 pt-6 pb-12 sm:px-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-8 lg:pt-12">
+      <div className="mx-auto grid w-full max-w-[1360px] grid-cols-[minmax(0,1fr)] items-start gap-6 px-4 pt-6 pb-12 sm:px-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-8 lg:pt-12">
         <GlassPanel as="section" kind="dialog" aria-labelledby={titleId} className="cs-pop flex flex-col gap-6 p-6 [transform-origin:50%_0%] sm:p-10 lg:sticky lg:top-24">
           <div className="flex flex-col gap-3">
             <Eyebrow>{BRAND.tagline}</Eyebrow>
@@ -245,7 +245,7 @@ export function Onboarding({
           {import.meta.env.DEV && recordingNames.length > 0 && <DevReplay onReplay={replay} />}
         </GlassPanel>
 
-        <div className="lg:pt-0">
+        <div className="min-w-0 lg:pt-0">
           <ProfileCard
             profile={profile}
             phase={phase}
