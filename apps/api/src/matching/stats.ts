@@ -28,8 +28,9 @@ export type Stat = { count: number; filter: MapFilter };
 export type HeaderStats = {
   window: { since: string; until: string; days: number };
   oc_last_12_months: Stat;
-  same_type: Stat & { business_type: BusinessType };
-  /** Absent when the business has no coordinates yet. */
+  /** Absent without a signed-in owner. */
+  same_type?: Stat & { business_type: BusinessType };
+  /** Absent without a signed-in owner, or when the business has no coordinates yet. */
   within_radius?: Stat & { miles: number };
 };
 
@@ -46,7 +47,8 @@ export function bboxAround(lat: number, lng: number, miles: number): [number, nu
   return [r(lng - dLng), r(lat - dLat), r(lng + dLng), r(lat + dLat)];
 }
 
-export function headerStats(db: DB, profile: BusinessProfile, now = new Date()): HeaderStats {
+/** `profile` undefined: signed-out caller, OC total only. */
+export function headerStats(db: DB, profile: BusinessProfile | undefined, now = new Date()): HeaderStats {
   const since = isoDateDaysBefore(now, STATS_WINDOW_DAYS);
   const until = now.toISOString().slice(0, 10);
   const rows = db
@@ -61,11 +63,12 @@ export function headerStats(db: DB, profile: BusinessProfile, now = new Date()):
   const stats: HeaderStats = {
     window: { since, until, days: STATS_WINDOW_DAYS },
     oc_last_12_months: { count: rows.length, filter: { since } },
-    same_type: {
-      business_type: profile.business_type,
-      count: rows.filter((r) => r.business_type === profile.business_type).length,
-      filter: { since, type: [profile.business_type] },
-    },
+  };
+  if (!profile) return stats;
+  stats.same_type = {
+    business_type: profile.business_type,
+    count: rows.filter((r) => r.business_type === profile.business_type).length,
+    filter: { since, type: [profile.business_type] },
   };
   if (profile.lat != null && profile.lng != null) {
     const me = { lat: profile.lat, lng: profile.lng };
