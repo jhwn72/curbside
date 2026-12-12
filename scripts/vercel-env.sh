@@ -18,7 +18,7 @@ envfile="${1:-$root/apps/api/.env}"
 command -v vercel >/dev/null || export PATH="$(npm prefix -g)/bin:$PATH"
 
 # Read one value from the .env file without sourcing it.
-get() { grep -E "^$1=" "$envfile" | tail -n 1 | cut -d= -f2- | sed -e 's/^["'\'']//' -e 's/["'\'']$//' | tr -d '\r'; }
+get() { { grep -E "^$1=" "$envfile" || true; } | tail -n 1 | cut -d= -f2- | sed -e 's/^["'\'']//' -e 's/["'\'']$//' | tr -d '\r'; }
 
 push() {
   local name="$1" val="$2"
