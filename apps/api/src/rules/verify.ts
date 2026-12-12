@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { MIN_RECORD_CONFIDENCE, type RuleChange } from "@curbside/shared";
+import { billIdOf, findBillId, isBill, isProposedBill, pacificDay, sessionIsOver, statusSource } from "./bills.js";
 import type { Page } from "./collect.js";
 import type { FoundChange, KnownRule } from "./extract.js";
 
@@ -28,27 +29,14 @@ export function printsDate(text: string, iso: string): boolean {
   ).test(text);
 }
 
-const pad = (n: number) => String(n).padStart(2, "0");
-const dayString = (d: Date) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
-
 /** The calendar decides between "passed" and "effective", not the model, so a stored rule moves on by itself. */
 export function statusOn(status: RuleChange["status"], effectiveDate: string | undefined, now: Date): RuleChange["status"] {
   if (!effectiveDate || (status !== "passed" && status !== "effective")) return status;
-  return effectiveDate > dayString(now) ? "passed" : "effective";
+  return effectiveDate > pacificDay(now) ? "passed" : "effective";
 }
 
-/**
- * The day California's current two-year session began. Sessions end on November 30 of even years
- * (state constitution, article IV, section 3), and bills that haven't passed by then are dead.
- */
-export function sessionStart(now: Date): string {
-  const year = now.getUTCFullYear();
-  return `${year % 2 === 0 && now.getUTCMonth() === 11 ? year : year - 2 + (year % 2)}-12-01`;
-}
-
-/** True for a California bill that was still only proposed when its session ended. `lastKnown` is the newest date we have for it. */
-export const isDeadBill = ({ kind, status, jurisdiction }: Pick<RuleChange, "kind" | "status" | "jurisdiction">, lastKnown: string, now: Date): boolean =>
-  kind === "bill" && status === "proposed" && jurisdiction === "california" && lastKnown < sessionStart(now);
+// Wording an owner must never see (brief 2), and links, which only ever come from sources.
+const UNWANTED = /https?:|www\.|\b(you|your business) (are|is) (in violation|breaking|violating)|\bwill be sued|\b(shakedown|scam|extortion|serial plaintiff)s?\b/i;
 
 /** Checks one finding against the pages it came from. Returns a record, or the reason it was dropped. */
 export function toRuleChange(found: FoundChange, pages: Page[], now: Date, monthsBack: number, known: KnownRule[] = []): RuleChange | { dropped: string } {
@@ -62,6 +50,7 @@ export function toRuleChange(found: FoundChange, pages: Page[], now: Date, month
   const cited = [...new Set(found.evidence.flatMap((e) => quoted(e) ?? []))];
   if (!cited.length) return { dropped: "no quote found in its source" };
   if (found.confidence < MIN_RECORD_CONFIDENCE) return { dropped: `low confidence (${found.confidence})` };
+  if (UNWANTED.test(`${found.title} ${found.summary_plain}`)) return { dropped: "wording that is not calm and neutral" };
   const identifier = normalize(found.identifier);
   if (!identifier || !pages.some((p) => normalize(p.text).includes(identifier))) return { dropped: "official name not found in the sources" };
 
@@ -72,12 +61,25 @@ export function toRuleChange(found: FoundChange, pages: Page[], now: Date, month
   const newest = [effective, lastAction].filter((d) => d !== undefined).sort().at(-1);
   if (found.status !== "program_open") {
     if (!newest) return { dropped: "no date printed in the sources, so it can't be shown as recent" };
-    if (newest < dayString(start)) return { dropped: `too old (${newest})` };
-    if (isDeadBill(found, newest, now)) return { dropped: `bill from a session that has ended (last action ${newest})` };
+    if (newest < pacificDay(start)) return { dropped: `too old (${newest})` };
   }
 
+  let sources: RuleChange["sources"] = cited.map(({ title, url, publisher, published_at }) => ({ title, url, publisher, ...(published_at && { published_at }) }));
+  const billId = isBill({ ...found, sources }) ? findBillId(identifier, { sources }, found.jurisdiction === "california" ? lastAction : undefined) : undefined;
+  if (isProposedBill({ ...found, sources })) {
+    if (!billId) return { dropped: "proposed bill with no known number and session, so its status can't be checked" };
+    if (sessionIsOver(billId, billId, now)) return { dropped: "bill from a session that has ended" };
+    sources = joinSources(sources, [statusSource(billId)]);
+  }
+
+  // The same bill is the same rule, however a page or the model names it.
+  const onFile = known.find((k) => {
+    const knownBill = billId && billIdOf(k);
+    return k.jurisdiction === found.jurisdiction && (knownBill ? knownBill === billId : k.id === found.known_id);
+  });
+  const name = billId ?? identifier.replace(/[^a-z0-9]/g, "");
   return {
-    id: known.find((k) => k.id === found.known_id && k.jurisdiction === found.jurisdiction)?.id ?? createHash("sha256").update(`${found.jurisdiction}|${identifier.replace(/[^a-z0-9]/g, "")}`).digest("hex").slice(0, 16),
+    id: onFile?.id ?? createHash("sha256").update(`${found.jurisdiction}|${name}`).digest("hex").slice(0, 16),
     title: found.title,
     jurisdiction: found.jurisdiction,
     kind: found.kind,
@@ -86,12 +88,18 @@ export function toRuleChange(found: FoundChange, pages: Page[], now: Date, month
     summary_plain: found.summary_plain,
     affects_business_types: found.affects_all_business_types || !found.affects_business_types.length ? "all" : [...new Set(found.affects_business_types)],
     affects_features: [...new Set(found.affects_features)],
-    sources: cited.map(({ title, url, publisher, published_at }) => ({ title, url, publisher, ...(published_at && { published_at }) })),
+    sources,
     confidence: found.confidence,
   };
 }
 
-/** Joins records for the same rule: the more confident one wins, and sources are combined. */
+/** The first list, then whatever the second adds. */
+export const joinSources = (a: RuleChange["sources"], b: RuleChange["sources"]) => [...a, ...b.filter((s) => !a.some((t) => t.url === s.url))];
+
+/** Once adopted, a rule doesn't go back to proposed: an old proposal page must not undo it. */
+export const undoesAdoption = (next: RuleChange, earlier: RuleChange) => next.status === "proposed" && earlier.status !== "proposed";
+
+/** Joins records for the same rule: an adopted one wins, then the more confident one, and sources are combined. */
 export function mergeChanges(records: RuleChange[]): RuleChange[] {
   const byId = new Map<string, RuleChange>();
   for (const record of records) {
@@ -100,9 +108,9 @@ export function mergeChanges(records: RuleChange[]): RuleChange[] {
       byId.set(record.id, record);
       continue;
     }
-    const [best, rest] = record.confidence > other.confidence ? [record, other] : [other, record];
-    const sources = [...best.sources, ...rest.sources.filter((s) => !best.sources.some((b) => b.url === s.url))];
-    byId.set(record.id, { ...best, sources });
+    const better = undoesAdoption(other, record) || (!undoesAdoption(record, other) && record.confidence > other.confidence);
+    const [best, rest] = better ? [record, other] : [other, record];
+    byId.set(record.id, { ...best, sources: joinSources(best.sources, rest.sources) });
   }
   return [...byId.values()];
 }

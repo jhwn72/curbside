@@ -1,6 +1,7 @@
 import type { RuleChange } from "@curbside/shared";
+import { billIdOf, billStatuses, isProposedBill } from "./bills.js";
 import { collectPages, pageKey, type Log, type Page, type Tavily } from "./collect.js";
-import { extractChanges, type Claude, type KnownRule } from "./extract.js";
+import { extractChanges, type Claude } from "./extract.js";
 import { searches } from "./sources.js";
 import { mergeChanges, toRuleChange } from "./verify.js";
 
@@ -8,7 +9,7 @@ export type RadarDeps = {
   tavily: Tavily;
   claude: Claude;
   /** Rules already stored, so a rule found again under another name keeps its id. */
-  known?: KnownRule[];
+  known?: RuleChange[];
   fetch?: typeof fetch;
   now?: Date;
   monthsBack?: number;
@@ -16,6 +17,8 @@ export type RadarDeps = {
 };
 export type RadarResult = {
   records: RuleChange[];
+  /** Ids of stored bills that are no longer confirmed as alive. */
+  gone: string[];
   dropped: { title: string; reason: string }[];
   topics: { topic: string; pages: number; found: number; error?: string }[];
 };
@@ -76,13 +79,22 @@ export async function runRuleRadar(deps: RadarDeps): Promise<RadarResult> {
   if (results.every((r) => "error" in r)) throw new Error(`Every topic failed. First: ${results[0]!.error}`);
 
   const merged = mergeChanges(results.flatMap((r) => r.records));
+  const bills = [...merged, ...stored].filter(isProposedBill);
+  const status = await billStatuses(tavily, bills.flatMap((b) => billIdOf(b) ?? []), log);
+  const statusOf = (rule: RuleChange) => status.get(billIdOf(rule) ?? "");
+
   const records: RuleChange[] = [];
   for (const record of merged) {
+    if (isProposedBill(record) && statusOf(record) !== "active") {
+      dropped.push({ title: record.title, reason: statusOf(record) ? "bill is no longer active" : "bill status could not be confirmed" });
+      continue;
+    }
     const dead = await Promise.all(record.sources.map((s) => isDead(s.url, get)));
     const sources = record.sources.filter((_, i) => !dead[i]);
     if (sources.length) records.push({ ...record, sources });
     else dropped.push({ title: record.title, reason: "every source link is dead" });
   }
   records.sort((a, b) => (b.effective_date ?? "").localeCompare(a.effective_date ?? ""));
-  return { records, dropped, topics: results.map(({ records: _, ...topic }) => topic) };
+  const gone = stored.filter((s) => isProposedBill(s) && statusOf(s) !== "active" && !records.some((r) => r.id === s.id)).map((s) => s.id);
+  return { records, gone, dropped, topics: results.map(({ records: _, ...topic }) => topic) };
 }
