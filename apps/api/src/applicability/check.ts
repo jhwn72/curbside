@@ -1,19 +1,73 @@
 // Checks on what Claude wrote, done in code (brief 5.2): the note must be about
-// this owner, must not use banned phrases, and may only keep a rule section
-// number that really is in the source it cites.
+// this owner in the owner's language, must not use banned phrases, and may only
+// have numbers that really are in the profile, the record or the source it cites.
+// Code can't judge whether a check without numbers follows from its source.
 import type { BusinessProfile } from "@curbside/shared";
-import { ownerQuotes, type Output } from "./prompt.js";
+import type { Source } from "../lib/sources.js";
+import type { ApplicabilityRequest } from "../matching/applicability.js";
+import { amounts, COUNTS, digits, isKnown } from "./numbers.js";
+import { bannedPhrases, clean, unknownFeatures, wrongLanguage } from "./phrases.js";
+import { ownerQuotes, profileText, recordText, type Output } from "./prompt.js";
 
-const BANNED =
-  /(?<![\p{L}\p{N}])(?:shakedowns?|scam(?:s|mers?|ming)?|extortion(?:ate|ists?)?|serial[\s-]+plaintiffs?|you(?:\s+a|')re\s+in\s+violation|you(?:\s+wi|')ll\s+be\s+sued)(?![\p{L}\p{N}])/giu;
+// Roomy: three short sentences are about 300 characters.
+const MAX_WHY = 700;
+const MAX_CHECK = 450;
 
-/** Reasons to reject the text, written for Claude to act on. Empty = fine. */
-export function findProblems(out: Output, profile: BusinessProfile): string[] {
+const WEB_ADDRESS = /https?:\/\/|www\.|(?<![\w@])[\w-]+(?:\.[\w-]+)*\.(?:com|net|org|gov|io|co|us|info|biz|app)(?![\w-])/gi;
+const PHONE = /(?<!\d)\(?\d{3}\)?[-. ]\d{3}[-. ]\d{4}(?!\d)/g;
+/** Section numbers: "§ 502", "Section 502.6", "11B-502", "28 CFR 36.302", "502.6". Not prices. */
+const SECTION =
+  /(?:§+|(?<!\p{L})(?:sections?|sec\.|secci[oó]n|mục|(?:civil|building|penal) code))\s*\d{2,}(?:\.\d+)*|\d+[A-Z]-\d+(?:\.\d+)*|\d+ (?:CFR|U\.?S\.?C\.?) (?:§+ ?)?\d+(?:\.\d+)*|第\s*\d{2,}(?:\.\d+)*\s*[条條]|(?<![\d.$,-])\d{3,4}\.\d{1,2}(?:\.\d+)*(?!\d)/giu;
+
+/** Reasons to reject the text, written for Claude to act on. Empty = fine. `sources` are in prompt order. */
+export function findProblems(out: Output, req: ApplicabilityRequest, sources: Source[]): string[] {
+  const { profile } = req;
+  const owner = profileText(profile);
+  const facts = `${owner}\n${recordText(req)}`;
+  const sourceText = (s?: Source) => (s ? `${s.title}\n${s.publisher}\n${s.content ?? ""}` : "");
+  const everything = [facts, ...sources.map(sourceText)].join("\n");
+  const texts = [out.why_it_matters, ...out.checks.map((c) => c.text)];
+  const all = clean([...texts, ...out.checks.map((c) => c.rule_ref ?? "")].join("\n"));
   const problems: string[] = [];
-  const all = [out.why_it_matters, ...out.checks.map((c) => c.text)].join("\n").replace(/’/g, "'");
-  const banned = [...new Set(all.match(BANNED)?.map((m) => m.toLowerCase()))];
-  if (banned.length) problems.push(`These phrases are not allowed: ${banned.map((b) => `"${b}"`).join(", ")}.`);
-  if (/https?:\/\/|www\./i.test(all)) problems.push("It contains a web address. Cite sources by number only.");
+  const list = (found: string[]) => [...new Set(found)].map((f) => `"${f}"`).join(", ");
+
+  const banned = bannedPhrases(all);
+  if (banned.length) problems.push(`These phrases are not allowed: ${list(banned)}.`);
+  // Naming a publisher ("ADA.gov") or the owner's own name is fine; links and made-up sites are not.
+  const known = everything.toLowerCase();
+  if (all.match(WEB_ADDRESS)?.some((m) => /^(?:http|www)/i.test(m) || !known.includes(m.toLowerCase()))) {
+    problems.push("It contains a web address. Cite sources by number only.");
+  }
+  const phones = all.match(PHONE)?.filter((m) => !everything.includes(m)) ?? [];
+  if (phones.length) problems.push(`These phone numbers are in no source: ${list(phones)}. Leave them out.`);
+  if (texts[0]!.length > MAX_WHY) problems.push("why_it_matters is too long. Write 1 to 3 short sentences.");
+  if (texts.slice(1).some((t) => t.length > MAX_CHECK)) problems.push("A check is too long. Write 1 or 2 short sentences.");
+  if ([...texts, texts.join("\n")].some((t) => wrongLanguage(t, profile.owner_language))) {
+    problems.push(`Write all of it in the language "${profile.owner_language}", except names and source titles.`);
+  }
+  const features = [...new Set(texts.flatMap((t) => unknownFeatures(t, profile, Object.values(profile.source_quotes).join("\n"))))];
+  if (features.length) {
+    problems.push(`The profile doesn't say the owner has ${features.join(" or ")}. Write "If you have ..." instead of "your ...".`);
+  }
+
+  const whyMade = unsupported(texts[0]!, everything, facts);
+  if (whyMade.length) problems.push(`why_it_matters has numbers that are not in the profile, record or sources: ${list(whyMade)}.`);
+  for (const [i, c] of out.checks.entries()) {
+    const source = sources[c.source_index - 1];
+    if (!source?.content) {
+      // Lawsuits' own sources never have text: only rule pages do, all of them official.
+      problems.push(`Check ${i + 1} cites source [${c.source_index}], which has no rule text. Cite a source that does.`);
+      continue;
+    }
+    const own = `${owner}\n${sourceText(source)}`;
+    const made = unsupported(c.text, own, own);
+    if (made.length) {
+      problems.push(
+        `Check ${i + 1} has numbers that are not in source [${c.source_index}]: ${list(made)}. ` +
+          "Cite the source that has them, copied exactly, or leave them out.",
+      );
+    }
+  }
   if (!mentionsProfile(out.why_it_matters, profile)) {
     problems.push(
       "why_it_matters does not name a specific fact from the profile. Use the business name, city, kind of business, " +
@@ -23,15 +77,39 @@ export function findProblems(out: Output, profile: BusinessProfile): string[] {
   return problems;
 }
 
+/**
+ * Measurements, amounts and section numbers in `text` that `support` doesn't have. Counts (spaces,
+ * seats) may also be a bare number in `bare`, because rule tables give those without the noun.
+ */
+function unsupported(text: string, support: string, bare: string): string[] {
+  const known = amounts(support);
+  const numbers = new Set(digits(bare).match(/\d+/g));
+  return [
+    ...amounts(clean(text))
+      .filter((a) => !isKnown(a, known))
+      .filter((a) => !(COUNTS.has(a.kind) && (a.value <= 1 || numbers.has(String(a.value)))) && !(a.kind === "percent" && a.value === 100))
+      .map((a) => a.raw),
+    ...(clean(text).match(SECTION) ?? []).filter((ref) => !ruleRefInText(ref, support)),
+  ];
+}
+
 /** True if every section number in `ref` appears in `text` as a whole number ("502.6" is not in "502.61"). */
 export function ruleRefInText(ref: string, text: string): boolean {
+  // California's code often reuses the ADA number, so the number alone doesn't prove it.
+  const california = /california|\bCBC\b|title 24|\b11B-/i;
+  if (ref.length > 120 || (california.test(ref) && !california.test(text))) return false;
   let numbers: string[] = ref.match(/(?:\d+[A-Z]-)?\d+(?:\.\d+)*(?:\([a-z0-9]+\))*/gi) ?? [];
   // "2010 ADA Standards 502.6": the year is part of the name, not a section.
   const sections = numbers.filter((n) => !/^(?:19|20)\d\d$/.test(n));
   if (sections.length) numbers = sections;
   return (
     numbers.length > 0 &&
-    numbers.every((n) => new RegExp(`(?<![\\w.-])${n.replace(/[.()]/g, "\\$&")}(?!\\w|\\.\\d)`, "i").test(text))
+    numbers.every((n) => {
+      const number = `(?<![\\w.-])${n.replace(/[.()]/g, "\\$&")}(?!\\w|\\.\\d)`;
+      // A short number is on every page ("24 inches"), so it must be labeled: "Title 24", "§ 51", "28 CFR".
+      const labeled = `(?:§|section|title|code|act)\\s*${number}|${number}\\s*(?:CFR|U\\.?S\\.?C)`;
+      return new RegExp(/^\d{1,2}$/.test(n) ? labeled : number, "i").test(text);
+    })
   );
 }
 
