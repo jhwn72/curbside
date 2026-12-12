@@ -256,11 +256,7 @@ export function Onboarding({
                 <>
                   {final?.followup_question && <Followup question={final.followup_question} onSend={sendFollowup} />}
                   {final?.lookup_available && profile.id && <Lookup profileId={profile.id} onProfile={setProfile} />}
-                  <EmailStep profileId={profile.business_type ? profile.id : undefined} linkIssue={linkIssue} />
-                  <Button variant="secondary" onClick={onShowMap} className="cs-rise self-start">
-                    {t("card.toMap")}
-                    <ArrowIcon />
-                  </Button>
+                  <EmailStep profileId={profile.business_type ? profile.id : undefined} linkIssue={linkIssue} onShowMap={onShowMap} />
                 </>
               )
             }
@@ -368,14 +364,6 @@ function GlobeIcon() {
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
       <circle cx="12" cy="12" r="9" />
       <path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z" />
-    </svg>
-  );
-}
-
-function ArrowIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M5 12h14M13 6l6 6-6 6" />
     </svg>
   );
 }

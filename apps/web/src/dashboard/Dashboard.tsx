@@ -20,12 +20,15 @@ import { useDashboard, type Load } from "./useDashboard";
 export function Dashboard({
   profile,
   restored = true,
+  emailConfirmed = true,
   welcome = false,
   onWelcomed,
 }: {
   profile: PartialProfile;
   /** False until the app has asked the API for a saved profile. */
   restored?: boolean;
+  /** False when the owner skipped the email step: alerts stay off until they confirm. */
+  emailConfirmed?: boolean;
   /** Just confirmed the email: show the first alert. */
   welcome?: boolean;
   onWelcomed?: () => void;
@@ -150,6 +153,21 @@ export function Dashboard({
 
       {/* Right: the first alert, then the side panel. */}
       <div className="relative z-10 flex flex-col gap-5 lg:absolute lg:top-5 lg:right-5 lg:bottom-5 lg:w-[420px] lg:overflow-y-auto lg:p-1">
+        {hasProfile && restored && !emailConfirmed && (
+          // Calm, not a warning: alerts are simply off until the owner adds an email (Clear Day "Landing action" pair).
+          <GlassPanel strong className="cs-pop flex flex-col gap-3 px-6 py-5">
+            <p className="flex items-center gap-3 text-body font-medium text-ink">
+              <span aria-hidden="true" className="size-2.5 flex-none rounded-full bg-older" />
+              {t("map.confirmEmail")}
+            </p>
+            <a
+              href="#/"
+              className="cs-gel cs-focus-glow inline-flex min-h-11 items-center self-start rounded-full bg-ink px-5 text-chip font-medium text-card no-underline"
+            >
+              {t("map.confirmEmailLink")}
+            </a>
+          </GlassPanel>
+        )}
         {d.inboxOpen && <InboxPreview near={near} canShow={d.canShow} onShowRecord={d.showRecord} onClose={d.closeInbox} />}
         <SidePanel
           signedIn={hasProfile}

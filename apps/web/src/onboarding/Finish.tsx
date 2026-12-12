@@ -97,7 +97,16 @@ function SuggestionRow({ s, onDecide }: { s: Suggestion; onDecide: (accept: bool
 /** Why the owner is back here from a magic link: it expired or was used, or its address is on another profile. */
 export type LinkIssue = "expired" | "in_use";
 
-export function EmailStep({ profileId, linkIssue }: { profileId?: string; linkIssue?: LinkIssue }) {
+export function EmailStep({
+  profileId,
+  linkIssue,
+  onShowMap,
+}: {
+  profileId?: string;
+  linkIssue?: LinkIssue;
+  /** Go to the map without confirming email (alerts stay off until they do). */
+  onShowMap?: () => void;
+}) {
   const { t } = useI18n();
   const titleId = useId();
   const hintId = useId();
@@ -108,6 +117,20 @@ export function EmailStep({ profileId, linkIssue }: { profileId?: string; linkIs
   const submit = () => request(email, { instant, weekly });
 
   const answer = typeof state === "object" ? state : null;
+  // Clear Day "Landing action": one ink-filled primary, the secondary is an underlined ink link beside it.
+  // Before the email is sent it is "Skip for now"; after, it is simply the way to the map.
+  const toMap = onShowMap && (
+    <button
+      type="button"
+      onClick={onShowMap}
+      className="cs-focus-glow inline-flex min-h-11 items-center gap-2 rounded-full px-1 text-button font-medium text-ink underline decoration-1 underline-offset-4 hover:decoration-2"
+    >
+      {t(answer?.status === "sent" ? "card.toMap" : "onb.skipToMap")}
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M5 12h14M13 6l6 6-6 6" />
+      </svg>
+    </button>
+  );
   const message: MessageKey | null =
     state === "invalid" ? "email.invalid"
     : state === "error" || answer?.status === "failed" ? "email.failed"
@@ -148,6 +171,7 @@ export function EmailStep({ profileId, linkIssue }: { profileId?: string; linkIs
           </Field>
           <Switch label={t("email.instant")} hint={t("email.instantHint")} checked={instant} onChange={setInstant} />
           <Switch label={t("email.weekly")} hint={t("email.weeklyHint")} checked={weekly} onChange={setWeekly} />
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <LoadingButton
             type="submit"
             state={state === "busy" ? "busy" : answer?.status === "sent" ? "done" : "idle"}
@@ -155,10 +179,12 @@ export function EmailStep({ profileId, linkIssue }: { profileId?: string; linkIs
             busyLabel={t("email.sending")}
             doneLabel={t("email.sentLabel")}
             disabled={state === "busy"}
-            className="self-start"
           />
+          {toMap}
+          </div>
         </form>
       )}
+      {!profileId && toMap && <div className="self-start">{toMap}</div>}
       <div aria-live="polite" className="flex flex-col gap-3">
         {message && <p className="text-body text-ink">{t(message)}</p>}
         {answer?.status === "sent" && <StateCard tone="you" title={t("email.sentLabel")}>{t("email.sent", { email: sentTo })}</StateCard>}

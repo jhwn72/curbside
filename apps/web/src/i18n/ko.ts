@@ -45,6 +45,7 @@ export const ko: Messages = {
   "card.followup.label": "간단한 질문 하나",
   "card.followup.send": "답변 보내기",
   "card.toMap": "내 주변 소송 보기",
+  "onb.skipToMap": "지금은 건너뛰고 지도 보기",
   "toast.saved": "프로필에 저장했습니다.",
   "toast.close": "메시지 닫기",
 
@@ -227,6 +228,8 @@ export const ko: Messages = {
   "email.dev.hint": "이메일 서비스가 설정되지 않아 링크가 서버 보낼편지함에 남아 있습니다. 이메일에 들어갈 링크와 같습니다.",
   "email.dev.open": "확인 링크 열기",
   "map.noCoords": "아직 주소를 지도에 표시하지 못했습니다. 프로필의 주소를 확인하세요.",
+  "map.confirmEmail": "이메일을 확인하기 전까지 알림이 꺼져 있습니다.",
+  "map.confirmEmailLink": "이메일 추가",
   "filters.radiusApprox": "출처에 도시 이름만 있는 소송은 정확한 위치를 알 수 없어 여기서 제외됩니다.",
   "checklist.suits": "비슷한 업체 대상 소송 {n}건에서 언급됨",
   "checklist.quote": "소송 내용: “{quote}”",

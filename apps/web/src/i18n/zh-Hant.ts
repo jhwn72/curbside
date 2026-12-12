@@ -45,6 +45,7 @@ export const zhHant: Messages = {
   "card.followup.label": "一個小問題",
   "card.followup.send": "送出回答",
   "card.toMap": "查看我附近的訴訟",
+  "onb.skipToMap": "暫時略過，查看我的地圖",
   "toast.saved": "已儲存到您的資料。",
   "toast.close": "關閉訊息",
 
@@ -227,6 +228,8 @@ export const zhHant: Messages = {
   "email.dev.hint": "沒有設定郵件服務，所以連結留在伺服器的寄件匣裡。這就是郵件裡會附上的連結。",
   "email.dev.open": "打開確認連結",
   "map.noCoords": "暫時無法在地圖上標出您的地址。請檢查資料中的地址。",
+  "map.confirmEmail": "確認電子郵件之前，提醒處於關閉狀態。",
+  "map.confirmEmailLink": "新增我的電子郵件",
   "filters.radiusApprox": "來源只寫了城市的訴訟不計入這裡，因為不知道確切位置。",
   "checklist.suits": "在 {n} 起針對類似商家的訴訟中被提到",
   "checklist.quote": "一起訴訟寫道：「{quote}」",
