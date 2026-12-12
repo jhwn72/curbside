@@ -30,3 +30,7 @@ Keys live only in `apps/api/.env` (gitignored). Add new variable names to `apps/
 ## Product rules that apply to all code
 
 From the brief, section 2: real records only (no invented lawsuits, rules or fix costs, not even in fixtures or tests that ship as data); every URL comes from a source, never from model output; information, not legal advice; calm, plain language in the owner's language; never "shakedown", "scam", "extortion" or "serial plaintiff".
+
+## Design
+
+Anything visual (web UI or email) uses the Curbside design system: `apps/web/DESIGN.md` and `apps/web/src/design/tokens.css`, built on Clear Day (`archive/scout/design/`). Don't introduce new colors, fonts or decorative styles; emails use the email-safe subset in docs/JERRY.md.
