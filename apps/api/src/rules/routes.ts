@@ -2,23 +2,20 @@
 // GET  /v1/rules?relevant=1            only those that matter to the signed-in business
 // POST /v1/admin/refresh?job=rules     run the radar now (admin token)
 // start(): runs the radar daily unless RADAR_SCHEDULE=0.
-import { BusinessProfileSchema, RuleChangeSchema, type BusinessProfile } from "@curbside/shared";
+import { RuleChangeSchema, type BusinessProfile } from "@curbside/shared";
 import { Hono, type Context } from "hono";
 import { z } from "zod";
 import { requireAdmin, sendJson, validate } from "../lib/http.js";
 import { defineModule, type AppEnv } from "../modules.js";
+import { loadBusiness } from "../matching/records.js";
+import { sessionProfileId } from "../onboarding/session.js";
 import { listRules, refreshIsDue, refreshRules, rulesFor } from "./store.js";
 
-/**
- * Whose rules to show. Swap this for the magic-link session when it lands.
- * Until then ?business_id= works outside production only.
- */
+/** The signed-in owner's profile. Outside production ?business_id= works too, for testing. */
 function ownerProfile(c: Context<AppEnv>): BusinessProfile | undefined {
   const { db, env } = c.get("ctx");
-  const id = c.req.query("business_id");
-  if (!id || env.NODE_ENV === "production") return undefined;
-  const row = db.prepare("SELECT profile FROM businesses WHERE id = ?").get(id) as { profile: string } | undefined;
-  return row && BusinessProfileSchema.parse(JSON.parse(row.profile));
+  const id = sessionProfileId(c) ?? (env.NODE_ENV === "production" ? undefined : c.req.query("business_id"));
+  return id ? loadBusiness(db, id) : undefined;
 }
 
 const router = new Hono<AppEnv>()
