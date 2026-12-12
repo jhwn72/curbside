@@ -11,7 +11,7 @@ Spec: [docs/BRIEF.md](docs/BRIEF.md).
 
 ## Quick start: offline, no keys
 
-Everything below runs on recorded real responses (fixture mode) with no network calls to Claude, Tavily, CourtListener or the geocoder.
+Everything below runs on recorded real responses (fixture mode) with no network calls to Claude, Tavily, CourtListener or the geocoder. Only the map's background tiles (OpenFreeMap) load from the internet, in the browser; without a connection the lawsuits and your business still show on a blank map.
 
 ```bash
 git clone https://github.com/jhwn72/curbside.git && cd curbside
