@@ -1,0 +1,93 @@
+import { useEffect, useState } from "react";
+import { BRAND } from "@curbside/shared";
+import { LOCALES, useI18n, type Locale } from "@/i18n";
+import { ToastProvider } from "@/components/ui";
+import { Onboarding } from "@/onboarding/Onboarding";
+import type { PartialProfile } from "@/onboarding/extract";
+import { Dashboard } from "@/dashboard/Dashboard";
+
+type Route = "profile" | "map";
+const routeFromHash = (): Route => (location.hash === "#/map" ? "map" : "profile");
+
+export function App() {
+  const { t, locale, setLocale } = useI18n();
+  const [route, setRoute] = useState<Route>(routeFromHash);
+  const [profile, setProfile] = useState<PartialProfile>({});
+
+  useEffect(() => {
+    const on = () => setRoute(routeFromHash());
+    addEventListener("hashchange", on);
+    return () => removeEventListener("hashchange", on);
+  }, []);
+
+  useEffect(() => {
+    document.getElementById("main")?.focus({ preventScroll: true });
+  }, [route]);
+
+  const go = (r: Route) => {
+    location.hash = r === "map" ? "#/map" : "#/";
+  };
+
+  const navLink = (r: Route, label: string) => (
+    <a
+      href={r === "map" ? "#/map" : "#/"}
+      aria-current={route === r ? "page" : undefined}
+      className={
+        "inline-flex min-h-11 items-center rounded-full px-4 text-chip font-medium no-underline transition-colors " +
+        (route === r ? "bg-ink text-card" : "text-ink hover:bg-fill-subtle")
+      }
+    >
+      {label}
+    </a>
+  );
+
+  return (
+    <ToastProvider closeLabel={t("toast.close")}>
+      <a href="#main" className="sr-only-focusable fixed top-3 left-3 z-50 rounded-full bg-ink px-5 py-3 text-card">
+        {t("app.skip")}
+      </a>
+      <header className="cs-glass sticky top-0 z-40 border-b border-hairline">
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 sm:px-6">
+          <a href="#/" className="mr-auto text-[22px] font-semibold tracking-tight text-ink no-underline">
+            {BRAND.name}
+          </a>
+          <nav aria-label={t("nav.label")} className="flex gap-1">
+            {navLink("profile", t("nav.profile"))}
+            {navLink("map", t("nav.map"))}
+          </nav>
+          <label className="flex items-center gap-2 text-[15px] text-ink-soft">
+            <span className="sr-only">{t("ui.language")}</span>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z" />
+            </svg>
+            <select
+              value={locale}
+              onChange={(e) => setLocale(e.target.value as Locale)}
+              className="min-h-11 rounded-full border border-line bg-card px-3 text-[16px] text-ink"
+            >
+              {LOCALES.map((l) => (
+                <option key={l.code} value={l.code} lang={l.code}>
+                  {l.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      </header>
+
+      <main id="main" tabIndex={-1} className="outline-none">
+        {route === "profile" ? (
+          <Onboarding profile={profile} setProfile={setProfile} onShowMap={() => go("map")} />
+        ) : (
+          <Dashboard profile={profile} />
+        )}
+      </main>
+
+      <footer className="mx-auto max-w-[1600px] px-4 pt-4 pb-10 text-[15px] leading-relaxed text-ink-soft sm:px-6">
+        <p>{t("footer.legal")}</p>
+        <p className="mt-1 text-ink-muted">{t("footer.map")}</p>
+      </footer>
+    </ToastProvider>
+  );
+}
