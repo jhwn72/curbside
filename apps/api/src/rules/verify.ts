@@ -10,6 +10,12 @@ const normalize = (s: string) =>
   s.normalize("NFKC").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-")
     .replace(/[*_#|>\\`]/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
 
+/** True when the page really contains the quote. Very short quotes prove nothing, so they don't count. */
+export function hasQuote(pageText: string, quote: string): boolean {
+  const text = normalize(quote);
+  return text.length >= 12 && normalize(pageText).includes(text);
+}
+
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 
 /** True when the text prints this exact day, as "January 1, 2026", "1 Jan 2026", "1/1/2026", "01-01-26" or ISO. */
@@ -31,8 +37,7 @@ const dayString = (d: Date) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)
 export function toRuleChange(found: FoundChange, pages: Page[], now: Date, monthsBack: number): RuleChange | { dropped: string } {
   const quoted = ({ source, quote }: { source: number; quote: string }) => {
     const page = pages[source - 1];
-    const text = normalize(quote);
-    return page && text.length >= 12 && normalize(page.text).includes(text) ? page : undefined;
+    return page && hasQuote(page.text, quote) ? page : undefined;
   };
   const datePrinted = (date: string | null, proof: FoundChange["effective_date_quote"]) =>
     date && proof && quoted(proof) && printsDate(normalize(proof.quote), date) ? date : undefined;
