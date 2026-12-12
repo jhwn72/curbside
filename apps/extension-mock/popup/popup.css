@@ -1,0 +1,21 @@
+/* Toolbar popup: the ring, status for this tab, what Scout checked, family contact, larger text. */
+body { width: 380px; }
+.pop { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+.status { padding: 20px; display: flex; flex-direction: column; gap: 12px; animation: scout-rise .36s var(--scout-ease) both; }
+.status .head { display: flex; align-items: center; gap: 12px; }
+.status h1 { margin: 0; font-size: var(--f20); font-weight: 500; line-height: 1.3; }
+.status .sub { margin: 0; font-size: var(--f16); line-height: 1.5; color: var(--scout-ink-soft); }
+.status .pill svg { flex: none; }
+.block { padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; }
+.checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.checks li { display: flex; gap: 10px; align-items: flex-start; font-size: var(--f16); line-height: 1.45; }
+.checks li svg { flex: none; margin-top: 2px; color: #1d7a3a; }
+.family { display: flex; align-items: center; gap: 12px; }
+.avatar { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; background: rgba(245,165,36,.2); color: var(--scout-look-text); font-weight: 600; font-size: 17px; }
+.who { flex: 1; display: flex; flex-direction: column; font-size: var(--f16); line-height: 1.3; }
+.who span { color: var(--scout-ink-muted); font-size: var(--f15); }
+.row-setting { flex-direction: row; align-items: center; justify-content: space-between; }
+.row-setting .lbl { font-size: var(--f17); font-weight: 500; }
+.foot { display: flex; align-items: center; gap: 12px; padding: 4px 8px 4px; }
+.foot .note { flex: 1; margin: 0; font-size: 14px; line-height: 1.4; color: var(--scout-ink-muted); }
+.sent { font-size: var(--f15); color: #1d7a3a; font-weight: 500; }

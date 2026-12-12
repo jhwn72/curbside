@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scout settings</title>
+<link rel="stylesheet" href="../shared/scout.css">
+<link rel="stylesheet" href="options.css">
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <span class="ring" style="width:48px;height:48px" aria-hidden="true"></span>
+    <div>
+      <p class="eyebrow">Scout</p>
+      <h1>Settings</h1>
+    </div>
+    <span class="saved" id="saved" role="status" aria-live="polite"></span>
+  </header>
+
+  <section class="card set" aria-labelledby="t-big">
+    <div class="row">
+      <div class="txt"><h2 id="t-big">Larger text</h2><p>Makes everything Scout shows a quarter bigger.</p></div>
+      <button type="button" class="switch" id="big" role="switch" aria-checked="false" aria-labelledby="t-big"></button>
+    </div>
+    <p class="preview" id="preview">This website was created <b>9 days ago</b>.</p>
+  </section>
+
+  <section class="card set" aria-labelledby="t-voice">
+    <div class="txt"><h2 id="t-voice">Read-aloud voice speed</h2><p>How fast Scout reads when you tap "Read this to me".</p></div>
+    <div class="row wrap-row">
+      <div class="seg" role="radiogroup" aria-labelledby="t-voice" id="rate">
+        <button type="button" role="radio" data-rate="0.75" aria-checked="false">Slower</button>
+        <button type="button" role="radio" data-rate="0.9" aria-checked="true">Normal</button>
+        <button type="button" role="radio" data-rate="1.1" aria-checked="false">Faster</button>
+      </div>
+      <button type="button" class="btn raised gel" id="try">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
+        Try it
+      </button>
+    </div>
+  </section>
+
+  <section class="card set" aria-labelledby="t-family">
+    <div class="txt"><h2 id="t-family">Family contact</h2><p>When you tap "Ask <span class="fam-name">Sarah</span> first", Scout sends this person a text about the page.</p></div>
+    <div class="fields">
+      <label class="field"><span>Name</span><input id="fname" type="text" autocomplete="off" value="Sarah"></label>
+      <label class="field"><span>How you know them</span><input id="frel" type="text" autocomplete="off" value="Daughter"></label>
+    </div>
+    <p class="hint">This is a mock: no texts are sent.</p>
+  </section>
+
+  <section class="card set" aria-labelledby="t-motion">
+    <div class="row">
+      <div class="txt"><h2 id="t-motion">Less motion</h2><p>Scout's cards fade in instead of moving, and the ring stays still. Scout also follows your computer's own setting.</p></div>
+      <button type="button" class="switch" id="rm" role="switch" aria-checked="false" aria-labelledby="t-motion"></button>
+    </div>
+  </section>
+
+  <p class="foot">Scout UI mock · canned findings · no network calls</p>
+</main>
+<script src="../mock-data.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

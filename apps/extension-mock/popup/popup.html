@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scout</title>
+<link rel="stylesheet" href="../shared/scout.css">
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<main class="pop">
+  <section class="card status" aria-live="polite">
+    <div class="head">
+      <span class="ring" id="ring" style="width:34px;height:34px" aria-hidden="true"></span>
+      <h1 id="title">Checking this page…</h1>
+    </div>
+    <div id="pill"></div>
+    <p id="sub" class="sub"></p>
+  </section>
+
+  <section class="card block" aria-labelledby="checked-h">
+    <h2 class="eyebrow" id="checked-h">What Scout checked</h2>
+    <ul id="checks" class="checks"></ul>
+  </section>
+
+  <section class="card block" aria-labelledby="family-h">
+    <h2 class="eyebrow" id="family-h">Family contact</h2>
+    <div class="family">
+      <span class="avatar" id="initial" aria-hidden="true">S</span>
+      <span class="who"><b id="fname">Sarah</b><span id="frel">Daughter</span></span>
+      <button type="button" class="btn raised gel" id="ask">Ask Sarah</button>
+    </div>
+  </section>
+
+  <section class="card block row-setting">
+    <span class="lbl" id="big-l">Larger text</span>
+    <button type="button" class="switch" id="big" role="switch" aria-checked="false" aria-labelledby="big-l"></button>
+  </section>
+
+  <footer class="foot">
+    <p class="note" id="weekly"></p>
+    <button type="button" class="btn gel" id="settings">Settings</button>
+  </footer>
+</main>
+<script src="../mock-data.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

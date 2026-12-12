@@ -1,0 +1,80 @@
+/* Scout UI mock: styles for the toolbar popup and options page.
+   Token values copied from design/tokens.css (Clear Day v1.0). */
+:root {
+  --scout-ground: #F3EEE6; --scout-card: #FFFBF5;
+  --scout-glass: rgba(255, 251, 245, .86); --scout-glass-strong: rgba(255, 251, 245, .92);
+  --scout-hairline: rgba(31, 41, 51, .10); --scout-fill-subtle: rgba(31, 41, 51, .06);
+  --scout-ink: #1F2933; --scout-ink-soft: #46515B; --scout-ink-muted: #5B6670;
+  --scout-look: #F5A524; --scout-look-text: #8A5300;
+  --scout-serious: #D9480F; --scout-serious-text: #B8400D; --scout-serious-tint: rgba(217, 72, 15, .12);
+  --scout-stop: #B42318;
+  --scout-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Segoe UI", sans-serif;
+  --scout-text-scale: 1;
+  --scout-title: calc(32px * var(--scout-text-scale));
+  --scout-body: calc(20px * var(--scout-text-scale));
+  --scout-chip: calc(16px * var(--scout-text-scale));
+  --scout-button: calc(20px * var(--scout-text-scale));
+  --scout-eyebrow: 15px;
+  --f15: calc(15px * var(--scout-text-scale)); --f16: calc(16px * var(--scout-text-scale));
+  --f17: calc(17px * var(--scout-text-scale)); --f18: calc(18px * var(--scout-text-scale));
+  --f20: calc(20px * var(--scout-text-scale));
+  --scout-r-dialog: 38px; --scout-r-card: 28px; --scout-r-banner: 24px; --scout-r-toast: 22px; --scout-r-sheet: 18px; --scout-r-pill: 999px;
+  --scout-focus: 3px solid var(--scout-look);
+  --scout-shadow-card: inset 0 1px 0 #fff, 0 10px 30px rgba(60, 40, 20, .08);
+  --scout-shadow-raised: inset 0 1px 0 #fff, 0 4px 14px rgba(60, 40, 20, .14);
+  --scout-ease: cubic-bezier(.2, .6, .2, 1); --scout-gel: cubic-bezier(.34, 1.6, .64, 1);
+  --scout-ring-lap: 6.5s;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: var(--scout-font); color: var(--scout-ink); background: var(--scout-ground); -webkit-font-smoothing: antialiased; line-height: 1.45; }
+b, strong { font-weight: 600; }
+button, input, select { font: inherit; color: inherit; }
+:where(button, a, [role="button"], input, select, label):focus-visible { outline: var(--scout-focus); outline-offset: 3px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ring */
+.ring { position: relative; display: inline-block; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--scout-hairline); }
+.ring::before, .ring::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; padding: 2.5px;
+  background: conic-gradient(from 0deg, transparent 0 58%, rgba(255,45,35,.6) 66%, #F5A524 71%, #FFD08A 79%, rgba(45,90,255,.55) 84%, transparent 90%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: scout-spin var(--scout-ring-lap) linear infinite;
+}
+.ring::after { filter: blur(6px); opacity: .55; background: conic-gradient(from 0deg, transparent 0 60%, rgba(255,170,95,.95) 74%, transparent 88%); }
+@keyframes scout-spin { to { transform: rotate(360deg); } }
+@keyframes scout-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes scout-fade { from { opacity: 0; } }
+
+.card { border-radius: var(--scout-r-card); background: var(--scout-glass-strong); box-shadow: var(--scout-shadow-card); }
+.eyebrow { margin: 0; font-size: var(--scout-eyebrow); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--scout-ink-muted); }
+.pill { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: var(--scout-r-pill); font-size: var(--f16); font-weight: 600; white-space: nowrap; }
+.pill.look { background: rgba(245,165,36,.2); color: var(--scout-look-text); }
+.pill.serious { background: var(--scout-serious-tint); color: var(--scout-serious-text); }
+.pill.stop { background: rgba(180,35,24,.11); color: var(--scout-stop); }
+.pill.ok { background: rgba(29,122,58,.1); color: #1d7a3a; }
+.gel { transition: transform .35s var(--scout-gel), background .2s; cursor: pointer; }
+.gel:hover { transform: scale(1.03); }
+.gel:active { transform: scale(.96, .92); transition-duration: .12s; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: var(--scout-r-pill); border: 0; background: var(--scout-fill-subtle); font-size: var(--f16); font-weight: 500; color: var(--scout-ink); text-decoration: none; }
+.btn:hover { background: rgba(31,41,51,.1); }
+.btn.raised { background: #fff; box-shadow: 0 1px 3px rgba(60,40,20,.15); }
+
+/* switch (GlassSwitch look) */
+.switch { position: relative; flex: none; width: 52px; height: 32px; border-radius: var(--scout-r-pill); border: 0; padding: 0; background: rgba(31,41,51,.15); cursor: pointer; transition: background .2s; }
+.switch::after { content: ""; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform .3s var(--scout-gel); }
+.switch[aria-checked="true"] { background: var(--scout-look); }
+.switch[aria-checked="true"]::after { transform: translateX(20px); }
+
+/* segmented choice (Select) */
+.seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: var(--scout-r-pill); background: var(--scout-fill-subtle); }
+.seg button { min-height: 44px; padding: 0 18px; border-radius: var(--scout-r-pill); border: 0; background: transparent; font-size: var(--f16); font-weight: 500; cursor: pointer; }
+.seg button[aria-checked="true"] { background: #fff; box-shadow: 0 1px 3px rgba(60,40,20,.15); }
+
+.rm .ring::before, .rm .ring::after { animation: none; }
+.rm .gel, .rm .gel:hover, .rm .gel:active { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ring::before, .ring::after { animation: none; }
+  .gel, .gel:hover, .gel:active { transform: none; }
+}

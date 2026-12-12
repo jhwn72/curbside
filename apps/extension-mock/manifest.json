@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "Scout (UI mock)",
+  "short_name": "Scout",
+  "version": "0.1.0",
+  "description": "Clickable UI mock of Scout on the demo sandbox. Canned findings, no network calls.",
+  "icons": {
+    "16": "icons/ring-16.png",
+    "32": "icons/ring-32.png",
+    "48": "icons/ring-48.png",
+    "128": "icons/ring-128.png"
+  },
+  "action": {
+    "default_title": "Scout",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/ring-16.png",
+      "32": "icons/ring-32.png"
+    }
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": ["storage"],
+  "host_permissions": ["http://localhost:4300/*"],
+  "content_scripts": [
+    {
+      "matches": ["http://localhost:4300/*"],
+      "js": [
+        "mock-data.js",
+        "content/styles.js",
+        "content/core.js",
+        "content/warning.js",
+        "content/feed.js",
+        "content/article.js",
+        "content/product.js",
+        "content/checkout.js",
+        "content/stop.js",
+        "content/main.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
