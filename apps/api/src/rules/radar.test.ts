@@ -4,7 +4,7 @@ import { BusinessProfileSchema } from "@curbside/shared";
 import { test } from "vitest";
 import { testContext } from "../../test/helpers.js";
 import { createApp } from "../app.js";
-import type { Page } from "./collect.js";
+import { cleanUrl, pageTitle, type Page } from "./collect.js";
 import type { FoundChange } from "./extract.js";
 import { runRuleRadar } from "./radar.js";
 import rulesModule from "./routes.js";
@@ -18,6 +18,7 @@ const page: Page = {
   text: "**[Placeholder Rule 1]** is a [placeholder sentence] on the page. It takes effect January 1, 2027.",
 };
 const found: FoundChange = {
+  known_id: null,
   title: "[title]", identifier: "[Placeholder Rule 1]", jurisdiction: "california", kind: "guidance", status: "effective",
   effective_date: "2027-01-01", effective_date_quote: { source: 1, quote: "It takes effect January 1, 2027." },
   latest_action_date: null, latest_action_quote: null, summary_plain: "[summary]",
@@ -62,6 +63,22 @@ test("the same rule from two pages becomes one record with both sources", () => 
   const merged = mergeChanges([a, b, a]);
   assert.equal(merged.length, 1);
   assert.equal(merged[0]!.sources.length, 2);
+});
+
+test("a rule on file keeps its id under a new name, but only in the same place", () => {
+  const known = [{ id: "on-file", title: "[earlier title]", jurisdiction: "california" }];
+  const id = (changes: Partial<FoundChange>) => (toRuleChange({ ...found, ...changes }, [page], now, 24, known) as { id: string }).id;
+  assert.equal(id({ known_id: "on-file" }), "on-file");
+  assert.equal(id({ known_id: "made-up" }), id({}));
+  assert.notEqual(id({ known_id: "on-file", jurisdiction: "Irvine" }), "on-file");
+});
+
+test("links and titles are tidied without changing which page they lead to", () => {
+  assert.equal(cleanUrl("https://www.dgs.ca.gov/placeholder?search=a+b"), "https://www.dgs.ca.gov/placeholder");
+  assert.equal(cleanUrl("https://www.ada.gov/placeholder?id=7"), "https://www.ada.gov/placeholder?id=7");
+  const pdf = "https://www.yorbalindaca.gov/DocumentCenter/View/1/Placeholder-Document-PDF";
+  assert.equal(pageTitle(pdf, pdf), "Placeholder Document");
+  assert.equal(pageTitle("[page title]", pdf), "[page title]");
 });
 
 test("only official sites count, including lookalikes", () => {

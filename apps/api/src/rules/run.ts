@@ -21,7 +21,7 @@ console.log(`\nRULE CHANGES (${records.length}: ${added} new, ${updated} already
 for (const r of records) {
   const affects = r.affects_business_types === "all" ? "all businesses" : r.affects_business_types.join(", ");
   console.log(`\n* ${r.title}
-  ${r.status === "proposed" ? "Proposed, not law yet" : r.status} | ${r.jurisdiction} | ${r.kind} | effective ${r.effective_date ?? "date not in source"} | confidence ${r.confidence}
+  ${r.status === "proposed" ? "Proposed, not law yet" : r.status} | ${r.jurisdiction} | ${r.kind} | ${r.status === "proposed" ? "planned for" : "effective"} ${r.effective_date ?? "(date not in source)"} | confidence ${r.confidence}
   ${r.summary_plain}
   Affects: ${affects}${r.affects_features.length ? ` | ${r.affects_features.join(", ")}` : ""}`);
   for (const s of r.sources) console.log(`  Source: ${s.title} (${s.publisher})\n          ${s.url}`);

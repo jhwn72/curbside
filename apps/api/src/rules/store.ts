@@ -56,7 +56,7 @@ let running: Promise<RefreshResult> | undefined;
 /** Runs the radar and stores the result. A second call while one is running shares it. */
 export function refreshRules(ctx: AppContext, options: { log?: Log; fetch?: typeof fetch; now?: Date } = {}): Promise<RefreshResult> {
   running ??= (async () => {
-    const result = await runRuleRadar({ tavily: ctx.tavily, claude: ctx.claude, ...options });
+    const result = await runRuleRadar({ tavily: ctx.tavily, claude: ctx.claude, known: listRules(ctx.db), ...options });
     const counts = saveRules(ctx.db, result.records);
     const at = nowIso();
     ctx.db
