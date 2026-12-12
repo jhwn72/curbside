@@ -242,6 +242,9 @@ export const en = {
   "checklist.saveFailed": "That didn't save. Please try again.",
   "near.miles": "{n} mi away",
   "near.why": "Why this matters to you",
+  "near.checks": "What to check",
+  "help.checkWhether": "Check whether {text}",
+  "help.deadline": "Deadline {date}",
   "near.showOnMap": "Show on map",
 
   "inbox.title": "Your inbox",

@@ -17,6 +17,7 @@ import {
   type RuleChange,
 } from "@curbside/shared";
 import type { AppContext } from "../context.js";
+import { sourcesFor } from "../applicability/index.js";
 
 export type MatchedRecord =
   | { kind: "lawsuit"; record: LawsuitRecord }
@@ -93,4 +94,22 @@ export function checkApplicability(value: unknown, recordId: string): Applicabil
   const parsed = ApplicabilitySchema.safeParse(value);
   if (!parsed.success || parsed.data.record_id !== recordId) return undefined;
   return parsed.data;
+}
+
+// ---------- Where a check's source_index points ----------
+//
+// Jerry's sourcesFor (src/applicability/index.ts) returns the list the stored applicability text
+// was written against; it can hold official rule pages that record.sources lacks.
+
+export type SourcesFor = typeof sourcesFor;
+let sourcesOverride: SourcesFor | undefined;
+
+/** Tests set sourcesFor explicitly. `undefined` resets. */
+export function setSourcesFor(fn: SourcesFor | undefined): void {
+  sourcesOverride = fn;
+}
+
+/** The list a match's applicability.checks[].source_index counts into. */
+export function checkSourcesFor(...args: Parameters<SourcesFor>): ReturnType<SourcesFor> {
+  return (sourcesOverride ?? sourcesFor)(...args);
 }

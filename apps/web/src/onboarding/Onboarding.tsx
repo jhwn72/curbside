@@ -1,13 +1,12 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { BusinessProfileSchema } from "@curbside/shared";
-import { sendJson } from "@/lib/api";
 import { LOCALES, useI18n, type Locale } from "@/i18n";
 import type { MessageKey } from "@/i18n/en";
 import { Button, Field, LoadingButton, Notice, Select, TextArea, useToast } from "@/components/ui";
 import { ProfileCard } from "./ProfileCard";
 import { mergePartial, recordingNames, replayRecording, startExtract, type ExtractEvent, type ExtractFinal, type PartialProfile } from "./extract";
 import { useSpeech } from "./useSpeech";
-import { readPath, writePath } from "./fields";
+import { useProfileEdits } from "./useProfileEdits";
 import { EmailStep, Lookup } from "./Finish";
 
 type Status = "idle" | "busy" | "done" | "api_down" | "not_built" | "error";
@@ -32,7 +31,7 @@ export function Onboarding({
   const [status, setStatus] = useState<Status>(profile.business_type ? "done" : "idle");
   const [phase, setPhase] = useState<"empty" | "streaming" | "final">(profile.business_type ? "final" : "empty");
   const [final, setFinal] = useState<ExtractFinal | null>(null);
-  const [edited, setEdited] = useState<Set<string>>(new Set());
+  const { edited, clearEdited, sendFollowup: saveFollowup, saveEdit: saveField } = useProfileEdits(profile, setProfile);
   const [tooShort, setTooShort] = useState(false);
   const abort = useRef<AbortController | null>(null);
 
@@ -80,7 +79,7 @@ export function Onboarding({
     abort.current?.abort();
     abort.current = new AbortController();
     setProfile({});
-    setEdited(new Set());
+    clearEdited();
     setFinal(null);
     setPhase("streaming");
     setStatus("busy");
@@ -117,39 +116,14 @@ export function Onboarding({
   };
 
   const sendFollowup = async (answer: string): Promise<boolean> => {
-    if (!profile.id) return false;
-    const res = await sendJson<{ profile: PartialProfile; missing_fields: string[] }>("/v1/onboard/followup", "POST", {
-      profile_id: profile.id,
-      text: answer,
-    });
-    // One follow-up only (brief 3.1): after an answer, or if it was already answered, the question goes away.
-    if (res.state === "ok") setProfile(res.data.profile);
-    if (res.state === "ok" || (res.state === "error" && res.status === 409)) {
-      setFinal((f) => (f ? { ...f, followup_question: undefined } : f));
-      return true;
-    }
-    return false;
+    const settled = await saveFollowup(answer);
+    if (settled) setFinal((f) => (f ? { ...f, followup_question: undefined } : f));
+    return settled;
   };
 
-  /** Owner corrections go to PATCH /v1/profile; the server's answer (re-geocoded if the address changed) wins. */
   const saveEdit = async (path: string, value: unknown) => {
-    const before = profile;
-    setProfile((p) => writePath(p, path, value));
-    setEdited((s) => new Set(s).add(path));
-    if (!profile.id) return;
-    const res = await sendJson<{ profile: PartialProfile }>("/v1/profile", "PATCH", writePath({}, path, value));
-    if (res.state === "ok") {
-      setProfile(res.data.profile);
-      toast(t("toast.saved"));
-    } else {
-      setProfile(before);
-      setEdited((s) => {
-        const n = new Set(s);
-        if (readPath(before, path) === undefined) n.delete(path);
-        return n;
-      });
-      toast(t("toast.saveFailed"));
-    }
+    const result = await saveField(path, value);
+    if (result !== "local") toast(t(result === "saved" ? "toast.saved" : "toast.saveFailed"));
   };
 
   const statusMsg: Partial<Record<Status, MessageKey>> = {
