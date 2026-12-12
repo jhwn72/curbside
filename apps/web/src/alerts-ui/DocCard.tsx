@@ -44,8 +44,8 @@ export function DocCard({
       data-doc={doc.n}
       className={"st-doc " + (active ? "is-active" : "")}
       style={{ ["--tilt" as string]: TILTS[index % 4], ["--shift" as string]: SHIFTS[index % 4], animationDelay: "120ms" }}
-      onMouseEnter={() => onPoint(true)}
-      onMouseLeave={() => onPoint(false)}
+      onPointerEnter={(e) => e.pointerType === "mouse" && onPoint(true)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && onPoint(false)}
       onFocus={() => onPoint(true)}
       onBlur={() => onPoint(false)}
       aria-label={`Source ${doc.n}: ${s.title}, ${s.publisher} (opens in a new tab)`}

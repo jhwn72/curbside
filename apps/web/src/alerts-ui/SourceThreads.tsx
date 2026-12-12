@@ -28,7 +28,7 @@ import { Watching } from "./Watching";
 import { useThreadPaths } from "./useThreadPaths";
 import "./threads.css";
 
-const MAX_WAIT_MS = 4500; // the map's fly-to (--cs-flyto) finishes before the notification
+const MAX_WAIT_MS = 3200; // the map's fly-to (--cs-flyto) finishes before the notification
 const NOTIFY_MS = 1500;
 
 const reducedMotion = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -81,11 +81,13 @@ export function SourceThreads({
       let still = 0;
       const id = window.setInterval(() => {
         const r = document.querySelector(".cs-you-pin")?.getBoundingClientRect();
-        const pos = r && r.width ? `${Math.round(r.left)},${Math.round(r.top)}` : "";
+        // Only a pin the owner can see (on phones the map may be below the fold).
+        const inView = r && r.width && r.bottom > 0 && r.top < window.innerHeight;
+        const pos = inView ? `${Math.round(r.left)},${Math.round(r.top)}` : "";
         still = pos && pos === prev ? still + 1 : 0;
         prev = pos;
         const timedOut = performance.now() - start > MAX_WAIT_MS;
-        if ((r && pos && still >= 3) || timedOut) {
+        if ((pos && still >= 3) || timedOut) {
           clearInterval(id);
           // The pin's point is its bottom center (marker anchor "bottom").
           setPin(r && pos ? { x: r.left + r.width / 2, y: r.bottom + 10 } : null);
@@ -144,7 +146,7 @@ export function SourceThreads({
     if (count >= total) return;
     const s = thread.sentences[count];
     const n = s ? sentenceText(s).split(/\s+/).length : 1;
-    const id = window.setTimeout(() => setCount((c) => c + 1), count === 0 ? 450 : 380 + n * 55);
+    const id = window.setTimeout(() => setCount((c) => c + 1), count === 0 ? 400 : 320 + n * 32);
     return () => clearTimeout(id);
   }, [thread, phase, count, total, reduced]);
   const finish = useCallback(() => setCount(total), [total]);
@@ -200,7 +202,7 @@ export function SourceThreads({
             <span className="st-notify-dot" aria-hidden="true" />
             <span className="truncate">
               <b className="font-semibold">{BRAND.name}</b>
-              {r ? ` · ${r.business_name} was sued nearby` : ` · ${t("inbox.loading")}`}
+              {r ? ` · ${r.business_name} in ${r.city} was sued` : ` · ${t("inbox.loading")}`}
             </span>
           </div>
         </>
@@ -231,13 +233,19 @@ export function SourceThreads({
                       <path className={"st-glowline" + c} d={p.d} />
                       <path className={"st-path is-drawing" + c} d={p.d} pathLength={1} />
                       <path className={"st-spark" + c} d={p.d} pathLength={1} />
+                      {p.inner && lit && (
+                        <>
+                          <path className="st-glowline is-lit" d={p.inner} />
+                          <path className="st-path st-inner is-lit" d={p.inner} pathLength={1} />
+                        </>
+                      )}
                       <circle className={"st-end" + c} cx={p.end[0]} cy={p.end[1]} r={4} />
                     </g>
                   );
                 })}
             </svg>
 
-            <article ref={cardRef} className="st-card cs-glass-dialog flex flex-col gap-5 p-6 sm:p-8">
+            <article ref={cardRef} data-thread-exit="" className="st-card cs-arrive cs-glass-dialog flex flex-col gap-5 p-6 sm:p-8">
               <header className="flex items-start gap-3">
                 <span aria-hidden="true" className="grid h-11 w-11 flex-none place-items-center rounded-full bg-ink text-[17px] font-semibold text-card">
                   {BRAND.name.charAt(0)}
@@ -315,7 +323,7 @@ export function SourceThreads({
             </article>
 
             {thread && (
-              <div className="relative z-[2] flex flex-col gap-3">
+              <div className="st-sources relative z-[2] flex flex-col gap-3">
                 <Eyebrow as="h3">Sources</Eyebrow>
                 <ol ref={docsRef} className={"st-docs " + (activeDocs.size ? "has-active" : "")}>
                   {shownDocs.map((d, i) => (
@@ -395,8 +403,9 @@ function SentenceLine({
     <p
       className={"st-sentence " + (active ? "is-active" : "")}
       data-sentence={i}
-      onMouseEnter={() => onHover(true)}
-      onMouseLeave={() => onHover(false)}
+      // Mouse only: a tap on a phone would leave a "hover" stuck on.
+      onPointerEnter={(e) => e.pointerType === "mouse" && onHover(true)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && onHover(false)}
       // A click anywhere on the sentence opens its first source (the chips are the keyboard path).
       onClick={(e) => {
         if ((e.target as HTMLElement).closest("a") || !first) return;
