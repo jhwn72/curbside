@@ -1,0 +1,48 @@
+/* Tailwind v4 theme for Curbside. Values come from tokens.css, so change them there.
+   Use classes like bg-ground, text-ink-soft, bg-you, rounded-card, ease-calm. */
+
+@theme inline {
+  --color-ground: var(--cs-ground);
+  --color-card: var(--cs-card);
+  --color-glass: var(--cs-glass);
+  --color-glass-strong: var(--cs-glass-strong);
+  --color-hairline: var(--cs-hairline);
+  --color-line: var(--cs-line);
+  --color-fill-subtle: var(--cs-fill-subtle);
+  --color-ink: var(--cs-ink);
+  --color-ink-soft: var(--cs-ink-soft);
+  --color-ink-muted: var(--cs-ink-muted);
+  --color-you: var(--cs-you);
+  --color-you-text: var(--cs-you-text);
+  --color-you-tint: var(--cs-you-tint);
+  --color-recent: var(--cs-recent);
+  --color-recent-text: var(--cs-recent-text);
+  --color-recent-tint: var(--cs-recent-tint);
+  --color-older: var(--cs-older);
+
+  --font-sans: var(--cs-font);
+
+  --text-hero: var(--cs-hero);
+  --text-title: var(--cs-title);
+  --text-lede: var(--cs-lede);
+  --text-body: var(--cs-body);
+  --text-button: var(--cs-button);
+  --text-chip: var(--cs-chip);
+  --text-eyebrow: var(--cs-eyebrow);
+
+  --radius-dialog: var(--cs-r-dialog);
+  --radius-card: var(--cs-r-card);
+  --radius-banner: var(--cs-r-banner);
+  --radius-toast: var(--cs-r-toast);
+  --radius-sheet: var(--cs-r-sheet);
+  --radius-field: var(--cs-r-field);
+
+  --shadow-card: var(--cs-shadow-card);
+  --shadow-raised: var(--cs-shadow-raised);
+  --shadow-toast: var(--cs-shadow-toast);
+  --shadow-dialog: var(--cs-shadow-dialog);
+
+  --ease-calm: var(--cs-ease);
+  --ease-spring: var(--cs-spring);
+  --ease-gel: var(--cs-gel);
+}
