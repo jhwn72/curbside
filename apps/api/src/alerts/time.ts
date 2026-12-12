@@ -1,4 +1,5 @@
 // Calendar rules in Orange County time. Intl handles daylight saving.
+import { createHash } from "node:crypto";
 import type { AlertEmailInput } from "@curbside/shared";
 
 export type AlertKind = AlertEmailInput["kind"];
@@ -28,3 +29,6 @@ export function dedupeKey(kind: AlertKind, businessId: string, now: Date): strin
   if (kind === "first") return `first:${businessId}`;
   return kind === "instant" ? `instant:${businessId}:${pacificDay(now)}` : `weekly:${businessId}:${pacificMonday(now)}`;
 }
+
+/** The same on every server, so Resend drops the second copy. Hashed, so Resend isn't given our business ids. */
+export const idempotencyKey = (key: string) => `curbside-${createHash("sha256").update(key).digest("hex")}`;

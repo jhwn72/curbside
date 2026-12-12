@@ -128,7 +128,7 @@ describe("email links", () => {
   it("change nothing until the button is pressed", async () => {
     const { ctx, app } = setup();
     const links = ownerLinks(ctx, ID);
-    expect(links.unsubscribe_url).toMatch(/^http:\/\/localhost:5173\/v1\/alerts\/unsubscribe\/[\w-]{43}$/);
+    expect(links.unsubscribe_url).toMatch(/^http:\/\/localhost:5173\/v1\/alerts\/unsubscribe\/[\w-]+\.[\w-]{43}$/);
     for (const url of [links.unsubscribe_url, links.delete_url]) {
       const res = await app.request(pathOf(url));
       expect(await res.text()).toContain('<form method="post">');
@@ -147,6 +147,15 @@ describe("email links", () => {
     later(1);
     expect(await (await app.request(path, { method: "POST" })).text()).toContain("unsubscribed");
     expect(getOwner(ctx.db, ID)!.unsubscribed_at).toBe(MONDAY.toISOString());
+  });
+
+  it("still says unsubscribed when the form that came with it is broken", async () => {
+    const { ctx, app } = setup();
+    const res = await app.request(pathOf(ownerLinks(ctx, ID).unsubscribe_url), {
+      method: "POST", headers: { "content-type": "multipart/form-data; boundary=x" }, body: "not a form",
+    });
+    expect(res.status).toBe(200);
+    expect(getOwner(ctx.db, ID)!.unsubscribed_at).not.toBeNull();
   });
 
   it("delete removes everything, and the unsubscribe token can't do it", async () => {

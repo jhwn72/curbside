@@ -8,7 +8,8 @@ import {
 } from "./outbox.js";
 import { blockedReason, getOwner } from "./owners.js";
 import { resendConfig, sendWithResend } from "./resend.js";
-import { dedupeKey, type AlertKind } from "./time.js";
+import { severalServers } from "./several-servers.js";
+import { dedupeKey, hoursBefore, type AlertKind } from "./time.js";
 
 /** Replaceable parts. Tests pass fakes; the app uses the defaults. */
 export type AlertDeps = { provider?: ApplicabilityProvider | null; fetch?: typeof fetch; now?: () => Date };
@@ -59,13 +60,16 @@ export async function sendAlert(ctx: AppContext, alert: Alert, deps: AlertDeps =
   return email ? deliver(ctx, email.id, deps) : { status: "skipped", reason: "already emailed about these records" };
 }
 
-/** Sends a stored email, or leaves it in the outbox. Always the stored copy, so a retry is identical to the first attempt. */
+/**
+ * Sends a stored email, or leaves it in the outbox. Always the stored copy, so a retry is identical to the first attempt
+ * unless EMAIL_FROM changed in between. Then Resend either hasn't sent it yet, or answers 409 and we stop.
+ */
 export async function deliver(ctx: AppContext, emailId: string, deps: AlertDeps = {}): Promise<SendResult> {
   const { db } = ctx;
   const now = clock(deps);
   const email = getEmail(db, emailId);
   if (!email) return { status: "skipped", reason: "email not found" };
-  if (email.state === "sent" || email.state === "outbox") return { status: "duplicate", email };
+  if (email.state === "sent" || email.state === "outbox" || email.held === "taken") return { status: "duplicate", email };
   const owner = getOwner(db, email.business_id);
   const blocked = blockedReason(owner, email.kind);
   if (blocked) return { status: "skipped", reason: blocked };
@@ -80,6 +84,10 @@ export async function deliver(ctx: AppContext, emailId: string, deps: AlertDeps 
     return { status: "outbox", email: latest() };
   }
   if (needsReview(email, now)) return { status: "needs_review", email, reason: "unconfirmed for a day; resending could duplicate it" };
+  // Another server may have sent this any time since the owner confirmed, and Resend only remembers a day.
+  if (severalServers() && email.kind === "first" && Date.parse(owner!.email_confirmed_at!) < hoursBefore(now, 23).getTime()) {
+    return { status: "needs_review", email, reason: "confirmed over 23 hours ago; another server may have sent it" };
+  }
   const attempt = beginAttempt(db, email.id, now);
   if (!attempt) return { status: "retry_later", email, reason: "already being sent" };
 
@@ -88,7 +96,13 @@ export async function deliver(ctx: AppContext, emailId: string, deps: AlertDeps 
     markSent(db, email, now, result.id);
     return { status: "sent", email: latest() };
   }
+  if (result.outcome === "taken") {
+    // It stays pending, because we can't confirm what went out under this key.
+    markUnsent(db, email.id, false, result.error, "taken");
+    return { status: "duplicate", email: latest() };
+  }
   // A refusal now says nothing about an earlier attempt whose answer was lost.
-  markUnsent(db, email.id, result.outcome === "refused" && !attempt.maybeSentBefore, result.error);
+  const refused = result.outcome === "refused";
+  markUnsent(db, email.id, refused && !attempt.maybeSentBefore, result.error, refused && result.permanent ? "refused" : null);
   return { status: "retry_later", email: latest(), reason: result.error };
 }

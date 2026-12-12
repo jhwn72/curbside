@@ -44,13 +44,14 @@ export function addOwner(ctx: AppContext, id = ID, email = EMAIL, over: Partial<
 
 /**
  * A server with one confirmed owner, a clock, and a stand-in for Resend that answers with the given
- * statuses in turn ("timeout" = no answer). Like Resend, it delivers each idempotency key once.
+ * statuses in turn ("timeout" = no answer). Like Resend, it delivers each idempotency key once, and
+ * answers 409 when the key comes back with another body.
  */
-export function setup(env: Record<string, string> = {}, ...answers: (number | "timeout")[]) {
+export function setup(env: Record<string, string> = {}, ...answers: (number | "timeout" | [status: number, name: string])[]) {
   const ctx = testContext(env);
   const clock = { now: MONDAY };
   const calls: { key: string; body: any }[] = [];
-  const delivered = new Set<string>();
+  const delivered = new Map<string, string>();
   const explained: string[] = [];
   const unexplained = new Set<string>();
   const provider: ApplicabilityProvider = {
@@ -69,8 +70,13 @@ export function setup(env: Record<string, string> = {}, ...answers: (number | "t
       await new Promise((resolve) => setImmediate(resolve));
       const answer = answers.shift() ?? 200;
       if (answer === "timeout") throw new DOMException("timed out", "TimeoutError");
-      if (answer === 200) delivered.add(key);
-      return new Response(JSON.stringify({ id: "resend-id" }), { status: answer });
+      // The real message can repeat an address, so a test can check that it's never kept.
+      if (Array.isArray(answer)) return new Response(JSON.stringify({ name: answer[1], message: `[message] ${EMAIL}` }), { status: answer[0] });
+      if (answer !== 200) return new Response("{}", { status: answer });
+      const body = init.body as string;
+      if ((delivered.get(key) ?? body) !== body) return new Response(JSON.stringify({ name: "invalid_idempotent_request" }), { status: 409 });
+      delivered.set(key, body);
+      return new Response(JSON.stringify({ id: "resend-id" }));
     }) as typeof fetch,
   } satisfies AlertDeps;
   addOwner(ctx);
@@ -79,7 +85,7 @@ export function setup(env: Record<string, string> = {}, ...answers: (number | "t
   return { ctx, clock, calls, delivered, explained, unexplained, deps, app, later };
 }
 
-export type EmailRow = { id: string; kind: string; status: string; html: string; to_email: string; provider_id: string | null };
+export type EmailRow = { id: string; kind: string; status: string; html: string; to_email: string; provider_id: string | null; error: string | null };
 export const emails = (ctx: AppContext) => ctx.db.prepare("SELECT * FROM emails ORDER BY created_at").all() as EmailRow[];
 export const alertedAt = (ctx: AppContext, id: string) =>
   (ctx.db.prepare("SELECT alerted_at FROM matches WHERE record_id = ?").get(id) as { alerted_at: string | null }).alerted_at;

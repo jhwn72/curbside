@@ -2,6 +2,7 @@
 import type { Context } from "hono";
 import { BRAND } from "@curbside/shared";
 import type { LinkAction } from "./owners.js";
+import { severalServers } from "./several-servers.js";
 import { CSS } from "./style.js";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -27,6 +28,9 @@ const card = (title: string, body: string) => `<div class="card"><h1>${esc(title
 export const messagePage = (c: Context, title: string, message: string, status: 200 | 404 = 200) =>
   page(c, title, card(title, `<p>${esc(message)}</p>`), { status });
 
+// Shown instead of a promise this server can't keep for the others.
+const ONE_SERVER_ONLY = "This demo runs on several servers that don't share data, so this only counts on the one that answers.";
+
 const CONFIRM = {
   unsubscribe: {
     title: "Unsubscribe from alerts?",
@@ -43,8 +47,29 @@ const CONFIRM = {
 /** Opening the link changes nothing, because mail scanners open links. The button posts back to the same address. */
 export function confirmPage(c: Context, action: LinkAction) {
   const { title, text, button } = CONFIRM[action];
-  return page(c, title, card(title, `<p>${esc(text)}</p><form method="post"><button type="submit">${esc(button)}</button></form>`));
+  return page(c, title, card(title, `<p>${esc(text)}</p>${severalServers() ? `<p>${esc(ONE_SERVER_ONLY)}</p>` : ""}<form method="post"><button type="submit">${esc(button)}</button></form>`));
 }
+
+/** Only for a change this server has recorded. */
+export function donePage(c: Context, action: LinkAction) {
+  if (severalServers()) {
+    return action === "unsubscribe"
+      ? messagePage(c, "Unsubscribed on this server", `${ONE_SERVER_ONLY} Another one could still send your first alert if you open your dashboard.`)
+      : messagePage(c, "Deleted from this server", `${ONE_SERVER_ONLY} Another one may keep a temporary copy of your profile until it restarts.`);
+  }
+  return action === "unsubscribe"
+    ? messagePage(c, "You're unsubscribed", "You won't get any more alert emails from us.")
+    : messagePage(c, "Your profile is deleted", "We removed your profile and every email we saved.");
+}
+
+/** A good link, but this server doesn't have the business: deleted before, or stored on another server. */
+export const notHerePage = (c: Context) =>
+  messagePage(
+    c,
+    "We couldn't find your profile",
+    "Nothing was changed just now. If you already deleted your profile, there is nothing left to do. If not, open this link in the browser you signed up with.",
+    404,
+  );
 
 export type OutboxRow = { id: string; created_at: string; kind: string; to_email: string; subject: string; status: string; error: string | null };
 

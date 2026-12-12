@@ -74,6 +74,9 @@ export async function sendTestEmail(ctx: AppContext, deps: AlertDeps = {}, say: 
   if (!("email" in result)) return stop(`The alert could not be written: ${result.reason}.`);
   if (result.status !== "sent") {
     say(`Not confirmed as sent: ${"reason" in result ? result.reason : `it is marked ${result.status}`}. Running this again is safe.`);
+    if ("reason" in result && /^Resend answered 403(?! \w+_api_key)/.test(result.reason)) {
+      say("Without a verified domain, Resend only delivers to the address the Resend account was opened with. Set ALERTS_TEST_TO to that address, or verify a domain and set EMAIL_FROM to a sender on it.");
+    }
     return false;
   }
   say(`Sent "${result.email.subject}" to ALERTS_TEST_TO. Run this again to check that no duplicate goes out.`);

@@ -7,7 +7,7 @@ Writes and sends the first alert, instant alerts and the weekly summary. Who own
 1. Set these where the server runs. In a Codespace, add them as Codespaces secrets and restart it; on your own machine, put them in `apps/api/.env`.
    - `RESEND_API_KEY`
    - `ALERTS_TEST_TO`: your own inbox. Outside production, alerts go nowhere else.
-   - `EMAIL_FROM`: a sender on a domain you verified in Resend. Without it, alerts use `onboarding@resend.dev`, which only delivers to the Resend account owner's inbox.
+   - `EMAIL_FROM`: a sender on a domain you verified in Resend. Without it, alerts use `onboarding@resend.dev`, which only delivers to the address the Resend account was opened with. Production has no such fallback: alerts stay in the outbox.
 2. Start the app, onboard with the `ALERTS_TEST_TO` address and open the sign-in link. If it doesn't arrive, it's at `/dev/outbox`.
 3. Run:
 
@@ -52,6 +52,15 @@ Outside production, `?business_id=` works in place of a session for the first tw
 
 - Each email has a unique key: first once ever, instant once per Pacific day, weekly once per Pacific week.
 - Instant alerts skip every record the owner was already emailed about. A rule sent as proposed can be sent once more when it becomes law.
-- Retries send the stored copy with the same Resend idempotency key.
+- Retries send the stored copy with the same Resend idempotency key. It is made from the unique key, so every server uses the same one.
+- After a lasting refusal, such as an unverified domain or a full quota, the job waits a day. `/dev/outbox` shows why.
 - Resend forgets keys after 24 hours. An email without a clear answer for 23 hours is held as "needs review" in `/dev/outbox` and never resent.
 - An email that was only saved to the outbox stays there, even if a key is added later. The test script is the one exception.
+
+## Several servers (the Vercel demo)
+
+Each server there has its own temporary database and no jobs run, so there are no retries, instant alerts or weekly summaries.
+
+- **First alert:** Resend drops the second copy, or answers 409 if its wording differs. Then nothing more is sent and the owner sees `duplicate`. Resend only remembers a day, so a server never sends a first alert more than 23 hours after the owner confirmed.
+- **Links:** they are signed with `SESSION_SECRET`, so every server accepts them. A server can only change its own database. If it doesn't have the business, the page says nothing was changed, and a mail app's one-click unsubscribe gets a 404.
+- **What needs a shared database:** an unsubscribe or deletion that counts on every server.

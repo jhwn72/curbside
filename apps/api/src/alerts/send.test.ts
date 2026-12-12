@@ -76,6 +76,32 @@ describe("no duplicates", () => {
     expect((await sendAlert(ctx, first(), deps)).status).toBe("sent");
   });
 
+  it.each([
+    [400, "validation_error"], [401, "missing_api_key"], [403, "validation_error"], [422, "missing_required_field"],
+    [429, "daily_quota_exceeded"], [429, "monthly_quota_exceeded"],
+  ])("after a lasting refusal (%i %s) waits a day and keeps the reason, not the message", async (status, name) => {
+    const { ctx, deps, calls, later } = setup(LIVE, [status, name]);
+    await sendAlert(ctx, first(), deps);
+    expect(emails(ctx)).toMatchObject([{ status: "failed", error: `Resend answered ${status} ${name}` }]);
+    later(23);
+    await retryUnfinished(ctx, deps);
+    expect(calls).toHaveLength(1);
+    later(1);
+    await retryUnfinished(ctx, deps);
+    expect(emails(ctx)).toMatchObject([{ status: "sent", error: null }]);
+  });
+
+  it("retries soon when Resend is still handling the same key, or asks to slow down", async () => {
+    const { ctx, deps, calls, later } = setup(LIVE, [409, "concurrent_idempotent_requests"], [429, "rate_limit_exceeded"]);
+    await sendAlert(ctx, first(), deps);
+    for (let i = 0; i < 2; i++) {
+      later(0.05);
+      await retryUnfinished(ctx, deps);
+    }
+    expect(calls).toHaveLength(3);
+    expect(emails(ctx)[0]!.status).toBe("sent");
+  });
+
   it("waits longer between retries each time", async () => {
     const { ctx, deps, calls, later } = setup(LIVE, 500, 500);
     await sendAlert(ctx, first(), deps);
@@ -118,6 +144,23 @@ describe("who gets email", () => {
     const { ctx, deps, calls } = setup({ RESEND_API_KEY: "test-key" });
     await sendAlert(ctx, first(), deps);
     expect(calls[0]!.body.from).toContain("<onboarding@resend.dev>");
+  });
+
+  it("nobody in production without EMAIL_FROM, and says so once", async () => {
+    for (let i = 0; i < 2; i++) {
+      const { ctx, deps, calls } = setup({ RESEND_API_KEY: "test-key", NODE_ENV: "production", SESSION_SECRET: "test-secret-of-at-least-32-characters" });
+      expect((await sendAlert(ctx, first(), deps)).status).toBe("outbox");
+      expect(calls).toHaveLength(0);
+    }
+    expect(vi.mocked(console.error).mock.calls.filter(([line]) => String(line).includes("EMAIL_FROM is not set"))).toHaveLength(1);
+  });
+
+  it("leaves out the unsubscribe headers when the link isn't https", async () => {
+    const { ctx, deps, calls } = setup(LIVE);
+    const alert = first();
+    alert.input.unsubscribe_url = "http://placeholder.invalid/unsubscribe";
+    await sendAlert(ctx, alert, deps);
+    expect(calls[0]!.body.headers).toBeUndefined();
   });
 
   it("nobody, when the text breaks a product rule", async () => {
@@ -169,6 +212,15 @@ describe("the test email script", () => {
     expect(await run(s)).toMatchObject({ ok: true, said: expect.stringContaining("No duplicate") });
     expect(s.calls).toHaveLength(1);
     expect(one.said).not.toContain(EMAIL);
+  });
+
+  it("explains a 403 in plain words, without the address", async () => {
+    const s = setup(LIVE, [403, "validation_error"]);
+    insertLawsuit(s.ctx.db, suit("a"));
+    const { ok, said } = await run(s);
+    expect(ok).toBe(false);
+    expect(said).toContain("only delivers to the address the Resend account was opened with");
+    expect(said).not.toContain(EMAIL);
   });
 
   it("sends an alert that was saved before there was a key", async () => {

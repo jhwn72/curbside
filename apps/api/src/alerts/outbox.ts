@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import type { AlertItem } from "@curbside/shared";
 import type { DB } from "../db/index.js";
 import { markAlerted } from "../matching/alerts.js";
-import { hoursBefore, pacificDay, type AlertKind } from "./time.js";
+import { hoursBefore, idempotencyKey, pacificDay, type AlertKind } from "./time.js";
 
 export type StoredEmail = {
   id: string;
@@ -22,6 +22,8 @@ export type StoredEmail = {
   attempts: number;
   last_attempt_at: string | null;
   unconfirmed_since: string | null;
+  idempotency_key: string;
+  held: "taken" | "refused" | null;
 };
 
 export type NewEmail = Pick<StoredEmail, "business_id" | "kind" | "to_email" | "subject" | "html" | "text" | "dedupe_key" | "unsubscribe_url"> & {
@@ -32,12 +34,13 @@ type RecordRef = Pick<AlertItem, "kind" | "record">;
 
 const LEASE_MS = 60_000; // longer than the Resend timeout
 const SELECT = `SELECT e.id, e.business_id, e.kind, e.to_email, e.subject, e.html, e.text, e.error, e.created_at,
-  d.dedupe_key, d.unsubscribe_url, d.state, d.attempts, d.last_attempt_at, d.unconfirmed_since
+  d.dedupe_key, d.unsubscribe_url, d.state, d.attempts, d.last_attempt_at, d.unconfirmed_since,
+  d.idempotency_key, d.held
   FROM emails e JOIN alert_deliveries d ON d.email_id = e.id`;
 
 export const getEmail = (db: DB, id: string) => db.prepare(`${SELECT} WHERE e.id = ?`).get(id) as StoredEmail | undefined;
 export const getByKey = (db: DB, key: string) => db.prepare(`${SELECT} WHERE d.dedupe_key = ?`).get(key) as StoredEmail | undefined;
-export const listUnfinished = (db: DB) => db.prepare(`${SELECT} WHERE d.state IN ('pending', 'failed') ORDER BY e.created_at`).all() as StoredEmail[];
+export const listUnfinished = (db: DB) => db.prepare(`${SELECT} WHERE d.state IN ('pending', 'failed') AND d.held IS NOT 'taken' ORDER BY e.created_at`).all() as StoredEmail[];
 
 /** Resend forgets an idempotency key after 24 hours, so an unconfirmed email is held a little before that. */
 export const needsReview = (email: Pick<StoredEmail, "state" | "unconfirmed_since">, now: Date) =>
@@ -90,8 +93,8 @@ export function claim(db: DB, email: NewEmail, now: Date): StoredEmail | undefin
         `INSERT INTO emails (id, business_id, kind, to_email, subject, html, text, status, created_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, 'outbox', ?)`,
       ).run(id, email.business_id, email.kind, email.to_email, email.subject, email.html, email.text, now.toISOString());
-      db.prepare("INSERT INTO alert_deliveries (email_id, business_id, dedupe_key, unsubscribe_url) VALUES (?, ?, ?, ?)").run(
-        id, email.business_id, email.dedupe_key, email.unsubscribe_url,
+      db.prepare("INSERT INTO alert_deliveries (email_id, business_id, dedupe_key, unsubscribe_url, idempotency_key) VALUES (?, ?, ?, ?, ?)").run(
+        id, email.business_id, email.dedupe_key, email.unsubscribe_url, idempotencyKey(email.dedupe_key),
       );
       const add = db.prepare("INSERT INTO alert_email_records (email_id, record_kind, record_id, proposed) VALUES (?, ?, ?, ?)");
       for (const i of email.items) add.run(id, i.kind, i.record.id, i.kind === "rule" && i.record.status === "proposed" ? 1 : 0);
@@ -118,12 +121,12 @@ export function beginAttempt(db: DB, id: string, now: Date): { maybeSentBefore: 
 }
 
 /** Records that an attempt didn't succeed. `refused` means it certainly didn't go out. */
-export function markUnsent(db: DB, id: string, refused: boolean, error: string) {
+export function markUnsent(db: DB, id: string, refused: boolean, error: string, held: StoredEmail["held"] = null) {
   db.transaction(() => {
     db.prepare(
-      `UPDATE alert_deliveries SET state = ?, lease_until = NULL, unconfirmed_since = CASE WHEN ? THEN NULL ELSE unconfirmed_since END
+      `UPDATE alert_deliveries SET state = ?, held = ?, lease_until = NULL, unconfirmed_since = CASE WHEN ? THEN NULL ELSE unconfirmed_since END
        WHERE email_id = ?`,
-    ).run(refused ? "failed" : "pending", refused ? 1 : 0, id);
+    ).run(refused ? "failed" : "pending", held, refused ? 1 : 0, id);
     db.prepare("UPDATE emails SET status = ?, error = ? WHERE id = ?").run(refused ? "failed" : "outbox", error, id);
   })();
 }

@@ -1,16 +1,17 @@
 // Alert endpoints, the dev outbox, and the links in every email footer.
 import { Hono, type Context } from "hono";
+import { deleteCookie } from "hono/cookie";
 import { HTTPException } from "hono/http-exception";
 import { z } from "zod";
 import { validate } from "../lib/http.js";
 import { defineModule, type AppEnv } from "../modules.js";
-import { sessionProfileId } from "../onboarding/session.js";
+import { SESSION_COOKIE, sessionProfileId } from "../onboarding/session.js";
 import { buildAlert } from "./build.js";
 import { alertOwner, startJobs } from "./dispatch.js";
 import { renderEmail } from "./emails.js";
 import { getByKey, needsReview, type StoredEmail } from "./outbox.js";
 import { businessForToken, deleteBusiness, getOwner, unsubscribe, type Owner } from "./owners.js";
-import { confirmPage, emailHtml, emailPage, emailText, messagePage, outboxPage, type OutboxRow } from "./pages.js";
+import { confirmPage, donePage, emailHtml, emailPage, emailText, messagePage, notHerePage, outboxPage, type OutboxRow } from "./pages.js";
 import { clock, type AlertDeps } from "./send.js";
 import { dedupeKey } from "./time.js";
 
@@ -29,7 +30,7 @@ export function alertRoutes(deps: AlertDeps = {}) {
   const router = new Hono<AppEnv>();
 
   // Writes and sends the first alert, or returns the stored one. `status` is sent, duplicate (written
-  // earlier) or outbox (saved, not delivered yet). 404 only when there is nothing to send yet.
+  // earlier, or sent by another server) or outbox (saved, not delivered yet). 404 only when there is nothing to send yet.
   router.post("/v1/alerts/send-first", async (c) => {
     const ctx = c.get("ctx");
     const owner = businessForRequest(c);
@@ -57,22 +58,30 @@ export function alertRoutes(deps: AlertDeps = {}) {
   });
 
   for (const action of ["unsubscribe", "delete"] as const) {
-    const find = (c: Context<AppEnv>) => businessForToken(c.get("ctx").db, action, c.req.param("token") ?? "");
-    const gone = (c: Context<AppEnv>) => messagePage(c, "This link no longer works", "If you deleted your profile, there is nothing left to do and you won't get more emails.", 404);
+    const find = (c: Context<AppEnv>) => businessForToken(c.get("ctx"), action, c.req.param("token") ?? "");
+    const badLink = (c: Context<AppEnv>) => messagePage(c, "This link doesn't work", "Nothing was changed. Please use the link in your latest email from us.", 404);
 
-    router.get(`/v1/alerts/${action}/:token`, (c) => (find(c) ? confirmPage(c, action) : gone(c)));
+    router.get(`/v1/alerts/${action}/:token`, (c) => {
+      const id = find(c);
+      if (!id) return badLink(c);
+      return getOwner(c.get("ctx").db, id) ? confirmPage(c, action) : notHerePage(c);
+    });
     router.post(`/v1/alerts/${action}/:token`, async (c) => {
       const id = find(c);
-      if (!id) return gone(c);
+      if (!id) return badLink(c);
       const { db } = c.get("ctx");
       if (action === "unsubscribe") {
-        unsubscribe(db, id, clock(deps));
+        // A 404 also tells a mail app that its one-click unsubscribe didn't work.
+        if (!unsubscribe(db, id, clock(deps))) return notHerePage(c);
         // Mail apps post List-Unsubscribe=One-Click themselves and expect a blank page.
-        if ((await c.req.parseBody())["List-Unsubscribe"]) return c.body("", 200);
-        return messagePage(c, "You're unsubscribed", "You won't get any more alert emails from us.");
+        const form = await c.req.parseBody().catch(() => ({}));
+        if ("List-Unsubscribe" in form) return c.body("", 200);
+        return donePage(c, action);
       }
-      deleteBusiness(db, id);
-      return messagePage(c, "Your profile is deleted", "We removed your profile and every email we saved.");
+      if (!deleteBusiness(db, id)) return notHerePage(c);
+      // The Vercel demo keeps a copy of the profile in a cookie and would put it back on the next visit.
+      if (sessionProfileId(c) === id) for (const name of [SESSION_COOKIE, "curbside_profile"]) deleteCookie(c, name, { path: "/" });
+      return donePage(c, action);
     });
   }
 
@@ -82,14 +91,14 @@ export function alertRoutes(deps: AlertDeps = {}) {
     await next();
   });
 
-  type Row = OutboxRow & { html: string; text: string; state: StoredEmail["state"] | null; unconfirmed_since: string | null };
+  type Row = OutboxRow & { html: string; text: string; state: StoredEmail["state"] | null; unconfirmed_since: string | null; held: StoredEmail["held"] };
   // LEFT JOIN, so sign-in emails are listed too.
-  const SELECT = `SELECT e.id, e.created_at, e.kind, e.to_email, e.subject, e.html, e.text, e.status, e.error, d.state, d.unconfirmed_since
+  const SELECT = `SELECT e.id, e.created_at, e.kind, e.to_email, e.subject, e.html, e.text, e.status, e.error, d.state, d.unconfirmed_since, d.held
     FROM emails e LEFT JOIN alert_deliveries d ON d.email_id = e.id`;
   /** Core `status` has no word for "handed to Resend, no clear answer", so alerts show their own state. */
   const withStatus = ({ state, ...row }: Row) => ({
     ...row,
-    status: !state ? row.status : needsReview({ state, unconfirmed_since: row.unconfirmed_since }, clock(deps)) ? "needs review" : state,
+    status: !state ? row.status : row.held === "taken" || needsReview({ state, unconfirmed_since: row.unconfirmed_since }, clock(deps)) ? "needs review" : state,
   });
 
   router.get("/dev/outbox", (c) => {

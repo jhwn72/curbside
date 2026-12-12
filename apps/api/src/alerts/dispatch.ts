@@ -67,14 +67,18 @@ export const dispatchInstant = (ctx: AppContext, deps: AlertDeps = {}) => dispat
 export const dispatchWeekly = async (ctx: AppContext, deps: AlertDeps = {}): Promise<DispatchResults> =>
   weeklyIsDue(clock(deps)) ? dispatch(ctx, "weekly", deps) : new Map();
 
-/** Tries unfinished emails again, waiting twice as long each time: 1 minute, 2, 4 and so on. */
+/**
+ * Tries unfinished emails again, waiting twice as long each time: 1 minute, 2, 4 and so on.
+ * When Resend gave a lasting refusal, such as an unverified domain or a full quota, it waits a day.
+ */
 export async function retryUnfinished(ctx: AppContext, deps: AlertDeps = {}) {
   for (const email of listUnfinished(ctx.db)) {
     const now = clock(deps);
     const waited = email.last_attempt_at ? now.getTime() - Date.parse(email.last_attempt_at) : Infinity;
+    const wait = email.held === "refused" ? 24 * 60 * MINUTE : MINUTE * 2 ** (email.attempts - 1);
     // Records from an older refused email are picked up by the next new one instead.
     const stale = email.state === "failed" && email.dedupe_key !== dedupeKey(email.kind, email.business_id, now);
-    if (stale || needsReview(email, now) || waited < MINUTE * 2 ** (email.attempts - 1)) continue;
+    if (stale || needsReview(email, now) || waited < wait) continue;
     try {
       await deliver(ctx, email.id, deps);
     } catch (error) {
