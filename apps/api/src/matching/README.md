@@ -11,7 +11,7 @@ routes answer 401; `/v1/stats` answers with the public OC total only.
 
 | Route | What |
 |---|---|
-| `GET /v1/feed/near-me` | Top 5 lawsuit matches (`NEAR_YOU_COUNT`) regardless of threshold, with `applicability` when available and `applicability_status` on every item |
+| `GET /v1/feed/near-me` | Top 5 lawsuit matches (`NEAR_YOU_COUNT`) regardless of threshold, with `applicability` when available (plus `check_sources`, the list its checks' `source_index` counts into, from Jerry's `sourcesFor`) and `applicability_status` on every item |
 | `GET /v1/stats` | Suits in OC in the last 12 months (public), against the owner's business type and within 5 miles (signed in only). Each has `filter` = the `/v1/map/lawsuits` params (`since`, `type`, `bbox`) plus `near` for the exact radius |
 | `GET /v1/checklist` | Owner's features ranked by how many suits against similar OC businesses (same or related type, 12 months) cited them. Quotes from `issues_quoted`, sourced rule refs, how to check, sourced cost range or none, checked state |
 | `PATCH /v1/checklist` `{ item_key, checked }` | "I checked this". `item_key` is `issue:<IssueCategory>` |

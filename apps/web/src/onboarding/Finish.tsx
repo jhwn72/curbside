@@ -1,64 +1,22 @@
 // The last steps of onboarding (brief 3.1): the "Is this you?" business lookup and the
 // email + alert frequency step that sends the magic link.
-import { useEffect, useId, useRef, useState } from "react";
-import type { LawsuitRecord } from "@curbside/shared";
-import { sendJson } from "@/lib/api";
+// Logic lives in ./useFinish.ts; this file is markup only.
+import { useId, useState } from "react";
 import { useI18n } from "@/i18n";
 import type { MessageKey } from "@/i18n/en";
 import { Button, Field, Input, LoadingButton, Notice, Switch } from "@/components/ui";
 import type { PartialProfile } from "./extract";
+import { devLinkHere, useLookup, useMagicLink, type Suggestion } from "./useFinish";
 
-type Source = LawsuitRecord["sources"][number];
+export type { Suggestion };
 
 // ---------- "Is this you?" ----------
-
-export type Suggestion = {
-  id: string;
-  field: "address" | "online.website_url";
-  value: string;
-  candidate?: string;
-  sources: Source[];
-  confidence: number;
-  status: "pending" | "confirmed" | "rejected";
-};
-type LookupResult = {
-  status: "one_match" | "several_matches" | "no_match" | "not_needed";
-  suggestions: Suggestion[];
-};
-type Confirmed = { profile: PartialProfile; suggestion: Suggestion; missing_fields: string[] };
 
 /** Runs POST /v1/onboard/lookup once, then shows each suggestion with its sources for the owner to confirm. */
 export function Lookup({ profileId, onProfile }: { profileId: string; onProfile: (p: PartialProfile) => void }) {
   const { t } = useI18n();
   const titleId = useId();
-  const [state, setState] = useState<"loading" | "failed" | LookupResult>("loading");
-  const asked = useRef<string | null>(null);
-
-  useEffect(() => {
-    if (asked.current === profileId) return;
-    asked.current = profileId;
-    sendJson<LookupResult>("/v1/onboard/lookup", "POST", { profile_id: profileId }).then((res) =>
-      setState(res.state === "ok" ? res.data : "failed"),
-    );
-  }, [profileId]);
-
-  const decide = async (s: Suggestion, accept: boolean) => {
-    const res = await sendJson<Confirmed>("/v1/onboard/confirm-suggestion", "POST", {
-      profile_id: profileId,
-      suggestion_id: s.id,
-      accept,
-    });
-    if (res.state !== "ok" || typeof state !== "object") return false;
-    if (accept) onProfile(res.data.profile);
-    // Accepting one value sets aside the other options for the same field (the API does the same).
-    setState({
-      ...state,
-      suggestions: state.suggestions.map((x) =>
-        x.id === s.id ? res.data.suggestion : accept && x.field === s.field && x.status === "pending" ? { ...x, status: "rejected" } : x,
-      ),
-    });
-    return true;
-  };
+  const { state, decide } = useLookup(profileId, onProfile);
 
   if (state === "loading") {
     return (
@@ -137,8 +95,6 @@ function SuggestionRow({ s, onDecide }: { s: Suggestion; onDecide: (accept: bool
 
 // ---------- Email + alert frequency ----------
 
-type MagicLinkAnswer = { status: "sent" | "outbox" | "failed"; dev_link?: string };
-
 export function EmailStep({ profileId, linkExpired }: { profileId?: string; linkExpired?: boolean }) {
   const { t } = useI18n();
   const titleId = useId();
@@ -146,23 +102,8 @@ export function EmailStep({ profileId, linkExpired }: { profileId?: string; link
   const [email, setEmail] = useState("");
   const [instant, setInstant] = useState(true);
   const [weekly, setWeekly] = useState(true);
-  const [state, setState] = useState<"idle" | "busy" | "invalid" | "error" | MagicLinkAnswer>("idle");
-  const [sentTo, setSentTo] = useState("");
-
-  const submit = async () => {
-    const value = email.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return setState("invalid");
-    if (!profileId) return;
-    setState("busy");
-    const res = await sendJson<MagicLinkAnswer>("/v1/auth/magic-link", "POST", {
-      profile_id: profileId,
-      email: value,
-      alert_instant: instant,
-      alert_weekly: weekly,
-    });
-    setSentTo(value);
-    setState(res.state === "ok" ? res.data : "error");
-  };
+  const { state, sentTo, request } = useMagicLink(profileId);
+  const submit = () => request(email, { instant, weekly });
 
   const answer = typeof state === "object" ? state : null;
   const message: MessageKey | null =
@@ -237,12 +178,3 @@ export function EmailStep({ profileId, linkExpired }: { profileId?: string; link
   );
 }
 
-/** The API builds the link from PUBLIC_WEB_URL; in dev keep it on this origin so the session cookie lands here. */
-function devLinkHere(link: string): string {
-  try {
-    const u = new URL(link);
-    return `${location.origin}${u.pathname}${u.search}`;
-  } catch {
-    return link;
-  }
-}

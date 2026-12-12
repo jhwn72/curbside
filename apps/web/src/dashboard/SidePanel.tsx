@@ -1,32 +1,17 @@
 // Side pane (brief 3.2): Near you this month, Your checklist, Rule changes for you, Help that exists.
 // Each section reads its own endpoint and shows an honest state: loading, not connected,
 // server down, empty (brief copy), or the real data. Nothing is filled in by the app.
-import { useEffect, useId, useState, type ReactNode } from "react";
-import type { IssueCategory, LawsuitRecord, RuleChange } from "@curbside/shared";
-import { getJson, sendJson, type ApiResult } from "@/lib/api";
+import { useId, useState, type ReactNode } from "react";
+import type { IssueCategory, LawsuitRecord } from "@curbside/shared";
+import type { Loadable } from "@/lib/useEndpoint";
 import { formatDate, useI18n } from "@/i18n";
 import type { MessageKey } from "@/i18n/en";
 import { Card, Chip, useToast } from "@/components/ui";
-import type { NearMe, Checklist, ChecklistItem } from "./feed";
+import type { NearMe, ChecklistItem } from "./feed";
+import { checkSource } from "./checks";
+import { useChecklist, useHelp, useRules } from "./useSidePanel";
 
-export type Loadable<T> = ApiResult<T> | { state: "loading" } | { state: "skipped" };
-
-export function useEndpoint<T>(path: string | null): [Loadable<T>, (r: Loadable<T>) => void] {
-  const [res, setRes] = useState<Loadable<T>>({ state: path ? "loading" : "skipped" });
-  useEffect(() => {
-    if (!path) {
-      setRes({ state: "skipped" });
-      return;
-    }
-    let live = true;
-    setRes({ state: "loading" });
-    getJson<T>(path).then((r) => live && setRes(r));
-    return () => {
-      live = false;
-    };
-  }, [path]);
-  return [res, setRes];
-}
+export type { Loadable };
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   const id = useId();
@@ -114,6 +99,25 @@ export function NearItem({ item, onShowOnMap }: { item: NearMe["items"][number];
           {item.applicability.why_it_matters}
         </p>
       )}
+      {item.applicability && (
+        <ul className="ml-5 list-disc" aria-label={t("near.checks")}>
+          {item.applicability.checks.map((c) => {
+            const src = checkSource(item, c);
+            return (
+              <li key={c.text}>
+                {c.rule_ref && <span className="font-medium">{c.rule_ref}: </span>}
+                {c.text}
+                {src && (
+                  <>
+                    {" "}
+                    <SourceLink url={src.url} label={src.publisher} />
+                  </>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
       <div className="flex flex-wrap items-center gap-x-4">
         {r.sources[0] && <SourceLink url={r.sources[0].url} label={r.sources[0].publisher} />}
         {onShowOnMap && (
@@ -127,26 +131,26 @@ export function NearItem({ item, onShowOnMap }: { item: NearMe["items"][number];
 }
 
 export function SidePanel({
-  profileId,
+  signedIn,
+  refreshKey,
   near,
   canShow,
   onShowRecord,
   onFilterIssue,
 }: {
-  profileId?: string;
+  /** The onboarding session exists (every request below rides on its cookie). */
+  signedIn: boolean;
+  /** Changes when the profile is saved, so the lists refetch. */
+  refreshKey?: unknown;
   near: Loadable<NearMe>;
   canShow: (id: string) => boolean;
   onShowRecord: (id: string) => void;
   onFilterIssue: (issue: IssueCategory) => void;
 }) {
   const { t, locale } = useI18n();
-  const [checklist, setChecklist] = useEndpoint<Checklist>(profileId ? "/v1/checklist" : null);
-  // /v1/rules is Jerry's (src/rules). His route reads ?business_id= until it reads the session.
-  const [rules] = useEndpoint<{ rules: RuleChange[] }>(profileId ? `/v1/rules?relevant=1&business_id=${encodeURIComponent(profileId)}` : null);
-  // Help programs are Jerry's (src/programs); no route exists yet, so this shows "Not connected yet" on a 404.
-  const [help] = useEndpoint<{ programs: { id: string; title: string; summary_plain?: string; sources: { url: string; publisher: string }[] }[] }>(
-    profileId ? "/v1/programs" : null,
-  );
+  const { checklist, toggle } = useChecklist(signedIn, refreshKey);
+  const rules = useRules(signedIn, refreshKey);
+  const help = useHelp(signedIn, refreshKey);
 
   return (
     <div className="flex flex-col gap-5" aria-label={t("panel.label")} role="complementary">
@@ -173,12 +177,7 @@ export function SidePanel({
                   key={item.item_key}
                   item={item}
                   onFilter={() => onFilterIssue(item.issue)}
-                  onChecked={(next) =>
-                    setChecklist({
-                      state: "ok",
-                      data: { ...d, items: d.items.map((x) => (x.item_key === item.item_key ? { ...x, ...next } : x)) },
-                    })
-                  }
+                  onToggle={(checked) => toggle(item.item_key, checked)}
                 />
               ))}
             </ul>
@@ -215,9 +214,21 @@ export function SidePanel({
             <ul className="flex flex-col gap-4">
               {d.programs.map((p) => (
                 <li key={p.id} className="flex flex-col gap-1">
-                  <p className="font-semibold text-ink">{p.title}</p>
-                  {p.summary_plain && <p className="text-ink-soft">{p.summary_plain}</p>}
-                  {p.sources?.[0] && <SourceLink url={p.sources[0].url} label={p.sources[0].publisher} />}
+                  <p className="font-semibold text-ink">{p.name}</p>
+                  <p className="text-ink-soft">
+                    {p.run_by}
+                    {p.amount_text ? ` · ${p.amount_text}` : ""}
+                    {p.deadline ? ` · ${t("help.deadline", { date: formatDate(p.deadline, locale) ?? p.deadline })}` : ""}
+                  </p>
+                  <p className="text-ink">{p.summary_plain}</p>
+                  {p.notes && p.notes.length > 0 && (
+                    <ul className="ml-5 list-disc">
+                      {p.notes.map((n) => (
+                        <li key={n}>{t("help.checkWhether", { text: n })}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {p.sources[0] && <SourceLink url={p.sources[0].url} label={p.sources[0].publisher} />}
                 </li>
               ))}
             </ul>
@@ -231,11 +242,12 @@ export function SidePanel({
 function ChecklistRow({
   item,
   onFilter,
-  onChecked,
+  onToggle,
 }: {
   item: ChecklistItem;
   onFilter: () => void;
-  onChecked: (next: Pick<ChecklistItem, "checked" | "checked_at">) => void;
+  /** Saves "I checked this"; resolves false when it didn't save (already rolled back). */
+  onToggle: (checked: boolean) => Promise<boolean>;
 }) {
   const { t, locale } = useI18n();
   const toast = useToast();
@@ -247,13 +259,7 @@ function ChecklistRow({
 
   const toggle = async (checked: boolean) => {
     setBusy(true);
-    onChecked({ checked });
-    const res = await sendJson<{ checked: boolean; checked_at?: string }>("/v1/checklist", "PATCH", { item_key: item.item_key, checked });
-    if (res.state === "ok") onChecked({ checked: res.data.checked, checked_at: res.data.checked_at });
-    else {
-      onChecked({ checked: !checked });
-      toast(t("checklist.saveFailed"));
-    }
+    if (!(await onToggle(checked))) toast(t("checklist.saveFailed"));
     setBusy(false);
   };
 

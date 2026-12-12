@@ -4,7 +4,7 @@ Brief sections 3.1, 6.3, 6.4. The owner describes their business, Claude fills i
 
 ## Sessions
 
-No passwords. `POST /v1/onboard/extract` sets an HttpOnly cookie `curbside_session` (90 days) for the new profile; opening a magic link sets it again. Every other route below needs it. The web app gets it for free because Vite proxies `/v1` to the API (same origin, `fetch` sends cookies). Non-browser clients can send `Authorization: Bearer <session_token>` instead (the token is in the `final` event and in the JSON from `/v1/auth/verify`).
+No passwords. The session is an HttpOnly cookie `curbside_session` (90 days). `POST /v1/onboard/extract` never sets it: its headers go out before the extraction is done, and a failed run must not sign a returning owner out. Its `final` event (sent only after the profile is saved) carries `session_token`, which the web app trades for the cookie with `POST /v1/auth/session {"session_token"}` (`204`; `401` forged or expired, `404` no saved profile). Opening a magic link sets it too. Every other route below needs it. The web app gets it for free because Vite proxies `/v1` to the API (same origin, `fetch` sends cookies). Non-browser clients can send `Authorization: Bearer <session_token>` instead (the token is in the `final` event and in the JSON from `/v1/auth/verify`).
 
 Errors: `401 not_signed_in`, `403 not_your_profile`, `404 profile_not_found`, plus the usual `400 invalid_request`, `502 model_output_invalid`, `503 provider_not_configured` / `fixture_missing`.
 
