@@ -2,5 +2,13 @@
   "name": "curbside",
   "private": true,
   "version": "0.0.0",
-  "packageManager": "pnpm@9.15.0"
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "typecheck": "pnpm -r typecheck"
+  },
+  "devDependencies": {
+    "@types/node": "22",
+    "tsx": "^4.23.15",
+    "typescript": "5"
+  }
 }

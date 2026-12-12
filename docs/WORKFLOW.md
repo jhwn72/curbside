@@ -24,11 +24,11 @@ The short version: **own folders, own branches, small PRs, rebase often.** Git n
 
 ## Who owns what
 
-See the table in [CLAUDE.md](../CLAUDE.md). Short form: Jerry owns email and alerts (`packages/emails/`, `apps/api/src/alerts/`), John owns the rest of the app, and `packages/shared/` is shared and changes only in its own small PR.
+See the table in [CLAUDE.md](../CLAUDE.md) and Jerry's guide [JERRY.md](JERRY.md). Short form: John owns everything before a match (lawsuit radar, onboarding, map, scoring, the web app, the API server). Jerry owns everything after a match (rule-change radar, help programs, "how this applies to you" text, emails and Resend). `packages/shared/` is shared and changes only in its own small PR.
 
 ## The contract between the halves
 
-Jerry's email code needs data from John's side: the business profile, matched records and the "how this applies to you" text. Those shapes are defined in `packages/shared` (`BusinessProfile`, `LawsuitRecord`, `RuleChange`, `Applicability`, from the brief sections 3.1, 4 and 5.2). Agree on them first, merge them early, and both build against them. Until real data flows, Jerry can build templates against records produced by the real pipeline or fixture recordings, never hand-written lawsuits (brief, section 2).
+The shapes both sides use live in `packages/shared/src/types.ts` (`BusinessProfile`, `LawsuitRecord`, `RuleChange`, `Applicability`, `AlertEmailInput`, from brief sections 3.1, 4 and 5.2). John hands over a profile, a lawsuit record and a relevance score; Jerry turns it into an explanation and an email. Never hand-write lawsuit or rule records as test data (brief, section 2); test against what the real pipelines return.
 
 ## If you both use Claude Code
 
