@@ -1,0 +1,44 @@
+/* Tailwind v4 theme for Scout. Values come from tokens.css, so change them there.
+   In your main CSS:
+     @import "tailwindcss";
+     @import "../design/tokens.css";
+     @import "../design/theme.css";
+   Then use classes like bg-ground, text-ink-soft, rounded-card, font-scout, ease-calm. */
+
+@theme inline {
+  --color-ground: var(--scout-ground);
+  --color-card: var(--scout-card);
+  --color-glass: var(--scout-glass);
+  --color-ink: var(--scout-ink);
+  --color-ink-soft: var(--scout-ink-soft);
+  --color-ink-muted: var(--scout-ink-muted);
+  --color-look: var(--scout-look);
+  --color-look-text: var(--scout-look-text);
+  --color-serious: var(--scout-serious);
+  --color-serious-text: var(--scout-serious-text);
+  --color-stop: var(--scout-stop);
+
+  --font-scout: var(--scout-font);
+
+  --text-hero: var(--scout-hero);
+  --text-section: var(--scout-section);
+  --text-lede: var(--scout-lede);
+  --text-title: var(--scout-title);
+  --text-body: var(--scout-body);
+  --text-chip: var(--scout-chip);
+
+  --radius-dialog: var(--scout-r-dialog);
+  --radius-card: var(--scout-r-card);
+  --radius-banner: var(--scout-r-banner);
+  --radius-toast: var(--scout-r-toast);
+  --radius-sheet: var(--scout-r-sheet);
+
+  --shadow-card: var(--scout-shadow-card);
+  --shadow-raised: var(--scout-shadow-raised);
+  --shadow-toast: var(--scout-shadow-toast);
+  --shadow-dialog: var(--scout-shadow-dialog);
+
+  --ease-calm: var(--scout-ease);
+  --ease-spring: var(--scout-spring);
+  --ease-gel: var(--scout-gel);
+}

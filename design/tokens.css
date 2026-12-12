@@ -1,0 +1,125 @@
+/* Scout design tokens: Clear Day v1.0
+   One file for the extension (John) and the landing page (Jerry).
+   Don't hard-code a color, size or timing anywhere else: add it here first.
+   Tailwind v4 users: also import theme.css, which maps these to utilities. */
+
+:root {
+  /* ---------- Surfaces ---------- */
+  --scout-ground: #F3EEE6;          /* landing page background, warm paper */
+  --scout-card: #FFFBF5;            /* solid card; glass uses the rgba below */
+  --scout-glass: rgba(255, 251, 245, .86);
+  --scout-glass-strong: rgba(255, 251, 245, .92);   /* toasts, small chips over busy pages */
+  --scout-glass-blur: blur(28px) saturate(1.8);
+  --scout-glass-blur-sm: blur(20px) saturate(1.6);  /* toast, banner */
+  --scout-hairline: rgba(31, 41, 51, .10);
+  --scout-fill-subtle: rgba(31, 41, 51, .06);       /* neutral chips, skeletons */
+  --scout-dim: rgba(48, 36, 24, .40);               /* page dim behind a dialog */
+  --scout-dim-blur: blur(8px) saturate(.9);
+
+  /* ---------- Ink (contrast measured on --scout-card) ---------- */
+  --scout-ink: #1F2933;             /* 14.3:1, titles and body */
+  --scout-ink-soft: #46515B;        /* 7.9:1, secondary text */
+  --scout-ink-muted: #5B6670;       /* 5.7:1, captions, eyebrow labels */
+
+  /* ---------- Severity (icon + word, never color alone) ---------- */
+  --scout-look: #F5A524;            /* "Worth a closer look": fills, outlines, ring light */
+  --scout-look-text: #8A5300;       /* amber text on light, 6.1:1 */
+  --scout-serious: #D9480F;         /* "Be careful": fills only */
+  --scout-serious-text: #B8400D;    /* 5.4:1 */
+  --scout-serious-tint: rgba(217, 72, 15, .12);
+  --scout-stop: #B42318;            /* "Stop": only gift cards, remote access, SSN. 6.4:1 */
+
+  /* ---------- Type ---------- */
+  --scout-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Segoe UI", sans-serif;
+  --scout-text-scale: 1;            /* larger-text setting sets this to 1.25 */
+
+  /* extension */
+  --scout-title: calc(32px * var(--scout-text-scale));   /* 400 */
+  --scout-body: calc(20px * var(--scout-text-scale));    /* 400, key facts 600, line-height 1.55 */
+  --scout-chip: calc(16px * var(--scout-text-scale));    /* 500 */
+  --scout-button: calc(20px * var(--scout-text-scale));  /* 500 */
+  --scout-eyebrow: 15px;                                  /* 600, uppercase, .12em tracking */
+
+  /* landing */
+  --scout-hero: 72px;               /* 300 allowed at 56px and up */
+  --scout-section: 44px;            /* 400 */
+  --scout-lede: 22px;               /* 400, line-height 1.5 */
+  --scout-landing-body: 20px;       /* 400, line-height 1.55 */
+
+  /* ---------- Shape ---------- */
+  --scout-r-dialog: 38px;
+  --scout-r-card: 28px;
+  --scout-r-banner: 24px;
+  --scout-r-toast: 22px;
+  --scout-r-sheet: 18px;
+  --scout-r-pill: 999px;
+
+  /* ---------- Sizes ---------- */
+  --scout-button-h: 60px;           /* choice buttons, always equal pair */
+  --scout-chip-h: 44px;             /* source chips: full tap target */
+  --scout-focus: 3px solid var(--scout-look);
+
+  /* spacing (4px base) */
+  --scout-s1: 4px;  --scout-s2: 8px;  --scout-s3: 12px; --scout-s4: 16px;
+  --scout-s5: 20px; --scout-s6: 24px; --scout-s8: 32px; --scout-s10: 40px;
+  --scout-s14: 56px; --scout-s18: 72px;
+
+  /* ---------- Shadows (warm, never gray-blue) ---------- */
+  --scout-shadow-card: inset 0 1px 0 #fff, 0 10px 30px rgba(60, 40, 20, .08);
+  --scout-shadow-raised: inset 0 1px 0 #fff, 0 4px 14px rgba(60, 40, 20, .14);
+  --scout-shadow-toast: 0 12px 30px rgba(60, 40, 20, .20);
+  --scout-shadow-dialog: inset 0 1px 0 #fff, 0 40px 90px rgba(48, 30, 10, .35);
+
+  /* ---------- Motion ---------- */
+  --scout-ease: cubic-bezier(.2, .6, .2, 1);          /* Q's calm easing: fades, rises */
+  --scout-spring: cubic-bezier(.34, 1.4, .64, 1);     /* dialogs growing out of a link */
+  --scout-gel: cubic-bezier(.34, 1.6, .64, 1);        /* button hover swell */
+  --scout-fade: 300ms;
+  --scout-rise: 360ms;
+  --scout-open: 520ms;
+  --scout-ring-lap: 6.5s;            /* constant speed, never change it (Q lesson) */
+}
+
+/* ---------- The Scout ring (mark, loader, toolbar dot) ----------
+   <span class="scout-ring" style="width:48px;height:48px"></span>
+   Add .is-busy while checking: the glow brightens, the speed stays the same. */
+.scout-ring { position: relative; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--scout-hairline); }
+.scout-ring::before, .scout-ring::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; padding: 2.5px;
+  background: conic-gradient(from 0deg, transparent 0 58%, rgba(255,45,35,.6) 66%, #F5A524 71%, #FFD08A 79%, rgba(45,90,255,.55) 84%, transparent 90%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: scout-spin var(--scout-ring-lap) linear infinite;
+}
+.scout-ring::after {
+  filter: blur(6px); opacity: .55; transition: opacity .6s, filter .6s;
+  background: conic-gradient(from 0deg, transparent 0 60%, rgba(255,170,95,.95) 74%, transparent 88%);
+}
+.scout-ring.is-busy::after { opacity: 1; filter: blur(10px); }
+
+/* ---------- Motion helpers ---------- */
+.scout-fade { animation: scout-fade var(--scout-fade) var(--scout-ease) both; }
+.scout-rise { animation: scout-rise var(--scout-rise) var(--scout-ease) both; }
+.scout-pop  { animation: scout-pop var(--scout-open) var(--scout-spring) both; }  /* set transform-origin to the clicked link */
+.scout-halo { animation: scout-halo 1.3s .35s var(--scout-ease) both; }           /* once, when a warning opens */
+.scout-gel  { transition: transform .35s var(--scout-gel), background .2s; }
+.scout-gel:hover  { transform: scale(1.03); }
+.scout-gel:active { transform: scale(.96, .92); transition-duration: .12s; }
+.scout-skeleton {
+  background: linear-gradient(90deg, rgba(31,41,51,.06) 0%, rgba(31,41,51,.13) 40%, rgba(31,41,51,.06) 80%);
+  background-size: 200% 100%; animation: scout-sheen 1.4s linear infinite;
+}
+:where(button, a, [role="button"], input, select):focus-visible { outline: var(--scout-focus); outline-offset: 3px; }
+
+@keyframes scout-spin  { to { transform: rotate(360deg); } }
+@keyframes scout-fade  { from { opacity: 0; } }
+@keyframes scout-rise  { from { opacity: 0; transform: translateY(14px); } }
+@keyframes scout-pop   { from { opacity: 0; transform: scale(.16) translateY(140px); } }
+@keyframes scout-halo  { from { box-shadow: 0 0 0 0 rgba(245,165,36,.55); } to { box-shadow: 0 0 0 26px rgba(245,165,36,0); } }
+@keyframes scout-sheen { to { background-position: -200% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .scout-ring::before, .scout-ring::after, .scout-skeleton, .scout-halo { animation: none; }
+  .scout-pop, .scout-rise { animation: scout-fade var(--scout-fade) both; }
+  .scout-gel, .scout-gel:hover, .scout-gel:active { transform: none; }
+}
