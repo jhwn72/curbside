@@ -29,23 +29,35 @@ export function limitsFromEnv(env = process.env): Limits {
   };
 }
 
-/** Rolling-window throttle. `log` holds request timestamps (ms) and is persisted by the caller. */
+/**
+ * Rolling-window throttle. `log` holds request timestamps (ms) and is persisted by the caller.
+ * Requests are spaced evenly (60 s / perMinute plus a margin) instead of bursting: a burst of 5
+ * followed by a request right at the edge of the minute window is what drew 429s in the first
+ * live backfill, since the server's window and ours never line up to the millisecond.
+ */
 export class Throttle {
   constructor(
     private log: number[],
     private limits: Limits,
-    private opts: { now?: () => number; sleep?: (ms: number) => Promise<void>; maxWaitMs?: number } = {},
+    private opts: { now?: () => number; sleep?: (ms: number) => Promise<void>; maxWaitMs?: number; marginMs?: number } = {},
   ) {}
 
   get timestamps(): number[] {
     return this.log;
   }
 
-  /** Wait for a slot. Waits for the per-minute window; throws BudgetExhausted for hour/day windows. */
+  /** Records a request made outside take() (e.g. counted by the server but not by us). */
+  note(at: number): void {
+    this.log.push(at);
+  }
+
+  /** Wait for a slot. Waits for spacing and the per-minute window; throws BudgetExhausted for hour/day windows. */
   async take(): Promise<void> {
     const now = this.opts.now ?? Date.now;
     const sleep = this.opts.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
     const maxWait = this.opts.maxWaitMs ?? 65_000;
+    const margin = this.opts.marginMs ?? 2_000;
+    const gap = Math.ceil(60_000 / this.limits.perMinute) + margin;
     for (;;) {
       const t = now();
       this.log = this.log.filter((x) => t - x < 86_400_000);
@@ -58,11 +70,13 @@ export class Throttle {
       for (const [name, span, max] of windows) {
         const inWindow = this.log.filter((x) => t - x < span).sort((a, b) => a - b);
         if (inWindow.length >= max) {
-          const until = inWindow[inWindow.length - max]! + span - t + 50;
+          const until = inWindow[inWindow.length - max]! + span - t + margin;
           if (until > maxWait) throw new BudgetExhausted(name, new Date(t + until));
           wait = Math.max(wait, until);
         }
       }
+      const last = this.log.length ? Math.max(...this.log) : -Infinity;
+      wait = Math.max(wait, last + gap - t);
       if (wait <= 0) {
         this.log.push(t);
         return;
@@ -71,6 +85,16 @@ export class Throttle {
     }
   }
 }
+
+/** Seconds from a Retry-After header (delta-seconds or HTTP date), or undefined. */
+export function retryAfterMs(header: string | null, nowMs = Date.now()): number | undefined {
+  if (!header) return undefined;
+  if (/^\d+$/.test(header.trim())) return Number(header.trim()) * 1000;
+  const d = Date.parse(header);
+  return Number.isNaN(d) ? undefined : Math.max(0, d - nowMs);
+}
+
+export type ClUsage = { used: number; remaining: number; resetAt?: string; blocked: boolean; scope?: string };
 
 export type ClSearchHit = {
   docket_id: number;
@@ -115,8 +139,12 @@ export function splitCaseName(caseName: string): { plaintiff?: string; defendant
   return { plaintiff: m[0]!.trim(), defendant: m.slice(1).join(" v. ").replace(/,?\s+et al\.?$/i, "").trim() };
 }
 
+/**
+ * ADA dockets in C.D. Cal., Southern Division only (docket numbers "8:", Santa Ana), filtered on
+ * the server: unfiltered, about 2 in 3 results were Western/Eastern Division and wasted requests.
+ */
 export function searchQuery(fromIso: string, toIso: string): string {
-  return `court_id:cacd AND suitNature:"${ADA_NOS}" AND dateFiled:[${fromIso} TO ${toIso}]`;
+  return `court_id:cacd AND suitNature:"${ADA_NOS}" AND dateFiled:[${fromIso} TO ${toIso}] AND docketNumber:8*`;
 }
 
 export class CourtListenerClient {
@@ -125,20 +153,67 @@ export class CourtListenerClient {
     private throttle: Throttle,
     private fetchImpl: FetchLike = fetch,
     private call: CallFn = direct,
+    private opts: { now?: () => number; sleep?: (ms: number) => Promise<void>; maxRetryWaitMs?: number } = {},
   ) {}
+
+  private now = () => (this.opts.now ?? Date.now)();
+  private sleep = (ms: number) => (this.opts.sleep ?? ((x: number) => new Promise<void>((r) => setTimeout(r, x))))(ms);
+  private get maxRetryWaitMs() {
+    return this.opts.maxRetryWaitMs ?? 120_000;
+  }
 
   /** GET through the provider runtime. The throttle and the token are only used on live calls. */
   private get(operation: string, url: string, ttlHours: number | null): Promise<any> {
     return this.call(operation, { url: url.replace(CL_API, "") }, async () => {
       if (!this.token) throw new MissingKeyError("COURTLISTENER_TOKEN");
-      await this.throttle.take();
-      const res = await this.fetchImpl(url, {
-        headers: { Authorization: `Token ${this.token}`, Accept: "application/json", "User-Agent": "curbside-radar/0.1" },
-      });
-      if (res.status === 429) throw new BudgetExhausted("server-side", new Date(Date.now() + 3_600_000));
-      if (!res.ok) throw new Error(`CourtListener ${res.status} for ${url.replace(CL_API, "")}`);
-      return res.json();
+      for (let attempt = 0; ; attempt++) {
+        await this.throttle.take();
+        const res = await this.fetchImpl(url, { headers: this.headers() });
+        if (res.status !== 429) {
+          if (!res.ok) throw new Error(`CourtListener ${res.status} for ${url.replace(CL_API, "")}`);
+          return res.json();
+        }
+        // 429: find out which window is full. Retry-After first, then the usage endpoint
+        // (it has its own, separate throttle). Short waits are slept off; long ones stop the run.
+        const now = this.now();
+        let wait = retryAfterMs(res.headers.get("retry-after"), now);
+        let window = "server-side";
+        if (wait === undefined) {
+          const u = await this.usage().catch(() => undefined);
+          if (u?.resetAt) wait = Math.max(0, Date.parse(u.resetAt) - now);
+          if (u?.scope) window = `server-side ${u.scope}`;
+          if (u && !u.blocked && u.remaining > 0) wait = Math.min(wait ?? 65_000, 65_000);
+        }
+        wait ??= 65_000;
+        if (attempt >= 2 || wait > this.maxRetryWaitMs) throw new BudgetExhausted(window, new Date(now + wait));
+        await this.sleep(wait + 1_000);
+      }
     }, ttlHours);
+  }
+
+  private headers() {
+    return { Authorization: `Token ${this.token}`, Accept: "application/json", "User-Agent": "curbside-radar/0.1" };
+  }
+
+  /**
+   * Current server-side usage for the "user" scope (GET /api-usage/). That endpoint has its own
+   * throttle (10/min, 120/hour), so checking it costs nothing from the search budget. The server's
+   * windows are fixed, anchored at the first request in the window (reset_at), not rolling.
+   * Returns the tightest window.
+   */
+  async usage(): Promise<ClUsage | undefined> {
+    if (!this.token) return undefined;
+    const res = await this.fetchImpl(`${CL_API}/api-usage/`, { headers: this.headers() });
+    if (!res.ok) return undefined;
+    const body: any = await res.json();
+    const list: any[] = Array.isArray(body?.current_usage) ? body.current_usage : [];
+    let best: ClUsage | undefined;
+    for (const w of list) {
+      if (!w || typeof w !== "object" || w.scope !== "user") continue;
+      const u: ClUsage = { used: Number(w.used ?? 0), remaining: Number(w.remaining ?? 0), resetAt: w.reset_at ?? undefined, blocked: Boolean(w.blocked), scope: w.rate };
+      if (!best || (u.blocked && !best.blocked) || (u.blocked === best.blocked && u.remaining < best.remaining)) best = u;
+    }
+    return best;
   }
 
   /** One page of ADA (NOS 446) dockets in C.D. Cal., newest first. Pass `next` to continue. */
@@ -178,17 +253,58 @@ export class CourtListenerClient {
   }
 }
 
+const DOES = /^(john |jane )?does?\b|^does?\s*\d|^doe\s/i;
+
+/** "The Law Office of X" and "Law Office of X" are one firm. */
+export function normFirm(f: string): string {
+  return f.replace(/^the\s+/i, "").replace(/[.,]+$/, "").replace(/\s+/g, " ").trim();
+}
+
 export function docketFacts(hit: ClSearchHit): DocketFacts {
   const { plaintiff, defendant } = splitCaseName(hit.case_name);
+  const clean = (p: string) => p.replace(/[,;]+$/, "").replace(/\s+/g, " ").trim();
+  const same = (a: string, b: string) => a.toLowerCase().replace(/[^a-z0-9]/g, "") === b.toLowerCase().replace(/[^a-z0-9]/g, "");
+  // Defendants: every party except the plaintiff and fictitious "Does", case-name defendant first.
+  const defendants: string[] = [];
+  const add = (p: string | undefined) => {
+    const c = p && clean(p);
+    if (!c || DOES.test(c) || (plaintiff && same(c, plaintiff)) || defendants.some((d) => same(d, c))) return;
+    defendants.push(c);
+  };
+  add(defendant);
+  // The search API lists parties without roles; a party whose surname matches the plaintiff's
+  // short case name ("Garcia v. ...") is the plaintiff.
+  const plaintiffParty = plaintiff && !plaintiff.includes(" ") ? hit.parties.find((p) => clean(p).toLowerCase().endsWith(` ${plaintiff.toLowerCase()}`)) : undefined;
+  for (const p of hit.parties) if (p !== plaintiffParty) add(p);
+  // Only the plaintiff's firm is known at filing; later, defense firms join the list. Name a firm
+  // only when the docket has exactly one.
+  const firms = [...new Set(hit.firms.map(normFirm))];
   return {
     docket_id: hit.docket_id,
     court: "C.D. Cal.",
     case_number: hit.docket_number,
     case_name: hit.case_name,
     filed_date: hit.date_filed,
-    plaintiff,
-    defendants: defendant ? [defendant] : [],
+    plaintiff: plaintiffParty ? clean(plaintiffParty) : plaintiff,
+    plaintiff_firm: firms.length === 1 ? firms[0] : undefined,
+    defendants,
     nature_of_suit: hit.suit_nature,
     cause: hit.cause,
+  };
+}
+
+/** The docket as a numbered source document. Every fact in it comes from the CourtListener API. */
+export function docketDoc(f: DocketFacts, url: string) {
+  return {
+    url,
+    title: `${f.case_name}, ${f.case_number} (C.D. Cal.)`,
+    publisher: "CourtListener",
+    published_at: f.filed_date,
+    text: [
+      `Case: ${f.case_name}`, `Docket number: ${f.case_number}`, `Court: U.S. District Court, Central District of California`,
+      f.filed_date && `Date filed: ${f.filed_date}`, f.nature_of_suit && `Nature of suit: ${f.nature_of_suit}`,
+      f.cause && `Cause: ${f.cause}`, f.plaintiff && `Plaintiff: ${f.plaintiff}`,
+      f.defendants.length && `Defendants: ${f.defendants.join("; ")}`, f.plaintiff_firm && `Plaintiff's firm: ${f.plaintiff_firm}`,
+    ].filter(Boolean).join("\n"),
   };
 }

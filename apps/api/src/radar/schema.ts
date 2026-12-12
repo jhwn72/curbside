@@ -57,6 +57,17 @@ export type SourceCursor = {
   source: SourceId;
   last_seen?: string;        // ISO date of newest item seen (filed date or published date)
   last_run?: string;         // ISO timestamp
+  swept_from?: string;       // earliest date a completed sweep covered (CourtListener)
   seen_keys: string[];       // items already processed (bounded)
-  pending?: Record<string, { reason: string; first_seen: string; docket?: DocketFacts; docket_url?: string }>;
+  pending?: Record<string, PendingDocket>;
+};
+
+/** A docket whose business location is not sourced yet. */
+export type PendingDocket = {
+  reason: string;
+  first_seen: string;
+  docket?: DocketFacts;
+  docket_url?: string;
+  /** When the defendant lookup last ran for this docket (it is not retried for 30 days). */
+  locate_attempted?: string;
 };
