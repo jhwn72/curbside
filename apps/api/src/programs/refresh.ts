@@ -4,7 +4,7 @@ import { parseJson, type DB } from "../db/index.js";
 import { MissingKeyError } from "../lib/provider.js";
 import type { AppContext } from "../modules.js";
 import { extractPrograms } from "./extract.js";
-import { officialPublisher, TARGETS, type Target } from "./targets.js";
+import { knownUrls, outdated, pageKey, publisherFor, TARGETS, type Target } from "./targets.js";
 import { HelpProgramSchema, type HelpProgram, type Page } from "./types.js";
 import { localDay, toProgram } from "./verify.js";
 
@@ -17,6 +17,8 @@ export type RefreshReport = {
   topics: Checked[];
   removed: string[];
   dropped: { topic: string; name: string; reason: string }[];
+  /** Amounts and conditions missing from programs we did save, and why. */
+  left_out: { topic: string; name: string; reason: string }[];
   /** Topics a provider failed on. Their programs are left as they were. */
   failed: { topic: string; error: string }[];
 };
@@ -37,38 +39,42 @@ export function listPrograms(db: DB, city?: string, now = new Date()): HelpProgr
     .sort((a, b) => order.indexOf(a.jurisdiction) - order.indexOf(b.jurisdiction));
 }
 
-// The same page with a #fragment or trailing slash is still the same page.
-const pageKey = (url: string) => url.replace(/#.*$/, "").replace(/\/$/, "");
-
 /** Page text can't close its own <source> block in the prompt or open another one. */
 const plain = (text: string) => text.replace(/<(?=\s*\/?\s*source)/gi, "");
 
 /** Finds official pages by search, then reads them along with the known ones and any we already cite. */
-async function readPages(ctx: AppContext, { topic, urls = [], query, domains }: Target): Promise<Page[]> {
+async function readPages(ctx: AppContext, target: Target, now: Date): Promise<Page[]> {
+  const { topic, city, query, domains } = target;
   const rows = ctx.db.prepare("SELECT record FROM help_programs WHERE topic = ?").all(topic) as { record: string }[];
   const cited = rows.flatMap((r) => parseJson<HelpProgram | null>(r.record, null)?.sources ?? []);
   const { results } = await ctx.tavily.search(query, { searchDepth: "advanced", maxResults: 4, includeDomains: domains });
 
   const wanted = new Map<string, { url: string; title: string }>();
-  for (const page of [...cited, ...urls.map((url) => ({ url, title: "" })), ...results]) {
-    if (officialPublisher(page.url, domains) && !wanted.get(pageKey(page.url))?.title) wanted.set(pageKey(page.url), page);
+  for (const page of [...cited, ...knownUrls(target, now).map((url) => ({ url, title: "" })), ...results]) {
+    if (publisherFor(page.url, target) && !outdated(page.url, now) && !wanted.get(pageKey(page.url))?.title) wanted.set(pageKey(page.url), page);
   }
   if (!wanted.size) return [];
   const read = await ctx.tavily.extract([...wanted.values()].slice(0, 20).map((p) => p.url), { extractDepth: "advanced", format: "markdown" });
   return read.results.flatMap(({ url, title, rawContent }) => {
-    const publisher = officialPublisher(url, domains);
+    const publisher = publisherFor(url, target);
     const content = plain(rawContent ?? "").trim().slice(0, MAX_CHARS);
+    // A partner serves many cities, so its page counts only while it names this one.
+    if (publisher === target.partner?.publisher && !content.includes(`City of ${city}`)) return [];
     return publisher && content ? [{ title: plain(title || wanted.get(pageKey(url))?.title || publisher), url, publisher, content }] : [];
   });
 }
 
 async function check(ctx: AppContext, target: Target, now: Date, report: RefreshReport): Promise<Checked> {
-  const pages = await readPages(ctx, target);
+  const pages = await readPages(ctx, target, now);
   const programs = new Map<string, HelpProgram>();
   for (const found of pages.length ? await extractPrograms(ctx, target, pages, now) : []) {
-    const program = toProgram(found, target, pages, now);
+    const leftOut: RefreshReport["left_out"] = [];
+    const program = toProgram(found, target, pages, now, (reason) => leftOut.push({ topic: target.topic, name: found.name, reason }));
     if ("dropped" in program) report.dropped.push({ topic: target.topic, name: found.name, reason: program.dropped });
-    else if (!programs.has(program.id)) programs.set(program.id, program);
+    else if (!programs.has(program.id)) {
+      programs.set(program.id, program);
+      report.left_out.push(...leftOut);
+    }
   }
   return { topic: target.topic, pagesRead: pages.length, programs: [...programs.values()] };
 }
@@ -97,7 +103,7 @@ let running: { city?: string; report: Promise<RefreshReport> } | undefined;
 
 async function refresh(ctx: AppContext, opts: RefreshOptions): Promise<RefreshReport> {
   const now = opts.now ?? new Date();
-  const report: RefreshReport = { saved: 0, topics: [], removed: [], dropped: [], failed: [] };
+  const report: RefreshReport = { saved: 0, topics: [], removed: [], dropped: [], left_out: [], failed: [] };
   const checked = report.topics;
   const queue = TARGETS.filter((t) => !opts.city || !t.city || t.city === opts.city);
   await Promise.all(
@@ -107,7 +113,7 @@ async function refresh(ctx: AppContext, opts: RefreshOptions): Promise<RefreshRe
           checked.push(await check(ctx, target, now, report));
         } catch (err) {
           if (err instanceof MissingKeyError) throw err;
-          report.failed.push({ topic: target.topic, error: err instanceof Error ? err.message : String(err) });
+          report.failed.push({ topic: target.topic, error: (err instanceof Error ? err.message : String(err)).slice(0, 300) });
         }
       }
     }),

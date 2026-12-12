@@ -20,6 +20,7 @@ export function programsFor(profile: BusinessProfile, programs: HelpProgram[]): 
       if (!profile.city) notes.push(note(`your business is in ${program.city}`));
       else if (!same(profile.city, program.city)) return [];
     }
+    if (program.open_not_stated) notes.push(note("it is still taking applications"));
     if (max_employees) {
       const over = profile.employees !== undefined && profile.employees > max_employees.limit;
       if (over && max_employees.only_test) return [];
