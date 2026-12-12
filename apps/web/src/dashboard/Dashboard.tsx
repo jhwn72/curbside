@@ -17,12 +17,15 @@ import { useDashboard, type Load } from "./useDashboard";
 export function Dashboard({
   profile,
   restored = true,
+  emailConfirmed = true,
   welcome = false,
   onWelcomed,
 }: {
   profile: PartialProfile;
   /** False until the app has asked the API for a saved profile. */
   restored?: boolean;
+  /** False when the owner skipped the email step: alerts stay off until they confirm. */
+  emailConfirmed?: boolean;
   /** Just confirmed the email: show the first alert. */
   welcome?: boolean;
   onWelcomed?: () => void;
@@ -71,6 +74,14 @@ export function Dashboard({
             />
           </div>
 
+          {hasProfile && restored && !emailConfirmed && (
+            <Notice>
+              {t("map.confirmEmail")}{" "}
+              <a href="#/" className="font-medium underline">
+                {t("map.confirmEmailLink")}
+              </a>
+            </Notice>
+          )}
           {hasProfile && !you && <Notice>{t("map.noCoords")}</Notice>}
           {load !== "ok" && (
             <Notice>

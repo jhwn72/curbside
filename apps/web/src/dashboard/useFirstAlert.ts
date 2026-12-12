@@ -1,5 +1,5 @@
 // The first alert (brief 3.1, 7): generated once by POST /v1/alerts/send-first (Jerry's src/alerts)
-// when the owner arrives from the magic link. 404 (route not on this server) and 422 (nothing to
+// when the owner arrives from the magic link. 404 (route not on this server, or not_ready) and 422 (nothing to
 // send yet) both mean "no first alert yet": the UI says so and never shows an email that wasn't made.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { sendJson, type ApiResult } from "@/lib/api";

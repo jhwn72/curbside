@@ -242,7 +242,7 @@ export function Onboarding({
                 {final?.lookup_available && profile.id && <Lookup profileId={profile.id} onProfile={setProfile} />}
                 <EmailStep profileId={profile.business_type ? profile.id : undefined} linkIssue={linkIssue} />
                 <Button variant="secondary" onClick={onShowMap} className="cs-rise self-start">
-                  {t("card.toMap")}
+                  {t("onb.skipToMap")}
                 </Button>
               </>
             )

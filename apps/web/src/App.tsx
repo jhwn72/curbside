@@ -31,11 +31,13 @@ export function App() {
     return { confirmed, linkIssue };
   });
   const [restored, setRestored] = useState(false);
+  const [emailConfirmed, setEmailConfirmed] = useState(false);
 
   // A session cookie (from onboarding or the magic link) brings the owner's saved profile back.
   useEffect(() => {
     getJson<ProfileResponse>("/v1/profile").then((res) => {
       if (res.state === "ok" && res.data.profile?.business_type) setProfile((p) => (p.business_type ? p : res.data.profile));
+      if (res.state === "ok") setEmailConfirmed(Boolean(res.data.email_confirmed));
       setRestored(true);
     });
   }, []);
@@ -114,6 +116,7 @@ export function App() {
           <Dashboard
             profile={profile}
             restored={restored}
+            emailConfirmed={emailConfirmed}
             welcome={confirmed}
             onWelcomed={() => {
               // Drop ?confirmed=1 so a reload doesn't replay the arrival.

@@ -5,6 +5,7 @@ import matchingModule from "../src/matching/routes.js";
 import { alertItemsFor, markAlerted } from "../src/matching/alerts.js";
 import { setApplicabilityProvider, setSourcesFor, type ApplicabilityProvider } from "../src/matching/applicability.js";
 import { getMatchesFor, matchBusiness, runMatching } from "../src/matching/job.js";
+import { loadLawsuits } from "../src/matching/records.js";
 import { testContext, TEST_SECRET } from "./helpers.js";
 import { HOME, MILE, NOW, bearer, daysAgo, insertBusiness, insertLawsuit, insertRule, lawsuit, profile, rule, sessionCookie } from "./matching-fixtures.js";
 import { SESSION_COOKIE, sessionToken } from "../src/onboarding/session.js";
@@ -101,6 +102,21 @@ describe("matching job", () => {
     expect(report.lawsuits).toBe(0);
     expect(report.skipped_invalid.lawsuits).toHaveLength(2);
     expect(rows(db)).toEqual([]);
+  });
+
+  it("renumbers the outcome's source after dead sources are dropped, and drops an outcome whose source is dead", () => {
+    const { db } = testContext();
+    const src = (n: number) => ({ title: `Report ${n}`, url: `https://news.example.org/${n}`, publisher: "Example News" });
+    const r = insertLawsuit(db, lawsuit({ sources: [src(1), src(2), src(3)], outcome: { status: "settled", source_index: 2 } }));
+    const r2 = insertLawsuit(db, lawsuit({ sources: [src(4), src(5)], outcome: { status: "dismissed", source_index: 0 } }));
+    db.prepare("UPDATE lawsuit_sources SET link_status = 'dead' WHERE url IN (?, ?)").run(src(1).url, src(4).url);
+
+    const byId = new Map(loadLawsuits(db).items.map((x) => [x.id, x]));
+    const kept = byId.get(r.id)!;
+    expect(kept.sources.map((s) => s.url)).toEqual([src(2).url, src(3).url]);
+    expect(kept.outcome).toEqual({ status: "settled", source_index: 1 });
+    expect(kept.sources[kept.outcome!.source_index]!.url).toBe(src(3).url);
+    expect(byId.get(r2.id)!.outcome).toBeUndefined();
   });
 
   it("removes matches whose record is gone and clears applicability when the profile changes", () => {

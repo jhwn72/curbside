@@ -29,7 +29,8 @@ export function openDb(file: string): DB {
 
 type Migration = { id: string; file: string };
 
-export function listMigrations(srcDir = SRC_DIR): Migration[] {
+// A bundled build (Vercel) ships the .sql files next to the bundle and points here with CURBSIDE_SRC_DIR.
+export function listMigrations(srcDir = process.env.CURBSIDE_SRC_DIR || SRC_DIR): Migration[] {
   const out: Migration[] = [];
   const sqlFiles = (dir: string) =>
     fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".sql")).sort() : [];

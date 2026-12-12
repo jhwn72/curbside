@@ -25,6 +25,7 @@ import { missingFields, runExtraction } from "./extract.js";
 import { extractFollowup, mergeAnswer } from "./followup.js";
 import { lookupApplies, runLookup, savedLookup } from "./lookup.js";
 import { sendMagicLink } from "./mailer.js";
+import { tokenSnapshot } from "./snapshot.js";
 import {
   ConfirmSuggestionRequest,
   ExtractEvent,
@@ -277,7 +278,8 @@ const router = new Hono<AppEnv>()
     ctx.db
       .prepare("INSERT INTO magic_links (id, business_id, email, expires_at) VALUES (?, ?, ?, ?)")
       .run(jti, businessId, email, new Date(exp).toISOString());
-    const token = sign(ctx.env, { k: "m", pid: businessId, jti, exp });
+    const snap = tokenSnapshot(ctx, businessId);
+    const token = sign(ctx.env, { k: "m", pid: businessId, jti, exp, email, ...(snap ? { snap } : {}) });
     const link = `${ctx.env.PUBLIC_WEB_URL.replace(/\/$/, "")}/v1/auth/verify?token=${encodeURIComponent(token)}`;
     const lang = loadBusiness(ctx.db, businessId).profile.owner_language;
     const mail = await sendMagicLink(ctx, { businessId, to: email, link, lang });
@@ -318,11 +320,23 @@ const router = new Hono<AppEnv>()
     if (!p?.jti) return fail();
     const now = nowIso();
     const used = ctx.db.transaction(() => {
-      const link = ctx.db
-        .prepare("SELECT business_id, email FROM magic_links WHERE id = ? AND used_at IS NULL AND expires_at > ?")
-        .get(p.jti, now) as { business_id: string; email: string } | undefined;
-      if (!link || link.business_id !== p.pid) return null;
-      ctx.db.prepare("UPDATE magic_links SET used_at = ? WHERE id = ?").run(now, p.jti);
+      const row = ctx.db.prepare("SELECT business_id, email, expires_at, used_at FROM magic_links WHERE id = ?").get(p.jti) as
+        | { business_id: string; email: string; expires_at: string; used_at: string | null }
+        | undefined;
+      let link: { business_id: string; email: string };
+      if (row) {
+        if (row.used_at || row.expires_at <= now || row.business_id !== p.pid) return null;
+        link = row;
+        ctx.db.prepare("UPDATE magic_links SET used_at = ? WHERE id = ?").run(now, p.jti);
+      } else {
+        // Requested on another server copy (serverless): the signed token carries the address.
+        // Single use is then per copy: this records the use here, so the same copy refuses it again.
+        if (!p.email || !ctx.db.prepare("SELECT 1 FROM businesses WHERE id = ?").get(p.pid)) return null;
+        link = { business_id: p.pid, email: p.email };
+        ctx.db
+          .prepare("INSERT INTO magic_links (id, business_id, email, expires_at, used_at) VALUES (?, ?, ?, ?, ?)")
+          .run(p.jti, p.pid, p.email, new Date(p.exp).toISOString(), now);
+      }
       // An address belongs to one profile and is never moved off it here: clicking a link someone
       // else requested must not take the address (and its sign-in) away from the profile that has it.
       const taken = ctx.db.prepare("SELECT 1 FROM businesses WHERE email = ? AND id <> ?").get(link.email, link.business_id);
