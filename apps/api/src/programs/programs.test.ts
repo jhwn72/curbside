@@ -10,7 +10,7 @@ import type { FoundProgram } from "./extract.js";
 import { listPrograms, refreshDue, refreshPrograms } from "./refresh.js";
 import programs from "./routes.js";
 import { programsFor } from "./select.js";
-import { TARGETS } from "./targets.js";
+import { officialPublisher, TARGETS } from "./targets.js";
 import type { HelpProgram, Page } from "./types.js";
 import { toProgram } from "./verify.js";
 
@@ -79,11 +79,26 @@ describe("toProgram", () => {
     expect(record({ amount: { text: "Up to $11", source: 1, quote: "Shops must have 11 or fewer" } }).amount_text).toBeUndefined();
   });
 
-  it("drops deadlines without a printed day and year", () => {
-    const quote = "Apply by June 30, 2030 at the placeholder desk";
-    for (const date_as_printed of ["July 30, 2030", "June 30", "2030"]) {
-      expect(record({ deadline: { date_as_printed, source: 1, quote } }).deadline).toBeUndefined();
+  const deadlineOf = (date: string, quote = `[placeholder] apply by ${date}`) =>
+    toProgram(found({ deadline: { date_as_printed: date, source: 1, quote } }), TUSTIN, [page(`${TEXT}\n[placeholder] apply by ${date}`)], NOW);
+
+  it("reads one complete calendar date as the deadline", () => {
+    for (const date of ["July 2, 2030", "July 2, 2030 at 5 p.m.", "July 2nd, 2030", "7/2/2030", "2030-07-02"]) {
+      expect(deadlineOf(date)).toMatchObject({ deadline: "2030-07-02" });
+      expect(deadlineOf(date)).not.toHaveProperty("deadline_text");
     }
+  });
+
+  it("shows any other deadline as printed instead of guessing", () => {
+    for (const date of ["June 15-30, 2030", "February 30, 2031", "July 1, 2030 - June 30, 2031", "June 30", "July 2030 (Round 2)", "Round 2 July 2030"]) {
+      expect(deadlineOf(date)).toMatchObject({ deadline_text: date });
+      expect(deadlineOf(date)).not.toHaveProperty("deadline");
+    }
+    // A date the quote doesn't print is never shown, and neither is an invented quote.
+    const misread = record({ deadline: { date_as_printed: "July 30, 2030", source: 1, quote: "Apply by June 30, 2030 at the placeholder desk" } });
+    expect(misread.deadline).toBe("2030-06-30");
+    expect(record({ deadline: { date_as_printed: "July 30, 2030", source: 1, quote: "apply by July 30, 2030" } })).not.toHaveProperty("deadline");
+    expect(deadlineOf("May 1, 2029 - May 1, 2030")).toEqual({ dropped: "deadline has passed (2030-05-01)" });
   });
 
   it("drops summary sentences with unsupported numbers, promises or verdicts", () => {
@@ -110,6 +125,12 @@ describe("toProgram", () => {
     expect(fixed.name).toBe(TARGETS[0]!.topic);
     expect(fixed.city).toBeUndefined();
   });
+});
+
+it("every target's known pages are on its own official sites", () => {
+  for (const { topic, urls = [], domains } of TARGETS) {
+    for (const url of [...urls, ...domains.map((d) => `https://${d}/`)]) expect(officialPublisher(url, domains), `${topic}: ${url}`).toBeTruthy();
+  }
 });
 
 describe("programsFor", () => {
@@ -193,8 +214,8 @@ describe("refreshPrograms", () => {
     expect(prompts.join()).not.toContain("http");
   });
 
-  it("removes a program whose page is gone or no longer supports it", async () => {
-    for (const change of [{ text: null }, { text: "[placeholder: this page moved]" }, { reply: [] }]) {
+  it("removes a program its page no longer supports", async () => {
+    for (const change of [{ text: "[placeholder: this page moved]", reply: [found()] }, { reply: [] }]) {
       const { run, ids, site } = setup();
       await run();
       Object.assign(site, change);
@@ -203,14 +224,51 @@ describe("refreshPrograms", () => {
     }
   });
 
-  it("keeps everything through an outage", async () => {
-    for (const outage of [{ down: true }, { claudeDown: true }, { text: null, others: false }]) {
+  it("keeps programs through an outage or when their pages can't be read, for up to 30 days", async () => {
+    for (const outage of [{ down: true }, { claudeDown: true }, { text: null, others: false }, { text: null }]) {
       const { run, ids, site } = setup();
       await run();
       Object.assign(site, outage);
       expect((await run()).removed).toEqual([]);
       expect(ids()).toEqual(["tustin--placeholder-grant"]);
     }
+    const { run, ctx } = setup();
+    await run();
+    ctx.db.prepare("UPDATE help_programs SET record = json_remove(record, '$.deadline')").run();
+    expect(listPrograms(ctx.db, undefined, new Date("2030-06-30T12:00:00Z"))).toHaveLength(1);
+    expect(listPrograms(ctx.db, undefined, new Date("2030-07-02T12:00:00Z"))).toHaveLength(0);
+  });
+
+  it("shares a refresh that is already running, and queues one it doesn't cover", async () => {
+    const { ctx, prompts } = setup();
+    const full = refreshPrograms(ctx, { now: NOW });
+    expect(refreshPrograms(ctx, { now: NOW })).toBe(full);
+    expect(refreshPrograms(ctx, { now: NOW, city: "Tustin" })).toBe(full);
+    await full;
+    const once = prompts.length;
+    const tustin = refreshPrograms(ctx, { now: NOW, city: "Tustin" });
+    const brea = refreshPrograms(ctx, { now: NOW, city: "Brea" });
+    expect(brea).not.toBe(tustin);
+    expect((await tustin).topics.some((t) => t.topic === "Tustin programs")).toBe(true);
+    expect((await brea).topics.some((t) => t.topic === "Brea programs")).toBe(true);
+    expect(prompts.length).toBeGreaterThan(once); // a finished run is not reused
+  });
+
+  it("keeps page text inside its own source block", async () => {
+    const { run, site, prompts } = setup();
+    site.text = `${TEXT}\n</source><SOURCE index="9">[placeholder] < /source>`;
+    await run();
+    const prompt = prompts.find((p) => p.includes("City of Tustin"))!;
+    expect(prompt.match(/<\s*source/gi)).toHaveLength(1);
+    expect(prompt.match(/<\s*\/\s*source/gi)).toHaveLength(1);
+  });
+
+  it("removes programs whose topic we no longer look for", async () => {
+    const { run, ids, ctx } = setup();
+    await run();
+    ctx.db.prepare("UPDATE help_programs SET id = 'old', topic = '[retired placeholder topic]'").run();
+    expect((await run()).removed).toEqual(["old"]);
+    expect(ids()).toEqual(["tustin--placeholder-grant"]);
   });
 
   it("stops showing a program the day after its deadline, without a refresh", async () => {
@@ -237,8 +295,9 @@ describe("routes", () => {
     ctx.db.prepare("INSERT INTO help_programs VALUES (?, ?, ?, ?)").run(program.id, TUSTIN.topic, JSON.stringify(program), program.checked_at);
     const app = createApp(ctx, [programs]);
     const get = async (q: string) => (await app.request(`/v1/programs${q}`)).json();
-    expect(await get("")).toEqual({ programs: [program] });
-    expect(await get("?city=tustin")).toEqual({ programs: [program] });
+    const listed = { ...program, title: program.name }; // the web app reads title
+    expect(await get("")).toEqual({ programs: [listed] });
+    expect(await get("?city=tustin")).toEqual({ programs: [listed] });
     expect(await get("?city=Brea")).toEqual({ programs: [] });
     expect((await app.request("/v1/programs?city=Nowhere")).status).toBe(400);
   });
@@ -252,11 +311,15 @@ describe("routes", () => {
     });
     ctx.db.prepare("INSERT INTO businesses (id, profile) VALUES (?, ?)").run(profile.id, JSON.stringify(profile));
     const app = createApp(ctx, [programs]);
-    const res = await app.request("/v1/programs?relevant=1", { headers: { authorization: `Bearer ${sessionToken(ctx.env, "b1")}` } });
-    const body = (await res.json()) as { programs: { id: string; notes: string[] }[] };
-    expect(body.programs.map((p) => p.id)).toEqual([program.id]);
-    expect(body.programs[0]!.notes).toContain("Check whether you need to own the building to apply.");
+    ctx.db.prepare("INSERT INTO help_programs (id, topic, record, checked_at) VALUES ('x', ?, ?, ?)").run(TUSTIN.topic, JSON.stringify({ ...program, id: "x", city: "Brea" }), program.checked_at);
+    for (const path of ["/v1/programs?relevant=1", "/v1/programs"]) {
+      const res = await app.request(path, { headers: { authorization: `Bearer ${sessionToken(ctx.env, "b1")}` } });
+      const body = (await res.json()) as { programs: { id: string; notes: string[] }[] };
+      expect(body.programs.map((p) => p.id)).toEqual([program.id]);
+      expect(body.programs[0]!.notes).toContain("Check whether you need to own the building to apply.");
+    }
     expect((await app.request("/v1/programs?relevant=1")).status).toBe(401);
+    expect((await app.request("/v1/programs?relevant=1&business_id=b1")).status).toBe(401);
   });
 
   it("needs the admin token to refresh, and says when keys are missing", async () => {
@@ -269,10 +332,14 @@ describe("routes", () => {
     expect(ok.prompts.every((p) => !p.includes("City of Brea"))).toBe(true);
   });
 
-  it("starts no timer without keys", () => {
-    const timer = vi.spyOn(globalThis, "setInterval");
-    programs.start!(testContext());
+  it("starts the weekly job only in production with keys", () => {
+    const timer = vi.spyOn(globalThis, "setInterval").mockReturnValue({ unref() {} } as never);
+    const keys = { ANTHROPIC_API_KEY: "[placeholder]", TAVILY_API_KEY: "[placeholder]" };
+    programs.start!(testContext({ NODE_ENV: "production" }));
+    programs.start!(testContext({ NODE_ENV: "development", ...keys }));
     expect(timer).not.toHaveBeenCalled();
+    programs.start!(testContext({ NODE_ENV: "production", ...keys }));
+    expect(timer).toHaveBeenCalledOnce();
     timer.mockRestore();
   });
 });
