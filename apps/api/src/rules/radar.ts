@@ -1,21 +1,25 @@
 import type { RuleChange } from "@curbside/shared";
+import { MissingKeyError } from "../lib/provider.js";
+import { billIdOf, billStatuses, isProposedBill } from "./bills.js";
 import { collectPages, pageKey, type Log, type Page, type Tavily } from "./collect.js";
-import { extractChanges, type Claude, type KnownRule } from "./extract.js";
+import { extractChanges, type Claude } from "./extract.js";
 import { searches } from "./sources.js";
-import { mergeChanges, toRuleChange } from "./verify.js";
+import { hasEnded, mergeChanges, toRuleChange, type Finding } from "./verify.js";
 
 export type RadarDeps = {
   tavily: Tavily;
   claude: Claude;
   /** Rules already stored, so a rule found again under another name keeps its id. */
-  known?: KnownRule[];
+  known?: RuleChange[];
   fetch?: typeof fetch;
   now?: Date;
   monthsBack?: number;
   log?: Log;
 };
 export type RadarResult = {
-  records: RuleChange[];
+  records: Finding[];
+  /** Ids of stored rules a source says are over, and of stored bills no longer confirmed as alive. */
+  gone: string[];
   dropped: { title: string; reason: string }[];
   topics: { topic: string; pages: number; found: number; error?: string }[];
 };
@@ -45,18 +49,20 @@ export async function runRuleRadar(deps: RadarDeps): Promise<RadarResult> {
 
   // One topic at a time, so each can recognize the rules found by those before it.
   const known = [...stored];
-  const results: (RadarResult["topics"][number] & { records: RuleChange[] })[] = [];
+  const over = new Set<string>();
+  const results: (RadarResult["topics"][number] & { records: Finding[] })[] = [];
   for (const [i, { topic }] of plan.entries()) {
-    const result = { topic, pages: 0, found: 0, records: [] as RuleChange[] };
+    const result = { topic, pages: 0, found: 0, records: [] as Finding[] };
     const search = collected[i]!;
     if (search.status === "rejected") {
+      if (search.reason instanceof MissingKeyError) throw search.reason; // setup problem: the route answers 503
       results.push({ ...result, error: `search failed: ${String(search.reason)}` });
       continue;
     }
     const pages = search.value.filter(isNew);
     result.pages = pages.length;
     try {
-      const found = pages.length ? await extractChanges(claude, pages, known, now) : [];
+      const { changes: found, ended } = pages.length ? await extractChanges(claude, pages, known, now) : { changes: [], ended: [] };
       log(`[${topic}] read ${pages.length} pages, found ${found.length}`);
       result.found = found.length;
       for (const change of found) {
@@ -68,21 +74,37 @@ export async function runRuleRadar(deps: RadarDeps): Promise<RadarResult> {
         result.records.push(record);
         if (!known.some((k) => k.id === record.id)) known.push(record);
       }
+      for (const end of ended) {
+        const rule = known.find((k) => k.id === end.known_id);
+        if (!rule || !hasEnded(end, rule, pages)) continue;
+        over.add(rule.id);
+        dropped.push({ title: rule.title, reason: `a source says it is over: "${end.quote}"` });
+      }
       results.push(result);
     } catch (error) {
+      if (error instanceof MissingKeyError) throw error;
       results.push({ ...result, error: `reading failed: ${String(error)}` });
     }
   }
   if (results.every((r) => "error" in r)) throw new Error(`Every topic failed. First: ${results[0]!.error}`);
 
-  const merged = mergeChanges(results.flatMap((r) => r.records));
-  const records: RuleChange[] = [];
+  const merged = mergeChanges(results.flatMap((r) => r.records)).filter((r) => !over.has(r.id));
+  const bills = [...merged, ...stored].filter(isProposedBill);
+  const status = await billStatuses(tavily, bills.flatMap((b) => billIdOf(b) ?? []), log);
+  const statusOf = (rule: RuleChange) => status.get(billIdOf(rule) ?? "");
+
+  const records: Finding[] = [];
   for (const record of merged) {
+    if (isProposedBill(record) && statusOf(record) !== "active") {
+      dropped.push({ title: record.title, reason: statusOf(record) ? "bill is no longer active" : "bill status could not be confirmed" });
+      continue;
+    }
     const dead = await Promise.all(record.sources.map((s) => isDead(s.url, get)));
     const sources = record.sources.filter((_, i) => !dead[i]);
     if (sources.length) records.push({ ...record, sources });
     else dropped.push({ title: record.title, reason: "every source link is dead" });
   }
   records.sort((a, b) => (b.effective_date ?? "").localeCompare(a.effective_date ?? ""));
-  return { records, dropped, topics: results.map(({ records: _, ...topic }) => topic) };
+  const gone = stored.filter((s) => over.has(s.id) || (isProposedBill(s) && statusOf(s) !== "active" && !records.some((r) => r.id === s.id))).map((s) => s.id);
+  return { records, gone, dropped, topics: results.map(({ records: _, ...topic }) => topic) };
 }

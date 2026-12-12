@@ -1,5 +1,6 @@
 // Matching routes (brief 3.2, 5.1, 6.3):
-//   GET   /v1/feed/near-me                  top 5 lawsuit matches for the session's business, any score
+//   GET   /v1/feed/near-me                  top 5 lawsuit matches for the session's business, any score;
+//                                           with applicability, check_sources is what its source_index counts into
 //   GET   /v1/stats                         header numbers, each with the map filter that shows them
 //                                           (OC total is public; type and radius need a session)
 //   GET   /v1/checklist                     ranked, sourced checklist
@@ -14,6 +15,7 @@ import type { DB } from "../db/index.js";
 import { requireAdmin, sendJson, validate } from "../lib/http.js";
 import { defineModule, type AppContext, type AppEnv } from "../modules.js";
 import { buildChecklist, issueFromKey, setChecked } from "./checklist.js";
+import { checkSourcesFor } from "./applicability.js";
 import { fillApplicability, getMatchesFor, matchBusiness, matchesStale, runMatching } from "./job.js";
 import { loadBusiness } from "./records.js";
 import { ChecklistPatch, ChecklistPatchResponse, ChecklistResponse, NearMeResponse, StatsResponse } from "./schemas.js";
@@ -36,7 +38,9 @@ const router = new Hono<AppEnv>()
     const ctx = c.get("ctx");
     if (matchesStale(ctx.db, s.profile)) matchBusiness(ctx.db, s.profile.id);
     const top = getMatchesFor(ctx.db, s.profile.id, { kind: "lawsuit", limit: NEAR_YOU_COUNT });
-    const items = await fillApplicability(ctx, s.profile, top);
+    const items = (await fillApplicability(ctx, s.profile, top)).map((m) =>
+      m.applicability ? { ...m, check_sources: checkSourcesFor(ctx.db, s.profile.id, m.kind, m.record) } : m,
+    );
     return sendJson(c, NearMeResponse, { business_id: s.profile.id, items, disclaimer: NOT_LEGAL_ADVICE });
   })
   .get("/v1/stats", (c) => {

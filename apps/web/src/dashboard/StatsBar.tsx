@@ -4,7 +4,7 @@
 import type { BusinessType } from "@curbside/shared";
 import { useI18n } from "@/i18n";
 import type { MessageKey } from "@/i18n/en";
-import type { Loadable } from "./SidePanel";
+import type { Loadable } from "@/lib/useEndpoint";
 import type { MapFilter, Stats } from "./feed";
 
 export function StatsBar({ res, onPick }: { res: Loadable<Stats>; onPick: (f: MapFilter, days: number) => void }) {

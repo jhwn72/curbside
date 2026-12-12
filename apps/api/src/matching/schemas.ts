@@ -19,6 +19,8 @@ const matchCommon = {
   distance_miles: z.number().optional(),
   applicability: ApplicabilitySchema.optional(),
   applicability_status: ApplicabilityStatus,
+  /** With applicability only: the list its checks[].source_index counts into (sourcesFor). */
+  check_sources: z.array(SourceSchema).optional(),
   alerted_at: z.string().optional(),
 };
 

@@ -31,6 +31,8 @@ export const HelpProgramSchema = z.object({
   amount_text: z.string().optional(),
   /** YYYY-MM-DD, only when the page prints the full date. */
   deadline: z.iso.date().optional(),
+  /** The page's own words when its deadline isn't one full date, such as a range. Never set with `deadline`. */
+  deadline_text: z.string().optional(),
   eligibility: EligibilitySchema,
   sources: z.array(SourceSchema).min(1),
   checked_at: z.iso.datetime(),
