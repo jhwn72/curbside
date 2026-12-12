@@ -1,7 +1,7 @@
 // Official rule pages per issue, so checks can cite the rule and not only a
 // news story or docket. These URLs are typed by hand, never by the model. Their
 // text is always fetched at run time; a page that doesn't load is left out.
-import { matchingIssues, type BusinessProfile, type IssueCategory } from "@curbside/shared";
+import type { IssueCategory } from "@curbside/shared";
 import type { AppContext } from "../context.js";
 import { publisherFromUrl, type Source } from "../lib/sources.js";
 
@@ -41,15 +41,10 @@ export const OFFICIAL_PAGES: Record<IssueCategory, OfficialPage> = {
   other: { title: "ADA Update: A Primer for Small Business", url: "https://www.ada.gov/resources/title-iii-primer/" },
 };
 
-/** Pages for a record's issues, the ones matching a feature the owner has first. */
-export async function officialSources(
-  ctx: AppContext,
-  profile: BusinessProfile,
-  issues: IssueCategory[],
-): Promise<Source[]> {
-  const ordered = [...new Set([...matchingIssues(profile, issues), ...issues])];
+/** Pages for these issues, most important first (repeats are fine). */
+export async function officialSources(ctx: AppContext, issues: IssueCategory[]): Promise<Source[]> {
   const pages: OfficialPage[] = [];
-  for (const issue of ordered.length ? ordered : (["other"] as const)) {
+  for (const issue of issues.length ? issues : (["other"] as const)) {
     const page = OFFICIAL_PAGES[issue];
     if (!pages.some((p) => p.url === page.url)) pages.push(page);
   }

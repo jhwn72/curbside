@@ -2,8 +2,13 @@ import { describe, expect, it } from "vitest";
 import type { BusinessProfile, LawsuitRecord, RuleChange } from "@curbside/shared";
 import { fakeClaude, testContext, textReply, toolReply } from "../../test/helpers.js";
 import type { TavilyTransport } from "../lib/tavily.js";
+import { alertItemsFor } from "../matching/alerts.js";
+import type { ApplicabilityRequest } from "../matching/applicability.js";
+import { runMatching } from "../matching/job.js";
+import { insertBusiness, insertLawsuit } from "../../test/matching-fixtures.js";
 import { findProblems, mentionsProfile, ruleRefInText } from "./check.js";
-import { explainMatch, type ExplainInput } from "./index.js";
+import { sourcesFor } from "./index.js";
+import { applicabilityProvider } from "./provider.js";
 
 const profile = (over: Partial<BusinessProfile> = {}): BusinessProfile => ({
   id: "biz1",
@@ -61,8 +66,8 @@ const GOOD = "You told us you have 12 spaces in Westminster.";
 const GENERIC = "Many businesses should look at this.";
 const PAGE = "[placeholder page] Section 900.61 and section 900.7.";
 
-/** Context with a saved business, queued Claude replies and fake pages (`null` = every page fails). */
-function setup(replies: Parameters<typeof fakeClaude>[0], page: string | null = PAGE, saved = true) {
+/** Context with a saved business and matches, queued Claude replies and fake pages (`null` = every page fails). */
+function setup(replies: Parameters<typeof fakeClaude>[0], page: string | null = PAGE) {
   const claude = fakeClaude(replies);
   const extracted: string[] = [];
   const tavilyTransport = {
@@ -73,26 +78,28 @@ function setup(replies: Parameters<typeof fakeClaude>[0], page: string | null = 
     },
   } as unknown as TavilyTransport;
   const ctx = testContext({}, { claudeTransport: claude.transport, tavilyTransport });
-  if (saved) ctx.db.prepare("INSERT INTO businesses (id, profile) VALUES ('biz1', '{}')").run();
-  const match = () =>
-    ctx.db.prepare("SELECT * FROM matches").get() as { score: number; dashboard_only: number; applicability: string | null; alerted_at: string | null };
-  return { ctx, calls: claude.calls, extracted, match };
+  ctx.db.prepare("INSERT INTO businesses (id, profile) VALUES ('biz1', '{}')").run();
+  const addMatch = ctx.db.prepare("INSERT INTO matches (business_id, record_kind, record_id, score) VALUES ('biz1', ?, ?, 70)");
+  addMatch.run("lawsuit", "rec1");
+  addMatch.run("rule", "rule1");
+  return { ctx, calls: claude.calls, extracted };
 }
 
-const input = (p = profile(), record = lawsuit(), score = 70): ExplainInput => ({ businessId: "biz1", profile: p, score, kind: "lawsuit", record });
+const request = (p = profile(), record = lawsuit(), distance_miles?: number): ApplicabilityRequest => ({
+  kind: "lawsuit", record, profile: p, score: 70, matched_issues: ["parking"], distance_miles,
+});
+const write = applicabilityProvider.applicabilityFor;
 const promptOf = (call: { messages: { content?: unknown }[] }) => String(call.messages[0]!.content);
 
-describe("explainMatch", () => {
+describe("applicabilityProvider", () => {
   it("puts record sources first and turns Claude's 1-based numbers into 0-based indexes", async () => {
-    const { ctx, match } = setup([
+    const { ctx } = setup([
       answer(GOOD, [
         { text: "Check the sign.", source_index: 3, rule_ref: "Placeholder Code 900.7" },
         { text: "Check the lines.", source_index: 2 },
       ]),
     ]);
-    const out = await explainMatch(ctx, input());
-    expect(out!.sources.map((s) => s.publisher)).toEqual(["docket.example.com", "news.example.com", "access-board.gov"]);
-    expect(out!.applicability).toEqual({
+    expect(await write(request(), ctx)).toEqual({
       record_id: "rec1",
       why_it_matters: GOOD,
       checks: [
@@ -101,17 +108,34 @@ describe("explainMatch", () => {
       ],
       language: "en",
     });
-    expect(match()).toMatchObject({ score: 70, dashboard_only: 0 });
+    const publishers = sourcesFor(ctx.db, "biz1", "lawsuit", lawsuit()).map((s) => s.publisher);
+    expect(publishers).toEqual(["docket.example.com", "news.example.com", "access-board.gov"]);
   });
 
   it("gives Claude no URLs, address, plaintiff or firm", async () => {
     const { ctx, calls } = setup([answer(GOOD)]);
-    await explainMatch(ctx, input());
+    await write(request(), ctx);
     const prompt = promptOf(calls[0]!);
     expect(prompt).toContain("we've got a small lot out back");
     for (const hidden of ["http", "example.com/", "[placeholder address]", "[placeholder plaintiff]", "[placeholder firm]"]) {
       expect(prompt).not.toContain(hidden);
     }
+  });
+
+  it("gives Claude the distance only when the record has a real address", async () => {
+    const { ctx, calls } = setup([answer(GOOD), answer(GOOD), answer(GOOD)]);
+    for (const location_precision of ["address", "street", "city"] as const) {
+      await write(request(profile(), lawsuit({ location_precision }), 0.8123), ctx);
+    }
+    expect(calls.map((c) => promptOf(c).includes("distance_miles"))).toEqual([true, false, false]);
+    expect(promptOf(calls[0]!)).toContain('"distance_miles": 0.8');
+  });
+
+  it("reads the official pages for matched issues first, 3 at most", async () => {
+    const { ctx, extracted } = setup([answer(GOOD)]);
+    const record = lawsuit({ issues: ["website", "signage", "restroom", "parking"] });
+    await write({ ...request(profile(), record), matched_issues: ["parking"] }, ctx);
+    expect(extracted.map((u) => u.split("/").at(-2))).toEqual(["chapter-5-parking", "web-guidance", "chapter-7-signs"]);
   });
 
   it("drops a rule_ref whose section number is not in the cited source", async () => {
@@ -121,87 +145,92 @@ describe("explainMatch", () => {
         { text: "b", source_index: 1, rule_ref: "Placeholder Code 900.7" }, // right number, wrong source
       ]),
     ]);
-    const out = await explainMatch(ctx, input());
-    expect(out!.applicability.checks).toEqual([{ text: "a", source_index: 2 }, { text: "b", source_index: 0 }]);
+    expect((await write(request(), ctx))!.checks).toEqual([{ text: "a", source_index: 2 }, { text: "b", source_index: 0 }]);
   });
 
-  it("leaves out an official page that fails to load", async () => {
+  it("still writes the text when an official page fails to load, without citing it", async () => {
     const { ctx, calls } = setup([answer(GOOD, [{ text: "a", source_index: 3 }]), answer(GOOD)], null);
-    const out = await explainMatch(ctx, input());
-    expect(out!.sources).toEqual(lawsuit().sources);
+    expect(await write(request(), ctx)).not.toBeNull();
+    expect(sourcesFor(ctx.db, "biz1", "lawsuit", lawsuit())).toEqual(lawsuit().sources);
     expect(calls).toHaveLength(2); // [3] doesn't exist, so structured() asked again
-  });
-
-  it("makes no provider calls the second time, and keeps alerted_at while updating the score", async () => {
-    const { ctx, calls, extracted, match } = setup([answer(GOOD)]);
-    const first = await explainMatch(ctx, input());
-    ctx.db.prepare("UPDATE matches SET alerted_at = 'then'").run();
-    const usage = () => (ctx.db.prepare("SELECT COUNT(*) AS n FROM usage").get() as { n: number }).n;
-    const before = usage();
-    const seenAgain = lawsuit({ last_seen: "2000-02-02" }); // the radar saw it again; nothing else changed
-    expect(await explainMatch(ctx, input(profile(), seenAgain, 40))).toEqual(first);
-    expect(usage()).toBe(before);
-    expect([calls.length, extracted.length]).toEqual([1, 1]);
-    expect(match()).toMatchObject({ score: 40, alerted_at: "then" });
-  });
-
-  it("writes it again when the profile or the record changed, without clearing alerted_at", async () => {
-    const { ctx, calls, match } = setup([answer(GOOD), answer("You have 30 spaces."), answer("Your 30 spaces.")]);
-    await explainMatch(ctx, input());
-    ctx.db.prepare("UPDATE matches SET alerted_at = 'then'").run();
-    const bigger = profile({ facility: { customer_parking: { has_lot: true, spaces: 30 } } });
-    expect((await explainMatch(ctx, input(bigger)))!.applicability.why_it_matters).toBe("You have 30 spaces.");
-    const changed = lawsuit({ issues_quoted: ["[placeholder new issue text]"] });
-    expect((await explainMatch(ctx, input(bigger, changed)))!.applicability.why_it_matters).toBe("Your 30 spaces.");
-    expect(calls).toHaveLength(3);
-    expect(match().alerted_at).toBe("then");
   });
 
   it("regenerates once, telling Claude what was wrong", async () => {
     const { ctx, calls } = setup([answer(GENERIC), answer(GOOD)]);
-    expect((await explainMatch(ctx, input()))!.applicability.why_it_matters).toBe(GOOD);
+    expect((await write(request(), ctx))!.why_it_matters).toBe(GOOD);
     expect(promptOf(calls[1]!)).toContain("does not name a specific fact");
     expect(promptOf(calls[1]!)).toContain(GENERIC);
   });
 
-  it("returns null and marks dashboard_only after a second rejection, and remembers that", async () => {
-    const { ctx, calls, match } = setup([answer(GENERIC), answer(`${GOOD} You will be sued.`), answer(GOOD)]);
-    expect(await explainMatch(ctx, input())).toBeNull();
-    expect(match()).toMatchObject({ dashboard_only: 1, applicability: null });
-    expect(await explainMatch(ctx, input())).toBeNull();
+  it("returns null after a second rejection", async () => {
+    const { ctx, calls } = setup([answer(GENERIC), answer(`${GOOD} You will be sued.`), answer(GOOD)]);
+    expect(await write(request(), ctx)).toBeNull();
     expect(calls).toHaveLength(2);
-
-    // New facts get a fresh try, and success clears the flag.
-    expect(await explainMatch(ctx, input(profile({ employees: 5 })))).not.toBeNull();
-    expect(match().dashboard_only).toBe(0);
   });
 
-  it("keeps the invalid-JSON retry separate and never reuses a rejected answer from the response cache", async () => {
+  it("keeps the invalid-JSON retry separate and never puts an answer in the response cache", async () => {
     const { ctx, calls } = setup([textReply("not a tool call"), answer(GENERIC), textReply("again"), answer(GOOD)]);
-    expect((await explainMatch(ctx, input()))!.applicability.why_it_matters).toBe(GOOD);
+    expect((await write(request(), ctx))!.why_it_matters).toBe(GOOD);
     expect(calls).toHaveLength(4);
     expect(ctx.db.prepare("SELECT * FROM cache WHERE provider = 'claude'").all()).toEqual([]);
   });
 
   it("explains a rule change using the text of the rule's own page", async () => {
     const { ctx, extracted } = setup([answer(GOOD, [{ text: "a", source_index: 1, rule_ref: "§ 900.7" }])]);
-    const out = await explainMatch(ctx, { businessId: "biz1", profile: profile(), score: 50, kind: "rule", record: rule });
+    const out = await write({ kind: "rule", record: rule, profile: profile(), score: 50, matched_issues: ["parking"] }, ctx);
     expect(extracted).toContain("https://rule.example.com/");
-    expect(out!.applicability.checks).toEqual([{ text: "a", source_index: 0, rule_ref: "§ 900.7" }]);
-  });
-
-  it("says so, before any provider call, when the business isn't saved", async () => {
-    const { ctx, calls, extracted } = setup([answer(GOOD)], PAGE, false);
-    await expect(explainMatch(ctx, input())).rejects.toThrow(/no businesses row/);
-    expect([calls.length, extracted.length]).toEqual([0, 0]);
+    expect(out!.checks).toEqual([{ text: "a", source_index: 0, rule_ref: "§ 900.7" }]);
   });
 
   it("works for a Vietnamese owner", async () => {
     const why = "Bạn nói tiệm có bãi đậu xe nhỏ phía sau.";
     const { ctx, calls } = setup([answer(why, [{ text: "Xem bảng hiệu.", source_index: 1 }])]);
     const p = profile({ owner_language: "vi", source_quotes: { "facility.customer_parking": "có bãi đậu xe nhỏ" } });
-    expect((await explainMatch(ctx, input(p)))!.applicability).toMatchObject({ language: "vi", why_it_matters: why });
+    expect(await write(request(p), ctx)).toMatchObject({ language: "vi", why_it_matters: why });
     expect(promptOf(calls[0]!)).toContain("<language>vi</language>");
+  });
+});
+
+describe("through matching's alertItemsFor", () => {
+  // No provider is passed in: matching has to find src/applicability/provider.ts by itself.
+  function matched(replies: Parameters<typeof fakeClaude>[0]) {
+    const s = setup(replies);
+    insertBusiness(s.ctx.db, profile());
+    insertLawsuit(s.ctx.db, lawsuit());
+    runMatching(s.ctx.db);
+    return { ...s, items: () => alertItemsFor(s.ctx, "biz1", { tier: "weekly" }) };
+  }
+
+  it("cites the list the text was written against, even after the record's sources change", async () => {
+    const { ctx, calls, items } = matched([answer(GOOD, [{ text: "Check the sign.", source_index: 3 }])]);
+    const cited = async () => {
+      const item = (await items())!.items[0]!;
+      return sourcesFor(ctx.db, "biz1", item.kind, item.record)[item.applicability.checks[0]!.source_index]!.publisher;
+    };
+    expect(await cited()).toBe("access-board.gov");
+
+    ctx.db.prepare("UPDATE lawsuit_sources SET link_status = 'dead' WHERE url LIKE '%docket%'").run();
+    ctx.db.prepare("INSERT INTO lawsuit_sources (lawsuit_id, url, title, publisher, added_at) VALUES ('rec1', 'https://new.example.com', '[placeholder new]', 'new.example.com', '2000')").run();
+    runMatching(ctx.db);
+    expect((await items())!.items[0]!.record.sources[0]!.publisher).toBe("new.example.com");
+    expect(await cited()).toBe("access-board.gov");
+    expect(calls).toHaveLength(1);
+  });
+
+  it("holds an item back after two rejections, and doesn't ask again", async () => {
+    const { calls, items } = matched([answer(GENERIC), answer(GENERIC), answer(GOOD)]);
+    for (let i = 0; i < 2; i++) {
+      expect(await items()).toMatchObject({ items: [], held: [{ record_id: "rec1", reason: "dashboard_only" }] });
+    }
+    expect(calls).toHaveLength(2);
+  });
+
+  it("tries again after a provider error", async () => {
+    const replies: Parameters<typeof fakeClaude>[0] = []; // nothing queued: the first call throws
+    const { items } = matched(replies);
+    expect((await items())!.held[0]!.reason).toBe("failed");
+    replies.push(answer(GOOD));
+    expect((await items())!.items).toHaveLength(1);
   });
 });
 
