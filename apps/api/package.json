@@ -9,7 +9,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc -p .",
-    "script": "tsx --env-file-if-exists=.env"
+    "script": "tsx --env-file-if-exists=.env",
+    "radar": "tsx --env-file-if-exists=.env src/radar/cli.ts",
+    "backfill": "tsx --env-file-if-exists=.env src/radar/cli.ts backfill",
+    "test": "tsx --test src/radar/*.test.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",

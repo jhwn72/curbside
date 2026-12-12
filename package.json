@@ -4,7 +4,8 @@
   "version": "0.0.0",
   "packageManager": "pnpm@9.15.0",
   "scripts": {
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "backfill": "pnpm --filter @curbside/api backfill"
   },
   "devDependencies": {
     "@types/node": "22",

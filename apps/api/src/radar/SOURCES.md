@@ -65,3 +65,20 @@ OC Superior Court has no free bulk API and its portal terms don't allow scraping
 ## 6. What this means for data volume
 
 Honest expectation for a first backfill: CourtListener will find many `8:` NOS-446 dockets, but only those with a sourced city become records (complaint in RECAP, or named in news). News adds a handful of OC records. Thin data shows as thin.
+
+## 7. Running the radar
+
+```bash
+pnpm backfill --months 24                                   # from the repo root
+pnpm --filter @curbside/api radar refresh --months 1        # what the 6-hour job runs
+pnpm --filter @curbside/api radar refresh --sources ccda    # one source
+pnpm --filter @curbside/api radar refresh --collect-only    # adapters only, no Claude, nothing saved
+pnpm --filter @curbside/api test
+```
+
+`POST /v1/admin/refresh?job=lawsuits` (header `Authorization: Bearer $ADMIN_TOKEN`) runs the same job via `handleAdminRefresh` in `route.ts`; the Hono server mounts it. Data goes to `apps/api/data/radar.json` (gitignored) until the SQLite store from api-foundation replaces `JsonFileStore`.
+
+Live-checked on 2026-12-12 without API keys (via `RADAR_SEARCH=tvly-cli`):
+- CCDA: 116 context stats parsed from dgs.ca.gov (top-ten violation tables and complaint counts).
+- Tavily news + tracking, `--collect-only`, 24 months: 126 candidates from 47 queries before the keyword prefilter; most are not OC accessibility suits (In-N-Out verdict coverage, employment suits, LA County stories), which is what the Haiku triage step is for.
+- CourtListener: request shapes unit-tested; live calls return 401 until `COURTLISTENER_TOKEN` is set.
