@@ -4,14 +4,15 @@ Brief 3.2 (side pane and header stats), 5.1 (relevance score) and 6.3 (endpoints
 
 ## Routes
 
-The business is the session's business. Until magic-link auth lands, `session.ts` reads it from
-the `curbside_business` cookie, the `X-Curbside-Business` header or `?business_id=` (in that order).
-Swap that one function for the real session lookup.
+The caller's business is the signed onboarding session (`src/onboarding/session.ts`): the
+HttpOnly `curbside_session` cookie or `Authorization: Bearer <session_token>`. A business id in a
+cookie, header or query is never trusted, in any environment. Without a valid session the owner
+routes answer 401; `/v1/stats` answers with the public OC total only.
 
 | Route | What |
 |---|---|
 | `GET /v1/feed/near-me` | Top 5 lawsuit matches (`NEAR_YOU_COUNT`) regardless of threshold, with `applicability` when available and `applicability_status` on every item |
-| `GET /v1/stats` | Suits in OC in the last 12 months, against the owner's business type, within 5 miles. Each has `filter` = the `/v1/map/lawsuits` params (`since`, `type`, `bbox`) plus `near` for the exact radius |
+| `GET /v1/stats` | Suits in OC in the last 12 months (public), against the owner's business type and within 5 miles (signed in only). Each has `filter` = the `/v1/map/lawsuits` params (`since`, `type`, `bbox`) plus `near` for the exact radius |
 | `GET /v1/checklist` | Owner's features ranked by how many suits against similar OC businesses (same or related type, 12 months) cited them. Quotes from `issues_quoted`, sourced rule refs, how to check, sourced cost range or none, checked state |
 | `PATCH /v1/checklist` `{ item_key, checked }` | "I checked this". `item_key` is `issue:<IssueCategory>` |
 | `POST /v1/admin/refresh?job=matching` | Rerun the matching job (admin token). Other `job=` values pass through |
@@ -21,7 +22,12 @@ Swap that one function for the real session lookup.
 `runMatching(db, { now?, businessIds? })` scores every business against every lawsuit
 (`scoreLawsuit`) and rule change (`scoreRuleChange`) and upserts `matches`. Pairs scoring 0 and
 pairs whose record is gone are deleted. A second run with the same data changes nothing.
-A profile edit (hash stored in `matches.profile_hash`) clears that business's cached applicability.
+Cached applicability is cleared when it may be out of date:
+- the owner's profile changed (`matches.profile_hash`);
+- the record's content changed (`matches.record_hash`, a hash of the record without `first_seen`,
+  `last_seen`, `confidence` and `sources`). A rule going from proposed to effective clears it;
+  a routine radar run that only bumps `last_seen` or adds a source does not, so no paid rewrite.
+  `dashboard_only` is reset too, so the provider gets another try. `alerted_at` is left alone.
 
 When it runs:
 - `start()` polls a cheap fingerprint of `lawsuits`, `lawsuit_sources`, `rule_changes` and

@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scout design system: Clear Day v1.0</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.hf{width:2960px;height:2480px;box-sizing:border-box;padding:72px 80px;background:#F3EEE6;color:#1F2933;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display','Helvetica Neue','Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;gap:40px}
+.card{border-radius:28px;padding:32px 36px;background:rgba(255,251,245,.86);box-shadow:inset 0 1px 0 #fff,0 10px 30px rgba(60,40,20,.08);display:flex;flex-direction:column;gap:18px;box-sizing:border-box}
+.eyebrow{margin:0;font-size:15px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#5B6670}
+h2{margin:0;font-weight:500;font-size:28px;letter-spacing:-.005em}
+h3{margin:0;font-weight:600;font-size:17px;color:#1F2933}
+p{margin:0}
+.soft{color:#46515B}.muted{color:#5B6670}
+.row{display:flex;gap:24px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+code,.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px}
+.cmd{display:block;padding:12px 16px;border-radius:14px;background:rgba(31,41,51,.06);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;color:#1F2933;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw{display:flex;flex-direction:column;gap:8px;font-size:15px;color:#46515B;line-height:1.35}
+.sw i{display:block;height:72px;border-radius:18px}
+.sw b{color:#1F2933;font-weight:600;font-size:16px}
+.tbl{display:grid;grid-template-columns:200px 1fr;gap:10px 20px;font-size:16px;line-height:1.45;color:#2D3842}
+.tbl b{font-weight:600;color:#1F2933}
+.ring{position:relative;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(31,41,51,.1);flex:none}
+.ring::before,.ring::after{content:"";position:absolute;inset:0;border-radius:50%;padding:2.5px;background:conic-gradient(from 0deg,transparent 0 58%,rgba(255,45,35,.6) 66%,#F5A524 71%,#FFD08A 79%,rgba(45,90,255,.55) 84%,transparent 90%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 6.5s linear infinite}
+.ring::after{filter:blur(6px);opacity:.55;transition:opacity .6s,filter .6s;background:conic-gradient(from 0deg,transparent 0 60%,rgba(255,170,95,.95) 74%,transparent 88%)}
+.ring.busy::after{opacity:1;filter:blur(10px)}
+.ring.sm::before,.ring.sm::after{padding:1.5px}
+.gel{transition:transform .35s cubic-bezier(.34,1.6,.64,1),background .2s;cursor:pointer}.gel:hover{transform:scale(1.03)}.gel:active{transform:scale(.96,.92);transition-duration:.12s}
+.choice{height:60px;padding:0 30px;border-radius:999px;border:0;background:rgba(255,255,255,.8);box-shadow:inset 0 1px 0 #fff,0 4px 14px rgba(60,40,20,.14);color:#1F2933;font:inherit;font-size:20px;font-weight:500;flex:1}
+.primary{height:56px;padding:0 28px;border-radius:999px;border:0;background:#1F2933;color:#FFFBF5;font:inherit;font-size:18px;font-weight:500}
+.tlink{font-size:18px;font-weight:500;color:#1F2933;text-decoration:underline;text-underline-offset:4px}
+.chip{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 6px;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(60,40,20,.14);font-size:16px;font-weight:500;color:#1F2933;cursor:default}
+.chip .n{width:32px;height:32px;border-radius:50%;background:rgba(31,41,51,.06);display:grid;place-items:center;font-size:14px;font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:999px;font-size:16px;font-weight:600}
+.reason{font-size:20px;line-height:1.55;padding:6px 10px;margin:0 -10px;border-radius:12px;transition:background .25s}
+.reason b{font-weight:600}
+.toast{display:inline-flex;align-items:center;gap:12px;padding:14px 22px;border-radius:22px;background:rgba(255,251,245,.92);box-shadow:0 12px 30px rgba(60,40,20,.2);font-size:18px}
+.banner{border-radius:24px;background:rgba(255,251,245,.9);box-shadow:inset 0 1px 0 #fff,0 10px 30px rgba(48,30,10,.14);padding:16px 20px;display:flex;align-items:center;gap:14px;font-size:18px}
+.shim{background:linear-gradient(90deg,rgba(31,41,51,.45) 0%,#1f2933 45%,rgba(31,41,51,.45) 60%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 2.2s linear infinite}
+.stage{position:relative;height:300px;border-radius:22px;overflow:hidden;background:linear-gradient(#fff,#f4f5f7);box-shadow:inset 0 0 0 1px rgba(31,41,51,.08)}
+.stage .fakeline{height:12px;border-radius:6px;background:#e6e8ec;margin:0 0 12px}
+.dim{position:absolute;inset:0;background:rgba(48,36,24,.4);backdrop-filter:blur(8px) saturate(.9);-webkit-backdrop-filter:blur(8px) saturate(.9);animation:fade .3s cubic-bezier(.2,.6,.2,1) both}
+.mini{position:absolute;left:50%;top:50%;width:420px;margin:-95px 0 0 -210px;border-radius:38px;padding:24px 26px;background:rgba(255,251,245,.88);backdrop-filter:blur(28px) saturate(1.8);-webkit-backdrop-filter:blur(28px) saturate(1.8);box-shadow:inset 0 1px 0 #fff,0 40px 90px rgba(48,30,10,.35);box-sizing:border-box;display:flex;flex-direction:column;gap:12px;animation:pop .52s cubic-bezier(.34,1.4,.64,1) both,halo 1.3s .35s cubic-bezier(.2,.6,.2,1) both;transform-origin:30% 140%}
+.spec .t-hero{font-size:72px;font-weight:300;line-height:1.04;letter-spacing:-.015em}
+.spec .t-sec{font-size:44px;font-weight:400;line-height:1.12}
+.spec .t-title{font-size:32px;font-weight:400;line-height:1.2}
+.spec .t-body{font-size:20px;line-height:1.55}
+.spec .t-chip{font-size:16px;font-weight:500}
+.spec .t-btn{font-size:20px;font-weight:500}
+.spec.big .t-title{font-size:40px}.spec.big .t-body{font-size:25px}.spec.big .t-chip{font-size:20px}.spec.big .t-btn{font-size:25px}
+.spec>div{display:grid;grid-template-columns:150px 1fr;align-items:baseline;gap:20px;padding:12px 0;border-top:1px solid #e8e0d4}
+.spec>div>span:first-child{font-size:14px;color:#5B6670;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.toggle{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 16px 0 8px;border-radius:999px;border:0;background:#fff;box-shadow:0 1px 3px rgba(60,40,20,.14);font:inherit;font-size:16px;font-weight:500;color:#1F2933;cursor:pointer}
+.knob{width:40px;height:24px;border-radius:999px;background:rgba(31,41,51,.15);position:relative;transition:background .2s}
+.knob::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .3s cubic-bezier(.34,1.6,.64,1)}
+.knob.on{background:#F5A524}.knob.on::after{transform:translateX(16px)}
+ul{margin:0;padding-left:22px;font-size:17px;line-height:1.6;color:#2D3842}
+button:focus-visible,a:focus-visible{outline:3px solid #F5A524;outline-offset:3px}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.16) translateY(140px)}}@keyframes halo{from{box-shadow:inset 0 1px 0 #fff,0 40px 90px rgba(48,30,10,.35),0 0 0 0 rgba(245,165,36,.55)}to{box-shadow:inset 0 1px 0 #fff,0 40px 90px rgba(48,30,10,.35),0 0 0 26px rgba(245,165,36,0)}}@keyframes shim{to{background-position:-120% 0}}@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.rise{animation:rise .36s cubic-bezier(.2,.6,.2,1) both}
+@media (prefers-reduced-motion:reduce){.ring::before,.ring::after,.shim{animation:none}.mini,.rise{animation:fade .3s both}.dim{animation:fade .3s both}}
+</style>
+</helmet>
+<div class="hf">
+
+  <!-- Header -->
+  <div style="display:flex;gap:40px;align-items:stretch">
+    <div style="flex:1;display:flex;align-items:center;gap:36px">
+      <div class="ring" style="width:120px;height:120px" aria-hidden="true"></div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <p class="eyebrow">Handoff · v1.0 · December 12, 2026 · for John and Jerry</p>
+        <h1 style="margin:0;font-weight:300;font-size:72px;line-height:1.02;letter-spacing:-.015em">Scout design system: Clear Day</h1>
+        <p class="soft" style="font-size:22px;line-height:1.5;max-width:1150px">Warm paper, frosted glass and one amber light. Scout informs and never blocks, cites a source for every reason, and speaks in plain 6th-grade words. Everything on this page is in <b style="font-weight:600">design/DESIGN.md</b> and <b style="font-weight:600">design/tokens.css</b> in the repo.</p>
+      </div>
+    </div>
+    <div class="card" style="width:820px;flex:none;gap:14px">
+      <h2>Set up (both of us)</h2>
+      <p class="soft" style="font-size:16px">React 19, Tailwind v4, <code>@/</code> alias. Then:</p>
+      <span class="cmd">npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/liquid-glass.json</span>
+      <span class="cmd">npx skills add bilalgursen/liquid-glass</span>
+      <span class="cmd">npx shadcn@latest add https://www.affectui.com/r/thinking-loader.json</span>
+      <p class="muted" style="font-size:15px;line-height:1.5">Import <code>design/tokens.css</code> and <code>design/theme.css</code> after Tailwind. affectUI Cited Answer and Thinking State are Pro: copy the pattern, not the code.</p>
+    </div>
+  </div>
+
+  <!-- Color + Type -->
+  <div class="grid2" style="grid-template-columns:1340px 1fr">
+    <div class="card">
+      <h2>Color</h2>
+      <p class="soft" style="font-size:17px">This is the whole palette. Severity is always an icon plus a word, never color alone. Warm brown shadows, never gray-blue.</p>
+      <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px">
+        <div class="sw"><i style="background:#F3EEE6;box-shadow:inset 0 0 0 1px #e0d8cb"></i><b>Ground</b><span class="code">#F3EEE6</span><span>Landing background</span></div>
+        <div class="sw"><i style="background:#FFFBF5;box-shadow:inset 0 0 0 1px #e5ddd0"></i><b>Card</b><span class="code">#FFFBF5</span><span>Glass at 86%, blur 28</span></div>
+        <div class="sw"><i style="background:#1F2933"></i><b>Ink</b><span class="code">#1F2933</span><span>14.3:1, titles, body</span></div>
+        <div class="sw"><i style="background:#46515B"></i><b>Soft ink</b><span class="code">#46515B</span><span>7.9:1, secondary</span></div>
+        <div class="sw"><i style="background:#5B6670"></i><b>Muted ink</b><span class="code">#5B6670</span><span>5.7:1, captions</span></div>
+        <div class="sw"><i style="background:#F5A524"></i><b>Look</b><span class="code">#F5A524</span><span>Fills, ring, focus. Text: <b style="font-size:15px;color:#8A5300">#8A5300</b></span></div>
+        <div class="sw"><i style="background:#D9480F"></i><b>Serious</b><span class="code">#D9480F</span><span>Fills only. Text: <b style="font-size:15px;color:#B8400D">#B8400D</b></span></div>
+        <div class="sw"><i style="background:#B42318"></i><b>Stop</b><span class="code">#B42318</span><span>Only gift cards, remote access, SSN</span></div>
+        <div class="sw"><i style="background:conic-gradient(from 200deg,#FFD08A,#F5A524,#FFD08A)"></i><b>Ring light</b><span class="code">amber</span><span>Prism colors only at its edges</span></div>
+        <div class="sw"><i style="background:rgba(48,36,24,.4);box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)"></i><b>Page dim</b><span class="code">brown 40%</span><span>Blur 8 behind dialogs</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <h2>Type</h2>
+        <button class="toggle" onClick="{{toggleBig}}"><span class="{{knobClass}}"></span>Larger text setting (×1.25)</button>
+      </div>
+      <p class="soft" style="font-size:17px">Apple system font only. Light 300 only at 56px and up. Keep lines under about 60 characters.</p>
+      <div class="{{specClass}}">
+        <div><span>Landing hero 72/300</span><span class="t-hero">Know before you click</span></div>
+        <div><span>Section 44/400</span><span class="t-sec">A calm second opinion</span></div>
+        <div><span>Card title 32/400</span><span class="t-title">Before you go, here's what Scout found</span></div>
+        <div><span>Body 20/400 · 1.55</span><span class="t-body">This website was created <b style="font-weight:600">9 days ago</b>. Key facts are 600.</span></div>
+        <div><span>Chip 16/500 · Button 20/500</span><span><span class="t-chip">FDA.gov</span>  ·  <span class="t-btn">Go back</span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Components -->
+  <div class="card" style="gap:24px">
+    <div style="display:flex;align-items:baseline;gap:20px"><h2>Components</h2><p class="muted" style="font-size:16px">Live: hover and press the buttons, point at a source chip.</p></div>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px">
+
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <h3>Choice buttons · GlassButton</h3>
+        <div class="row" style="gap:14px"><button class="choice gel">Go back</button><button class="choice gel">Continue anyway</button></div>
+        <p class="muted" style="font-size:15px;line-height:1.5">Pill, 60px, 20/500. Always an equal pair: same size, color and weight. Gel swell on hover, squash on press.</p>
+        <h3 style="margin-top:8px">Landing action</h3>
+        <div class="row" style="align-items:center;gap:22px"><button class="primary gel">Add Scout to Chrome</button><a class="tlink" href="#">See how it works</a></div>
+        <p class="muted" style="font-size:15px;line-height:1.5">One ink-filled primary per view. Secondary actions are underlined ink links.</p>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <h3>Reasons with sources · Cited Answer</h3>
+        <p class="reason" style="background:{{r0}}">We couldn't find a medical license for "Dr. Mark Hensley" <b>in any state</b>.</p>
+        <p class="reason" style="background:{{r1}}">This website was created <b>9 days ago</b>.</p>
+        <div class="row" style="gap:10px;flex-wrap:wrap">
+          <span class="chip" onMouseEnter="{{h0}}" onMouseLeave="{{hx}}"><span class="n">1</span>NPI Registry (US government)</span>
+          <span class="chip" onMouseEnter="{{h1}}" onMouseLeave="{{hx}}"><span class="n">2</span>Website registration record</span>
+        </div>
+        <p class="muted" style="font-size:15px;line-height:1.5">Chip: pill, 44px tall, number plus the publisher's full name. Pointing at it lights up the reason it backs.</p>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <h3>Severity · GlassBadge</h3>
+        <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-start">
+          <span class="pill" style="background:rgba(245,165,36,.2);color:#8A5300"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>Worth a closer look</span>
+          <span class="pill" style="background:rgba(217,72,15,.12);color:#B8400D"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3.5l9 16H3z"/><path d="M12 10v4M12 17v.5" stroke-linecap="round"/></svg>Be careful</span>
+          <span class="pill" style="background:rgba(180,35,24,.11);color:#B42318"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8.2 3h7.6L21 8.2v7.6L15.8 21H8.2L3 15.8V8.2z" stroke-linejoin="round"/><path d="M12 8v5M12 16v.5" stroke-linecap="round"/></svg>Stop and call someone you trust</span>
+        </div>
+        <p class="muted" style="font-size:15px;line-height:1.5">34px, tinted fill, darker text, icon plus word. Red only for gift cards, remote access or an SSN request.</p>
+        <h3 style="margin-top:6px">Toast · GlassToast</h3>
+        <span class="toast"><span class="ring sm" style="width:24px;height:24px"></span>Scout let Sarah know</span>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <h3>Banner · Accordion</h3>
+        <div class="banner"><span class="ring sm" style="width:28px;height:28px"></span><span style="flex:1">Scout checked 6 claims: <b style="font-weight:600">3 not supported</b>, 1 misleading</span><span class="muted" style="font-size:16px;font-weight:500">Show ▾</span></div>
+        <p class="muted" style="font-size:15px;line-height:1.5">Radius 24, collapsed shows counts. Also the landing FAQ.</p>
+        <h3 style="margin-top:6px">The ring · logo, badge, loader</h3>
+        <div class="row" style="align-items:center;gap:22px">
+          <span class="ring sm" style="width:16px;height:16px"></span><span class="ring sm" style="width:24px;height:24px"></span><span class="ring" style="width:48px;height:48px"></span><span class="ring" style="width:80px;height:80px"></span><span class="ring busy" style="width:80px;height:80px"></span>
+        </div>
+        <p class="muted" style="font-size:15px;line-height:1.5">One light, 6.5s lap, constant speed. Last one is checking: brighter glow, same speed.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Motion + Words + Landing -->
+  <div style="display:grid;grid-template-columns:1100px 1fr 1fr;gap:24px;flex:1;min-height:0">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between"><h2>Motion</h2><button class="toggle gel" style="padding:0 18px" onClick="{{replay}}">Replay warning open</button></div>
+      <div class="stage">
+        <div style="padding:28px 32px"><div class="fakeline" style="width:60%"></div><div class="fakeline" style="width:82%"></div><div class="fakeline" style="width:74%"></div><div class="fakeline" style="width:40%"></div><div class="fakeline" style="width:66%"></div></div>
+        <sc-if value="{{shown}}" hint-placeholder-val="{{ true }}">
+          <div class="dim"></div>
+          <div class="mini">
+            <div class="row" style="align-items:center;gap:12px"><span class="{{ringClass}}" style="width:30px;height:30px"></span><span style="font-size:22px">Before you go</span></div>
+            <sc-if value="{{checking}}" hint-placeholder-val="{{ false }}"><span class="shim" style="font-size:17px">{{phase}}</span></sc-if>
+            <sc-if value="{{checked}}" hint-placeholder-val="{{ true }}"><span class="rise soft" style="font-size:17px">✓ Checked 4 sources in 3 seconds</span></sc-if>
+            <div class="row" style="gap:10px"><span class="choice" style="height:44px;font-size:16px;display:grid;place-items:center">Go back</span><span class="choice" style="height:44px;font-size:16px;display:grid;place-items:center">Continue anyway</span></div>
+          </div>
+        </sc-if>
+      </div>
+      <div class="tbl">
+        <b>Fades</b><span>cubic-bezier(.2,.6,.2,1), 300ms. Content rises 14px in 360ms</span>
+        <b>Dialog opens</b><span>520ms spring (.34,1.4,.64,1), grows from the clicked link, one amber halo pulse</span>
+        <b>Reasons</b><span>Arrive one by one as each check finishes; skeleton shimmer until then</span>
+        <b>Ring</b><span>6.5s lap, constant speed; glow brightens while checking</span>
+        <b>Reduced motion</b><span>Everything becomes a 300ms fade, ring stops</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Words</h2>
+      <ul>
+        <li>6th-grade reading level, short sentences</li>
+        <li>Describe, don't accuse: "This site was created <b>9 days ago</b>", not "This is a scam"</li>
+        <li>Never "SCAM", "FAKE", "DANGER" or all-caps alerts</li>
+        <li>Every reason gets a source chip</li>
+        <li>The person decides. Scout never blocks a page or a purchase</li>
+      </ul>
+      <h2 style="margin-top:12px">Do</h2>
+      <ul><li>Pull every value from tokens.css</li><li>Put glass over something real, never flat color</li><li>One card style per surface</li><li>Test with reduced motion and 125% zoom</li><li>Tap targets 44px or more</li></ul>
+      <h2 style="margin-top:12px">Don't</h2>
+      <ul><li>Add fonts, emoji in UI, gradient washes or new accent colors</li><li>Use red outside the Stop cases</li><li>Make one choice button bigger or brighter</li><li>Change the ring's speed or make it a flat rainbow</li></ul>
+    </div>
+
+    <div class="card">
+      <p class="eyebrow">For Jerry</p>
+      <h2>The landing page</h2>
+      <p class="soft" style="font-size:17px;line-height:1.55">This is the system, not a layout. Design the page your way inside these rules.</p>
+      <ul>
+        <li>Background is Ground; content sits on glass cards</li>
+        <li>Show the real product: screenshots or recordings of Scout on the sandbox (<code>apps/sandbox</code>, port 4300). Glass over those looks right</li>
+        <li>The ring is the logo: once big in the hero, small in the nav, nowhere as decoration</li>
+        <li>One ink-filled primary button; secondary actions are underlined links</li>
+        <li>FAQ uses the Accordion</li>
+        <li>Audience: older adults and the family members who install it for them. Calm and plain, no scare tactics</li>
+        <li>Check at 1440, 1280 and phone width</li>
+      </ul>
+      <p class="muted" style="font-size:15px;line-height:1.5;margin-top:auto">Changes go through John and Jerry together, then into DESIGN.md and tokens.css in the same commit.</p>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2960,"height":2480}}'>
+class Component extends DCLogic {
+componentWillUnmount() { this.clear(); }
+clear() { (this.timers || []).forEach(clearTimeout); this.timers = []; if (this.iv) clearInterval(this.iv); }
+later(ms, fn) { this.timers = this.timers || []; this.timers.push(setTimeout(fn, ms)); }
+play() {
+  this.clear();
+  this.setState({ shown: false, step: 0 });
+  this.later(60, () => this.setState({ shown: true, step: 0 }));
+  this.iv = setInterval(() => this.setState({ step: ((this.state && this.state.step) || 0) + 1 }), 900);
+  this.later(3000, () => { clearInterval(this.iv); this.setState({ step: 99 }); });
+}
+renderVals() {
+  const s = Object.assign({ big: false, hover: -1, shown: true, step: 99 }, this.state || {});
+  const lit = 'rgba(245,165,36,.16)';
+  const phases = ["Looking up the doctor's license…", 'Checking how old the website is…', 'Putting it in plain words…'];
+  return {
+    specClass: s.big ? 'spec big' : 'spec',
+    knobClass: s.big ? 'knob on' : 'knob',
+    toggleBig: () => this.setState({ big: !s.big }),
+    r0: s.hover === 0 ? lit : 'transparent', r1: s.hover === 1 ? lit : 'transparent',
+    h0: () => this.setState({ hover: 0 }), h1: () => this.setState({ hover: 1 }), hx: () => this.setState({ hover: -1 }),
+    shown: s.shown,
+    checking: s.step < 99, checked: s.step >= 99,
+    phase: phases[Math.min(s.step, 2)],
+    ringClass: s.step < 99 ? 'ring busy' : 'ring',
+    replay: () => this.play()
+  };
+}
+}
+</script>
+</body>
+</html>
