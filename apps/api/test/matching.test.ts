@@ -228,3 +228,28 @@ describe("GET /v1/feed/near-me", () => {
     expect(body.items[0]!.applicability).toBeUndefined();
   });
 });
+
+describe("with the lawsuit radar's real store", () => {
+  it("matches records the radar saved, follows link-check results and removals", async () => {
+    const { SqliteRadarStore, emptyState } = await import("../src/radar/store.js");
+    const { db } = testContext();
+    insertBusiness(db, profile());
+    const store = new SqliteRadarStore(db);
+    const a = lawsuit({ issues: ["parking"], address: "Test address 1" });
+    const b = lawsuit({ issues: ["restroom"], plaintiff_firm: "Test Firm" });
+    const state = emptyState();
+    state.records = { [a.id]: a, [b.id]: b };
+    state.meta = { [b.id]: { links: { [b.sources[0]!.url]: { status: "live", checked_at: NOW.toISOString() } } } };
+    await store.save(state);
+
+    expect(runMatching(db, { now: NOW })).toMatchObject({ lawsuits: 2, changed: 2, skipped_invalid: { lawsuits: [] } });
+    expect(getMatchesFor(db, "biz-test-1", { now: NOW }).map((m) => m.record.id).sort()).toEqual([a.id, b.id].sort());
+
+    // The link checker marks a's only source dead, and the radar drops b.
+    state.meta[a.id] = { links: { [a.sources[0]!.url]: { status: "dead", checked_at: NOW.toISOString() } } };
+    delete state.records[b.id];
+    await store.save(state);
+    expect(runMatching(db, { now: NOW }).removed).toBe(2);
+    expect(rows(db)).toEqual([]);
+  });
+});
