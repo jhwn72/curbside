@@ -74,3 +74,35 @@
   .cs-draw { animation: none; stroke-dashoffset: 0; }
   .cs-gel, .cs-gel:hover, .cs-gel:active { transform: none !important; }
 }
+
+/* ---------- Glow (v1.1). Each glow means one thing: teal = you, amber = recent suit. ---------- */
+.cs-glow-you { box-shadow: var(--cs-glow-you); }
+.cs-glow-recent { box-shadow: var(--cs-glow-recent); }
+.cs-glow-edge { box-shadow: var(--cs-glow-edge), var(--cs-shadow-panel); }
+/* Live "you" halo: one slow breath. */
+.cs-breathe-you { animation: cs-breathe-you var(--cs-pulse) var(--cs-ease) infinite; }
+/* A new recent suit: three amber pulses, then still. */
+.cs-pulse-recent { animation: cs-pulse-recent 1.2s var(--cs-ease) 3; }
+/* Animated focus: the navy ring stays (AA); a teal light blooms around it. */
+.cs-focus-glow:focus-visible { outline: none; box-shadow: var(--cs-glow-focus); transition: box-shadow .25s var(--cs-ease); }
+/* Text that glows on night (landing only) */
+.cs-night-glow-you { color: var(--cs-you-glow); text-shadow: 0 0 18px rgba(45, 212, 191, .55); }
+
+@keyframes cs-breathe-you {
+  0%, 100% { box-shadow: var(--cs-glow-you-soft); }
+  50% { box-shadow: var(--cs-glow-you); }
+}
+@keyframes cs-pulse-recent {
+  0% { box-shadow: 0 0 0 0 rgba(251, 191, 36, .55); }
+  100% { box-shadow: 0 0 0 16px rgba(251, 191, 36, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-breathe-you { animation: none; box-shadow: var(--cs-glow-you); }
+  .cs-pulse-recent { animation: none; box-shadow: var(--cs-glow-recent); }
+}
+
+/* View transitions (route changes). React code calls startRoute() from design/motion.ts. */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--cs-route); animation-timing-function: var(--cs-ease); }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

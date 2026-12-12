@@ -1,6 +1,6 @@
 # Design pictures
 
-Screenshots of the Curbside design system, so anyone (or any AI session) can see it without running the app or opening the boards. The rules themselves are in [apps/web/DESIGN.md](../../apps/web/DESIGN.md) and [tokens.css](../../apps/web/src/design/tokens.css). The direction is Clear Day light: warm off-white, deep navy text, one teal for "you", amber for recent suits, no red, never dark.
+Screenshots of the Curbside design system, so anyone (or any AI session) can see it without running the app or opening the boards. The rules themselves are in [apps/web/DESIGN.md](../../apps/web/DESIGN.md) and [tokens.css](../../apps/web/src/design/tokens.css). The app is Clear Day light: warm off-white, deep navy text, one teal for "you", amber for recent suits, no red. Only the landing hero is night (see apps/web/MOTION.md).
 
 ## boards/: the Clear Day reference (`archive/scout/design/canvas/`)
 

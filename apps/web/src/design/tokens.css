@@ -100,4 +100,28 @@
   --cs-field-in: 480ms;             /* profile field "rise and sharpen" */
   --cs-stagger: 70ms;               /* gap between fields arriving together */
   --cs-flyto: 2000ms;               /* map fly-to, brief 7 */
+
+  /* ---------- Night (landing hero only; see MOTION.md "Night to dawn") ----------
+     Q-style: near-black, thin light type, the glows are the only bright things. */
+  --cs-night: #070B12;              /* page */
+  --cs-night-raise: #0D1420;        /* raised panels on night */
+  --cs-night-line: rgba(220, 235, 255, .10);
+  --cs-night-ink: #EEF2F7;          /* 18:1 on --cs-night */
+  --cs-night-ink-soft: #A9B4C4;     /* 9.4:1 */
+  --cs-night-ink-muted: #7D899B;    /* 5.6:1 */
+  --cs-you-glow: #2DD4BF;           /* teal light on night (and glow core on light) */
+  --cs-recent-glow: #FBBF24;        /* amber light on night */
+  --cs-dawn: linear-gradient(180deg, #070B12 0%, #1B2433 38%, #C9B9A4 78%, #F3EEE6 100%); /* night-to-dawn sweep */
+
+  /* ---------- Glow (light app accents; one meaning each, never decoration) ---------- */
+  --cs-glow-you: 0 0 0 1px rgba(45, 212, 191, .55), 0 0 18px rgba(45, 212, 191, .45), 0 0 48px rgba(15, 118, 110, .25);
+  --cs-glow-you-soft: 0 0 24px rgba(45, 212, 191, .28);
+  --cs-glow-recent: 0 0 0 1px rgba(251, 191, 36, .6), 0 0 16px rgba(251, 191, 36, .5), 0 0 40px rgba(245, 165, 36, .25);
+  --cs-glow-edge: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 0 0 1px rgba(255, 255, 255, .5); /* soft light edge on glass */
+  --cs-glow-focus: 0 0 0 3px rgba(20, 35, 60, 1), 0 0 0 6px rgba(45, 212, 191, .35); /* navy ring (AA) + teal light */
+  --cs-glow-night-you: 0 0 12px rgba(45, 212, 191, .8), 0 0 36px rgba(45, 212, 191, .45), 0 0 90px rgba(45, 212, 191, .2);
+  --cs-glow-night-recent: 0 0 10px rgba(251, 191, 36, .8), 0 0 30px rgba(251, 191, 36, .4);
+  --cs-pulse: 2400ms;               /* one slow breath for live glows */
+  --cs-route: 900ms;                /* page transition */
+  --cs-dawn-dur: 1600ms;            /* night-to-dawn */
 }
