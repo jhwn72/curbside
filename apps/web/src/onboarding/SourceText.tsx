@@ -51,7 +51,7 @@ export const SourceText = forwardRef<
       lang={lang}
       role="region"
       aria-labelledby={labelledBy}
-      className="cs-source whitespace-pre-wrap break-words px-5 pt-5 pb-3 text-lede text-ink"
+      className="cs-source scroll-mt-24 whitespace-pre-wrap break-words px-5 pt-5 pb-3 text-body text-ink lg:text-lede"
     >
       {segs.map((s, i) => {
         if (!s.paths.length) return <span key={i}>{s.text}</span>;

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
-import { variants } from "@/design/motion";
+import { prefersReducedMotion, variants } from "@/design/motion";
 import { ThinkingLoader } from "@/components/ui/thinking-loader";
 import { BusinessProfileSchema } from "@curbside/shared";
 import { LOCALES, useI18n, type Locale } from "@/i18n";
@@ -175,6 +175,10 @@ export function Onboarding({
     setTooShort(false);
     setSubmitted(text.trim());
     setView("source");
+    // Phones: bring the words up so the phrases and the first tiles share the screen.
+    if (matchMedia("(max-width: 1023px)").matches) {
+      requestAnimationFrame(() => sourceRef.current?.scrollIntoView({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" }));
+    }
     const signal = begin();
     try {
       const res = await startExtract(text.trim(), speechLang, signal);
@@ -228,7 +232,7 @@ export function Onboarding({
             <h1 id={titleId} className="text-display-phone leading-[1.08] font-normal tracking-tight text-ink sm:text-display sm:font-light">
               {t("onb.title")}
             </h1>
-            <p id={hintId} className="text-lede leading-normal text-ink-soft">
+            <p id={hintId} className={"text-lede leading-normal text-ink-soft " + (showSource ? "max-lg:hidden" : "")}>
               {t("onb.hint")}
             </p>
           </div>
