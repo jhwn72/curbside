@@ -1,72 +1,97 @@
-// Plain Request -> Response, so it mounts in Hono without adding a dependency here:
-//   const alerts = createAlertRoutes({ outbox, resend, loadAlert });
-//   app.all("/v1/alerts/*", (c) => alerts(c.req.raw));
-//   app.all("/dev/outbox/*", (c) => alerts(c.req.raw));  // also matches /dev/outbox
-import { renderAlertEmail, type AlertEmailInput } from "./emails";
-import type { StoredEmail } from "./outbox";
-import { sendAlert, type AlertRecipient, type SendDeps } from "./send";
+// Alert endpoints, the dev outbox, and the links in every email footer.
+import { Hono, type Context } from "hono";
+import { HTTPException } from "hono/http-exception";
+import { z } from "zod";
+import { validate } from "../lib/http.js";
+import { defineModule, type AppEnv } from "../modules.js";
+import { sessionProfileId } from "../onboarding/session.js";
+import { buildAlert } from "./build.js";
+import { alertOwner, startJobs } from "./dispatch.js";
+import { renderAlertEmail } from "./emails.js";
+import { needsReview, type StoredEmail } from "./outbox.js";
+import { businessForToken, deleteBusiness, getOwner, unsubscribe, type Owner } from "./owners.js";
+import { confirmPage, emailHtml, emailText, messagePage, outboxPage, type OutboxRow } from "./pages.js";
+import { clock, type AlertDeps } from "./send.js";
 
-/**
- * John's side: work out which business the request's session belongs to, then return its matches.
- * Return null when there is no valid session.
- */
-export type LoadAlert = (kind: AlertEmailInput["kind"], request: Request) => Promise<{ input: AlertEmailInput; recipient: AlertRecipient } | null>;
-
-export type AlertRouteDeps = SendDeps & { loadAlert: LoadAlert; /** /dev/outbox shows owners' emails, so it is off in production. */ devOutbox?: boolean };
-
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-const html = (body: string, status = 200) =>
-  new Response(body, { status, headers: { "content-type": "text/html; charset=utf-8", "content-security-policy": "sandbox allow-popups allow-top-navigation-by-user-activation; script-src 'none'" } });
-const error = (message: string, status: number) => Response.json({ error: message }, { status });
-
-const page = (title: string, body: string) =>
-  html(`<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>${title}</title>
-<style>:root{color-scheme:light}body{font:16px system-ui;margin:24px;color:#14213D;background:#fff}a{color:#0F6B63}td,th{text-align:left;padding:8px 16px 8px 0;border-bottom:1px solid #ddd}</style>
-<h1>${title}</h1>${body}</html>`);
-
-const outboxPage = (emails: StoredEmail[]) =>
-  page(
-    "Outbox",
-    emails.length
-      ? `<table><tr><th>Created</th><th>Kind</th><th>To</th><th>Subject</th><th>Status</th><th>View</th></tr>${emails
-          .map(
-            (e) => `<tr><td>${esc(e.created_at)}</td><td>${esc(e.kind)}</td><td>${esc(e.to_email)}</td><td>${esc(e.subject)}</td>
-<td>${esc(e.status)}${e.error ? ` (${esc(e.error)})` : ""}</td>
-<td><a href="/dev/outbox/${e.id}">HTML</a> <a href="/dev/outbox/${e.id}?format=text">Text</a></td></tr>`,
-          )
-          .join("")}</table>`
-      : "<p>No emails yet.</p>",
-  );
-
-export function createAlertRoutes(deps: AlertRouteDeps) {
-  const devOutbox = deps.devOutbox ?? process.env.NODE_ENV !== "production";
-
-  return async (request: Request): Promise<Response> => {
-    const { pathname, searchParams } = new URL(request.url);
-
-    if (request.method === "POST" && pathname === "/v1/alerts/send-first") {
-      const alert = await deps.loadAlert("first", request);
-      if (!alert) return error("Not signed in", 401);
-      const result = await sendAlert({ ...alert.input, kind: "first" }, alert.recipient, deps);
-      if (!("email" in result)) return error(result.reason, 422);
-      const { subject, html, text } = result.email;
-      return Response.json({ status: result.status, subject, html, text });
-    }
-
-    if (request.method === "GET" && pathname === "/v1/alerts/preview") {
-      const kind = searchParams.get("kind");
-      if (kind !== "instant" && kind !== "weekly") return error("kind must be instant or weekly", 400);
-      const alert = await deps.loadAlert(kind, request);
-      if (!alert) return error("Not signed in", 401);
-      return html((await renderAlertEmail({ ...alert.input, kind })).html);
-    }
-
-    if (devOutbox && request.method === "GET" && pathname === "/dev/outbox") return outboxPage(deps.outbox.list());
-    if (devOutbox && request.method === "GET" && pathname.startsWith("/dev/outbox/")) {
-      const email = deps.outbox.get(pathname.slice("/dev/outbox/".length));
-      if (!email) return error("Not found", 404);
-      return searchParams.get("format") === "text" ? new Response(email.text, { headers: { "content-type": "text/plain; charset=utf-8" } }) : html(email.html);
-    }
-    return error("Not found", 404);
-  };
+/** The signed-in owner's business. ?business_id= is a testing shortcut that production ignores, since anyone could type it. */
+function businessForRequest(c: Context<AppEnv>): Owner {
+  const { db, env } = c.get("ctx");
+  const id = sessionProfileId(c) ?? (env.NODE_ENV === "production" ? undefined : c.req.query("business_id"));
+  if (!id) throw new HTTPException(401, { message: "not_signed_in" });
+  const owner = getOwner(db, id);
+  if (!owner) throw new HTTPException(404, { message: "business_not_found" });
+  return owner;
 }
+
+export function alertRoutes(deps: AlertDeps = {}) {
+  const router = new Hono<AppEnv>();
+
+  router.post("/v1/alerts/send-first", async (c) => {
+    const result = await alertOwner(c.get("ctx"), businessForRequest(c).id, "first", deps);
+    if (!("email" in result)) return c.json({ error: result.status, message: result.reason }, result.status === "not_ready" ? 503 : 422);
+    const { subject, html, text } = result.email;
+    return c.json({ status: result.status, subject, html, text });
+  });
+
+  // Shows the email that would go out now. Sends nothing, saves no email and marks nothing as alerted.
+  router.get("/v1/alerts/preview", validate("query", z.object({ kind: z.enum(["instant", "weekly"]), business_id: z.string().optional() })), async (c) => {
+    const { kind } = c.req.valid("query");
+    const { input, withheld } = await buildAlert(c.get("ctx"), businessForRequest(c), kind, deps);
+    if (!input.items.length && withheld) return messagePage(c, "Not ready yet", "Records matched this business, but none has an explanation that can be sent, so no email would go out.");
+    if (!input.items.length && kind === "instant") return messagePage(c, "No instant alert right now", "Nothing new closely matches this business, so no email would go out.");
+    return emailHtml(c, (await renderAlertEmail(input)).html);
+  });
+
+  for (const action of ["unsubscribe", "delete"] as const) {
+    const find = (c: Context<AppEnv>) => businessForToken(c.get("ctx").db, action, c.req.param("token") ?? "");
+    const gone = (c: Context<AppEnv>) => messagePage(c, "This link no longer works", "If you deleted your profile, there is nothing left to do and you won't get more emails.", 404);
+
+    router.get(`/v1/alerts/${action}/:token`, (c) => (find(c) ? confirmPage(c, action) : gone(c)));
+    // For unsubscribe this also answers the one-click POST that mail apps send (List-Unsubscribe-Post).
+    router.post(`/v1/alerts/${action}/:token`, (c) => {
+      const id = find(c);
+      if (!id) return gone(c);
+      const { db } = c.get("ctx");
+      if (action === "unsubscribe") {
+        unsubscribe(db, id, clock(deps));
+        return messagePage(c, "You're unsubscribed", "You won't get any more alert emails from us.");
+      }
+      deleteBusiness(db, id);
+      return messagePage(c, "Your profile is deleted", "We removed your profile and every email we saved.");
+    });
+  }
+
+  // The outbox shows owners' emails and sign-in links, so it doesn't exist in production.
+  router.use("/dev/outbox/*", async (c, next) => {
+    if (c.get("ctx").env.NODE_ENV === "production") return c.json({ error: "not_found" }, 404);
+    await next();
+  });
+
+  router.get("/dev/outbox", (c) => {
+    const rows = c
+      .get("ctx")
+      .db.prepare(
+        `SELECT e.id, e.created_at, e.kind, e.to_email, e.subject, e.status, e.error, d.state, d.unconfirmed_since
+         FROM emails e LEFT JOIN alert_deliveries d ON d.email_id = e.id ORDER BY e.created_at DESC LIMIT 100`,
+      )
+      .all() as (OutboxRow & Pick<StoredEmail, "unconfirmed_since"> & { state: StoredEmail["state"] | null })[];
+    // Core `status` has no word for "handed to Resend, no clear answer", so show ours when there is one.
+    const status = (r: (typeof rows)[number]) =>
+      r.state === null ? r.status : needsReview({ state: r.state, unconfirmed_since: r.unconfirmed_since }, clock(deps)) ? "needs review" : r.state;
+    return outboxPage(c, rows.map((r) => ({ ...r, status: status(r) })));
+  });
+
+  router.get("/dev/outbox/:id", validate("query", z.object({ format: z.enum(["html", "text"]).default("html") })), (c) => {
+    const email = c.get("ctx").db.prepare("SELECT html, text FROM emails WHERE id = ?").get(c.req.param("id")) as { html: string; text: string } | undefined;
+    if (!email) return c.json({ error: "not_found" }, 404);
+    return c.req.valid("query").format === "text" ? emailText(c, email.text) : emailHtml(c, email.html);
+  });
+
+  return router;
+}
+
+export default defineModule({
+  name: "alerts",
+  router: alertRoutes(),
+  start: (ctx) => void startJobs(ctx),
+});

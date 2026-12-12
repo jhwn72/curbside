@@ -1,94 +1,94 @@
-import { findProblems, renderAlertEmail, type AlertEmailInput } from "./emails";
-import type { Outbox, StoredEmail } from "./outbox";
-import { sendWithResend, type ResendConfig } from "./resend";
+// The one way an alert email goes out. Safe to call repeatedly.
+import type { AlertEmailInput } from "@curbside/shared";
+import type { AppContext } from "../context.js";
+import type { ApplicabilityProvider } from "../matching/applicability.js";
+import { findProblems, renderAlertEmail } from "./emails.js";
+import {
+  beginAttempt, claim, emailedRecords, getByKey, getEmail, instantInProgress, markSaved, markSent, markUnsent, needsReview, recordKey,
+  type StoredEmail,
+} from "./outbox.js";
+import { blockedReason, getOwner } from "./owners.js";
+import { resendConfig, sendWithResend } from "./resend.js";
+import { dedupeKey, type AlertKind } from "./time.js";
 
-/** Who gets the email. AlertEmailInput doesn't carry this yet, so it's proposed here. */
-export type AlertRecipient = {
-  email: string;
-  confirmed: boolean; // clicked the magic link
-  instant: boolean; // wants instant alerts
-  weekly: boolean; // wants the weekly summary
-};
+/** Replaceable parts. Tests pass fakes; the app uses the defaults. */
+export type AlertDeps = { provider?: ApplicabilityProvider | null; fetch?: typeof fetch; now?: () => Date };
 
 export type SendResult =
   | { status: "sent" | "outbox" | "duplicate"; email: StoredEmail }
   | { status: "retry_later" | "needs_review"; email: StoredEmail; reason: string }
-  | { status: "skipped" | "rejected"; reason: string };
+  | { status: "skipped" | "rejected" | "not_ready"; reason: string };
 
-export type SendDeps = { outbox: Outbox; resend?: ResendConfig; now?: () => Date };
+export const clock = (deps: AlertDeps) => deps.now?.() ?? new Date();
 
-// Stay inside the 24 hours that Resend remembers an idempotency key.
-const SAFE_RETRY_MS = 23 * 60 * 60 * 1000;
-
-/** YYYY-MM-DD in Orange County. */
-const pacificDay = (date: Date) => date.toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
-
-function pacificMonday(date: Date): string {
-  const day = new Date(`${pacificDay(date)}T00:00:00Z`);
-  day.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 6) % 7));
-  return day.toISOString().slice(0, 10);
+/** Every reason not to write a new email. It costs nothing, so callers run it before paying for explanations. */
+export function precheck({ db }: AppContext, businessId: string, kind: AlertKind, now: Date): { existing: StoredEmail } | { skip: string } | undefined {
+  const blocked = blockedReason(getOwner(db, businessId), kind);
+  if (blocked) return { skip: blocked };
+  const existing = getByKey(db, dedupeKey(kind, businessId, now));
+  if (existing) return { existing };
+  if (kind === "instant" && instantInProgress(db, businessId, now)) return { skip: "an earlier instant alert went out today or is still being sent" };
 }
 
-/** One key per email an owner may get: first alert once, instant once a day, weekly once a week. */
-export function dedupeKey(kind: AlertEmailInput["kind"], businessId: string, now: Date): string {
-  if (kind === "first") return `first:${businessId}`;
-  return kind === "instant" ? `instant:${businessId}:${pacificDay(now)}` : `weekly:${businessId}:${pacificMonday(now)}`;
-}
-
-/** Sends one alert, or saves it to the outbox without a Resend config. Safe to call repeatedly. */
-export async function sendAlert(input: AlertEmailInput, recipient: AlertRecipient, deps: SendDeps): Promise<SendResult> {
-  const { outbox, resend } = deps;
-  const now = deps.now?.() ?? new Date();
+export async function sendAlert(ctx: AppContext, input: AlertEmailInput, deps: AlertDeps = {}): Promise<SendResult> {
   const { kind, profile } = input;
+  const now = clock(deps);
+  const check = precheck(ctx, profile.id, kind, now);
+  if (check) return "skip" in check ? { status: "skipped", reason: check.skip } : deliver(ctx, check.existing.id, deps);
 
-  if (!recipient.confirmed) return { status: "skipped", reason: "email address not confirmed" };
-  if (kind !== "first" && !recipient[kind]) return { status: "skipped", reason: `${kind} alerts are turned off` };
+  let items = input.items;
+  if (kind === "instant") {
+    const known = emailedRecords(ctx.db, profile.id);
+    items = items.filter((item) => !known.has(recordKey(item)));
+    if (input.items.length && !items.length) return { status: "skipped", reason: "already emailed about these records" };
+  }
+  const fresh = { ...input, items };
+  const problems = findProblems(fresh);
+  if (problems.length) return { status: "rejected", reason: problems.join("; ") };
+  const rendered = await renderAlertEmail(fresh);
 
-  const key = dedupeKey(kind, profile.id, now);
-  let email = outbox.getByKey(key);
-  if (!email) {
-    let items = input.items;
-    if (kind === "instant") {
-      const known = outbox.emailedRecordIds(profile.id);
-      items = items.filter((item) => !known.has(item.record.id));
-      if (input.items.length && !items.length) return { status: "skipped", reason: "already emailed about these records" };
-    }
-    const fresh = { ...input, items };
-    const problems = findProblems(fresh);
-    if (problems.length) return { status: "rejected", reason: problems.join("; ") };
-    const rendered = await renderAlertEmail(fresh);
-    email = outbox.claim(
-      {
-        ...rendered, dedupe_key: key, business_id: profile.id, kind, to_email: recipient.email,
-        unsubscribe_url: input.unsubscribe_url, record_ids: items.map((i) => i.record.id),
-      },
-      now,
-    ).email;
-  }
-
-  if (email.status === "sent" || email.status === "outbox") return { status: "duplicate", email };
-  if (!resend) {
-    // A pending email may already have reached Resend, but the outbox sends nothing, so saving is safe.
-    outbox.setStatus(email.id, "outbox");
-    return { status: "outbox", email: outbox.get(email.id)! };
-  }
-  if (email.status === "pending" && now.getTime() - Date.parse(email.created_at) > SAFE_RETRY_MS) {
-    return { status: "needs_review", email, reason: "unconfirmed for a day; resending could duplicate it" };
-  }
-
-  // Always sends the stored copy, so a retry is identical to the first attempt.
-  const result = await sendWithResend(email, resend);
-  if (result.outcome === "sent") {
-    outbox.setStatus(email.id, "sent");
-    return { status: "sent", email: outbox.get(email.id)! };
-  }
-  outbox.setStatus(email.id, result.outcome === "refused" ? "failed" : "pending", result.error);
-  return { status: "retry_later", email: outbox.get(email.id)!, reason: result.error };
+  // The owner may have unsubscribed or deleted the profile while the email was being written.
+  const owner = getOwner(ctx.db, profile.id);
+  const blocked = blockedReason(owner, kind);
+  if (blocked) return { status: "skipped", reason: blocked };
+  const email = claim(
+    ctx.db,
+    { ...rendered, items, kind, business_id: profile.id, to_email: owner!.email!, dedupe_key: dedupeKey(kind, profile.id, now), unsubscribe_url: input.unsubscribe_url },
+    now,
+  );
+  return email ? deliver(ctx, email.id, deps) : { status: "skipped", reason: "already emailed about these records" };
 }
 
-/** Reads the key at startup. Undefined means outbox mode: no key, or offline fixture mode. */
-export function resendFromEnv(env = process.env): ResendConfig | undefined {
-  if (!env.RESEND_API_KEY || env.CURBSIDE_FIXTURES === "1") return undefined;
-  // onboarding@resend.dev is Resend's test sender: it only delivers to the account owner's address.
-  return { apiKey: env.RESEND_API_KEY, from: env.ALERTS_FROM || "Curbside <onboarding@resend.dev>" };
+/** Sends a stored email, or leaves it in the outbox. Always the stored copy, so a retry is identical to the first attempt. */
+export async function deliver(ctx: AppContext, emailId: string, deps: AlertDeps = {}): Promise<SendResult> {
+  const { db } = ctx;
+  const now = clock(deps);
+  const email = getEmail(db, emailId);
+  if (!email) return { status: "skipped", reason: "email not found" };
+  if (email.state === "sent" || email.state === "outbox") return { status: "duplicate", email };
+  const owner = getOwner(db, email.business_id);
+  const blocked = blockedReason(owner, email.kind);
+  if (blocked) return { status: "skipped", reason: blocked };
+  if (owner!.email !== email.to_email) return { status: "needs_review", email, reason: "the owner's address changed after this was written" };
+  // Read the new state. The owner can delete everything mid-send, so fall back to what we had.
+  const latest = () => getEmail(db, emailId) ?? email;
+
+  const config = resendConfig(ctx, email.to_email);
+  if (!config) {
+    // A pending email may already have reached Resend, but the outbox sends nothing, so saving is safe.
+    markSaved(db, email.id);
+    return { status: "outbox", email: latest() };
+  }
+  if (needsReview(email, now)) return { status: "needs_review", email, reason: "unconfirmed for a day; resending could duplicate it" };
+  const attempt = beginAttempt(db, email.id, now);
+  if (!attempt) return { status: "retry_later", email, reason: "already being sent" };
+
+  const result = await sendWithResend(email, config, deps.fetch);
+  if (result.outcome === "sent") {
+    markSent(db, email, now, result.id);
+    return { status: "sent", email: latest() };
+  }
+  // A refusal now says nothing about an earlier attempt whose answer was lost.
+  markUnsent(db, email.id, result.outcome === "refused" && !attempt.maybeSentBefore, result.error);
+  return { status: "retry_later", email: latest(), reason: result.error };
 }
