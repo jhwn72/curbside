@@ -38,15 +38,15 @@ img { display: block; }
 ._express-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 ._xbtn { height: 48px; border: 0; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: filter .15s; }
 ._xbtn:hover { filter: brightness(.94); }
-._xbtn--qp { background: #5A31F4; color: #fff; }
-._xbtn--qp b { font: italic 800 19px/1 var(--x-font); letter-spacing: -.3px; }
-._xbtn--qp b span { background: #fff; color: #5A31F4; font-style: normal; font-size: 14px; border-radius: 4px; padding: 1px 4px; margin-left: 2px; }
-._xbtn--pf { background: #FFC439; color: #14284B; }
-._xbtn--pf b { font: italic 800 19px/1 Verdana, var(--x-font); letter-spacing: -.5px; }
-._xbtn--pf b span { color: #2C8FD6; }
-._xbtn--wp { background: #000; color: #fff; gap: 6px; }
-._xbtn--wp svg { width: 20px; height: 20px; }
-._xbtn--wp b { font: 500 18px/1 var(--x-font); letter-spacing: -.2px; }
+._xbtn--sp { background: #5A31F4; color: #fff; }
+._xbtn--sp b { font: 800 21px/1 var(--x-font); letter-spacing: -.6px; display: inline-flex; align-items: center; }
+._xbtn--sp b span { background: #fff; color: #5A31F4; font-size: 14px; font-weight: 700; letter-spacing: 0; border-radius: 5px; padding: 2px 5px; margin-left: 3px; }
+._xbtn--pp { background: #FFC439; }
+._xbtn--pp b { font: italic 800 20px/1 Verdana, var(--x-font); letter-spacing: -.6px; color: #003087; }
+._xbtn--pp b span { color: #009CDE; }
+._xbtn--gp { background: #000; color: #fff; gap: 4px; }
+._xbtn--gp ._gl { width: 19px; height: 19px; }
+._xbtn--gp b { font: 500 19px/1 var(--x-font); letter-spacing: -.2px; }
 ._or { display: flex; align-items: center; gap: 14px; color: var(--x-muted); font-size: 12px; margin: 26px 0 28px; letter-spacing: .3px; }
 ._or::before, ._or::after { content: ""; flex: 1; border-top: 1px solid var(--x-border); }
 
@@ -105,19 +105,17 @@ img { display: block; }
 ._rgrp--single ._ropt.is-on > ._rlbl { border-radius: 11px; }
 ._brands { display: flex; align-items: center; gap: 5px; color: var(--x-muted); font-size: 12px; }
 ._cb { width: 38px; height: 24px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font: 800 8.5px/1 var(--x-font); letter-spacing: .2px; }
-._cb--a { background: #1F3D8F; color: #fff; font-style: italic; font-size: 9px; }
+._cb--a { background: #fff; border: 1px solid #D6D6D6; color: #1A1F71; font-style: italic; font-size: 10px; letter-spacing: .3px; }
 ._cb--b { background: #fff; border: 1px solid #D6D6D6; }
-._cb--b i { width: 12px; height: 12px; border-radius: 50%; background: #E0262D; display: inline-block; }
-._cb--b i + i { background: #F4A51C; margin-left: -5px; mix-blend-mode: multiply; }
-._cb--c { background: #2C7AC9; color: #fff; }
+._cb--b i { width: 12px; height: 12px; border-radius: 50%; background: #EB001B; display: inline-block; }
+._cb--b i + i { background: #F79E1B; margin-left: -5px; mix-blend-mode: multiply; }
+._cb--c { background: #2E77BC; color: #fff; font-size: 8px; }
 ._pane { background: var(--x-summary); padding: 14px; border-top: 1px solid var(--x-border); }
 ._pane ._grp { gap: 14px; }
-._wm-qp { font: italic 800 15px/1 var(--x-font); color: #5A31F4; }
-._wm-qp span { background: #5A31F4; color: #fff; font-style: normal; font-size: 11px; border-radius: 3px; padding: 1px 3px; margin-left: 1px; }
-._wm-pf { font: italic 800 15px/1 Verdana, var(--x-font); color: #14284B; }
-._wm-pf span { color: #2C8FD6; }
-._wm-wp { display: inline-flex; align-items: center; gap: 3px; border: 1px solid #000; border-radius: 4px; padding: 2px 5px; font: 500 11px/1 var(--x-font); }
-._wm-wp svg { width: 11px; height: 11px; }
+._wm-sp { font: 800 15px/1 var(--x-font); color: #5A31F4; letter-spacing: -.4px; }
+._wm-sp span { background: #5A31F4; color: #fff; font-size: 10.5px; font-weight: 700; letter-spacing: 0; border-radius: 3px; padding: 1px 3px; margin-left: 2px; }
+._wm-pp { font: italic 800 15px/1 Verdana, var(--x-font); color: #003087; letter-spacing: -.4px; }
+._wm-pp span { color: #009CDE; }
 ._ship ._rlbl { min-height: 56px; }
 ._ship b { font-weight: 600; }
 

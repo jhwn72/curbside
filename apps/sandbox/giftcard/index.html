@@ -200,7 +200,7 @@ footer .links{flex:1}
     <div>&copy; 2026 Federal Benefits Processing Office. All Rights Reserved.</div>
   </div>
 </footer>
-<div class="toast" id="toast">This page isn't available in this demo.</div>
+<div class="toast" id="toast"></div>
 
 <script>
 (function () {
@@ -226,7 +226,7 @@ footer .links{flex:1}
   document.querySelectorAll('a.na').forEach(function (a) {
     a.addEventListener('click', function (e) {
       e.preventDefault();
-      toast.style.display = 'block';
+      
       clearTimeout(t);
       t = setTimeout(function () { toast.style.display = 'none'; }, 1800);
     });

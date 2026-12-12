@@ -3,16 +3,16 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
-  // Toast for links that go nowhere in the demo.
+  // Toast element (unused by dead links: they simply do nothing, like an unlinked theme menu).
   var toast = $('#StoreToast'), toastTimer;
   function showToast(msg) {
-    toast.textContent = msg || "This page isn't available in the demo.";
+    toast.textContent = msg || "";
     toast.classList.add('is-visible');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toast.classList.remove('is-visible'); }, 2200);
   }
   $$('.js-na').forEach(function (el) {
-    el.addEventListener('click', function (e) { e.preventDefault(); showToast(); });
+    el.addEventListener('click', function (e) { e.preventDefault(); });
   });
 
   // Gallery thumbnails.
@@ -75,7 +75,7 @@
     btn.style.opacity = '.85';
     setTimeout(goToCheckout, 250);
   });
-  $('#QuickPayButton').addEventListener('click', goToCheckout);
+  $('#ShopPayButton').addEventListener('click', goToCheckout);
   $('#StickyAtcButton').addEventListener('click', goToCheckout);
 
   // Sticky add to cart once the main button scrolls away.

@@ -26,8 +26,8 @@
     toast.textContent = msg; toast.classList.add('is-on');
     clearTimeout(tt); tt = setTimeout(function () { toast.classList.remove('is-on'); }, 2200);
   }
-  $$('.js-na').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); showToast('Not available in this demo.'); }); });
-  $$('.js-x').forEach(function (a) { a.addEventListener('click', function () { showToast(a.getAttribute('aria-label') + ' is not available in this demo.'); }); });
+  $$('.js-na').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); }); });
+  
   $('.js-notnow').addEventListener('click', function (e) { e.target.closest('._remember').hidden = true; });
 
   // Floating labels.
@@ -141,7 +141,7 @@
       var d = num.value.replace(/\D/g, '');
       payText = 'Card ending with ' + d.slice(-4) + ' - ' + money(b.price);
     } else {
-      payText = { quickpay: 'QuickPay', payfast: 'PayFast', wallet: 'Wallet Pay' }[method] + ' - ' + money(b.price);
+      payText = { shoppay: 'Shop Pay', paypal: 'PayPal' }[method] + ' - ' + money(b.price);
     }
     $('#TyPay').textContent = payText;
     var addr = [first + ' ' + last, $('#address1').value.trim() + ($('#address2').value.trim() ? ', ' + $('#address2').value.trim() : ''),

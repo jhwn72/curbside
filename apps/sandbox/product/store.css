@@ -167,10 +167,12 @@ h1, h2, h3, .h1, .h2, .h3 { font-family: var(--font-heading); font-weight: 400; 
 .product-form__submit:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--color-gold-dark); }
 .product-form__submit svg { width: 2rem; height: 2rem; }
 .product-form__submit .sep { opacity: .5; font-weight: 400; }
-.quickpay-button { width: 100%; min-height: 5.2rem; background: #5A31F4; color: #fff; border-radius: 1rem; font-size: 1.6rem; font-weight: 500; letter-spacing: 0; text-transform: none; }
-.quickpay-button:hover { background: #4C26DB; }
-.quickpay-button b { font-weight: 800; font-style: italic; letter-spacing: -.02rem; font-size: 1.8rem; }
-.quickpay-button b span { background: #fff; color: #5A31F4; border-radius: .4rem; padding: 0 .4rem; margin-left: .2rem; font-style: normal; font-size: 1.4rem; }
+.shoppay-button { width: 100%; min-height: 5.2rem; background: #5A31F4; color: #fff; border-radius: 1rem; font-size: 1.6rem; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.shoppay-button:hover { background: #4C26DB; }
+.shoppay-button b { font-weight: 800; letter-spacing: -.06rem; font-size: 2rem; margin-left: .3rem; }
+.shoppay-button b span { background: #fff; color: #5A31F4; border-radius: .5rem; padding: .1rem .5rem; margin-left: .3rem; font-size: 1.4rem; font-weight: 700; letter-spacing: 0; }
+.gpay-icon { gap: .15rem; color: #3C4043; font-size: .95rem; } .gpay-icon .gl { width: 1rem; height: 1rem; }
+.mc-icon i { width: 1.2rem; height: 1.2rem; border-radius: 50%; background: #EB001B; display: inline-block; } .mc-icon i + i { background: #F79E1B; margin-left: -.5rem; mix-blend-mode: multiply; }
 .more-payment { text-align: center; font-size: 1.4rem; }
 .more-payment a { color: var(--color-text); text-underline-offset: .3rem; }
 .guarantee-line { text-align: center; font-size: 1.3rem; color: var(--color-muted); display: flex; align-items: center; justify-content: center; gap: .6rem; }

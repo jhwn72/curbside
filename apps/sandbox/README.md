@@ -107,7 +107,7 @@ The date line shows today's date (set by JS, like real advertorials). A tiny "AD
 | `checkout-fine-print` | `p._fine` under Pay now: "By ordering you agree to join the VIP Brain Club. You will be charged $89.95 every 30 days starting 14 days after purchase until cancelled by phone." |
 | `checkout-pay-now` | `#checkout-pay-button` |
 
-Express buttons use invented names (QuickPay, PayFast, Wallet Pay) and card brands are generic.
+Payment options are the ones real Shopify dropshipping stores show: Shop Pay, PayPal and Google Pay express buttons, Visa / Mastercard / Amex card icons, and Shop Pay or PayPal as alternate methods. They are drawn locally (no hotlinked logos) and none of them do anything.
 
 ### Extras
 
@@ -128,14 +128,14 @@ apps/sandbox/
   index.html          route index
   SPEC.md             the build contract (measurements, content, moments)
   shared/
-    js/sandbox.js     footer label, ?strict=1, form safety net (on every page)
-    css/sandbox.css   footer label style
+    js/sandbox.js     ?strict=1 and form safety net (on every page, adds nothing visible)
+    css/sandbox.css   empty (kept so old links don't 404)
     data/people.json  the invented cast
     img/              photos and logos
   feed/  l.php/  article/  product/  checkout/  garden/  support/  giftcard/
 ```
 
-Every page shows a small "Scout sandbox, not a real site" label in the bottom-left corner.
+No page shows any "sandbox" or "demo" label, so the demo stays immersive. Dead links simply do nothing. The only page that says it is a sandbox is the team route index at `/`.
 
 ## About the images
 

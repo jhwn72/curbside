@@ -1,4 +1,4 @@
-/* Scout sandbox housekeeping. Included on every page. */
+/* Shared housekeeping (strict mode + form safety net). Included on every page. Adds nothing visible. */
 (function () {
   var params = new URLSearchParams(location.search);
 
@@ -16,17 +16,4 @@
     if (!e.defaultPrevented) e.preventDefault();
   }, false);
 
-  // Footer label.
-  function label() {
-    if (document.getElementById('scout-sandbox-label')) return;
-    var css = document.createElement('style');
-    css.textContent = '#scout-sandbox-label{position:fixed;left:8px;bottom:6px;z-index:2147483000;font:11px/1.3 -apple-system,system-ui,sans-serif;color:#777;opacity:.55;pointer-events:none;letter-spacing:.01em}';
-    document.head.appendChild(css);
-    var el = document.createElement('div');
-    el.id = 'scout-sandbox-label';
-    el.setAttribute('aria-hidden', 'true');
-    el.textContent = 'Scout sandbox, not a real site';
-    document.body.appendChild(el);
-  }
-  if (document.body) label(); else document.addEventListener('DOMContentLoaded', label);
 })();

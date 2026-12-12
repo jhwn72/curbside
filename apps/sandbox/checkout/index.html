@@ -31,9 +31,9 @@
             <section class="_express" aria-labelledby="express-h">
               <h2 id="express-h">Express checkout</h2>
               <div class="_express-row">
-                <button type="button" class="_xbtn _xbtn--qp js-x" aria-label="QuickPay"><b>Quick<span>Pay</span></b></button>
-                <button type="button" class="_xbtn _xbtn--pf js-x" aria-label="PayFast"><b>Pay<span>Fast</span></b></button>
-                <button type="button" class="_xbtn _xbtn--wp js-x" aria-label="Wallet Pay"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="5" width="16" height="11" rx="2.5"/><path d="M2 8.5h16M13 12h2" stroke-linecap="round"/></svg><b>Wallet Pay</b></button>
+                <button type="button" class="_xbtn _xbtn--sp js-x" aria-label="Shop Pay"><b>shop<span>Pay</span></b></button>
+                <button type="button" class="_xbtn _xbtn--pp js-x" aria-label="PayPal"><b>Pay<span>Pal</span></b></button>
+                <button type="button" class="_xbtn _xbtn--gp js-x" aria-label="Google Pay"><svg class="_gl" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><b>Pay</b></button>
               </div>
             </section>
             <div class="_or" role="separator">OR</div>
@@ -115,7 +115,7 @@
                   <label class="_rlbl">
                     <input type="radio" name="payment_method" value="card" checked>
                     <span class="_rlbl-t">Credit card</span>
-                    <span class="_brands" aria-hidden="true"><span class="_cb _cb--a">NOVA</span><span class="_cb _cb--b"><i></i><i></i></span><span class="_cb _cb--c">AMX</span><span>+4</span></span>
+                    <span class="_brands" aria-hidden="true"><span class="_cb _cb--a">VISA</span><span class="_cb _cb--b"><i></i><i></i></span><span class="_cb _cb--c">AMEX</span><span>+3</span></span>
                   </label>
                   <div class="_pane" id="CardPane">
                     <div class="_grp _stack" data-sb="checkout-card-fields">
@@ -137,14 +137,11 @@
                     <label class="_chk _mt"><input type="checkbox" name="billing_same" checked><span>Use shipping address as billing address</span></label>
                   </div>
                 </div>
-                <div class="_ropt" data-pm="quickpay">
-                  <label class="_rlbl"><input type="radio" name="payment_method" value="quickpay"><span class="_rlbl-t">QuickPay <span class="_muted">· Pay in full or in installments</span></span><span class="_wm-qp">Quick<span>Pay</span></span></label>
+                <div class="_ropt" data-pm="shoppay">
+                  <label class="_rlbl"><input type="radio" name="payment_method" value="shoppay"><span class="_rlbl-t">Shop Pay <span class="_muted">· Pay in full or in installments</span></span><span class="_wm-sp">shop<span>Pay</span></span></label>
                 </div>
-                <div class="_ropt" data-pm="payfast">
-                  <label class="_rlbl"><input type="radio" name="payment_method" value="payfast"><span class="_rlbl-t">PayFast</span><span class="_wm-pf">Pay<span>Fast</span></span></label>
-                </div>
-                <div class="_ropt" data-pm="wallet">
-                  <label class="_rlbl"><input type="radio" name="payment_method" value="wallet"><span class="_rlbl-t">Wallet Pay</span><span class="_wm-wp"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="16" height="11" rx="2.5"/><path d="M2 8.5h16"/></svg>Pay</span></label>
+                <div class="_ropt" data-pm="paypal">
+                  <label class="_rlbl"><input type="radio" name="payment_method" value="paypal"><span class="_rlbl-t">PayPal</span><span class="_wm-pp">Pay<span>Pal</span></span></label>
                 </div>
               </div>
 
@@ -155,7 +152,7 @@
               </label>
 
               <div class="_remember">
-                <div><strong>Save my information for a faster checkout</strong><p>By paying, you agree to create a QuickPay account subject to QuickPay's <a href="#" class="js-na">Terms</a> and <a href="#" class="js-na">Privacy Policy</a></p></div>
+                <div><strong>Save my information for a faster checkout</strong><p>By paying, you agree to create a Shop account subject to Shop's <a href="#" class="js-na">Terms</a> and <a href="#" class="js-na">Privacy Policy</a></p></div>
                 <button type="button" class="js-notnow">Not now</button>
               </div>
 

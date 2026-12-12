@@ -254,7 +254,7 @@ h1,h2,h3,h4{font-family:Georgia,"Times New Roman",serif;font-weight:normal;color
   </footer>
   <div class="site-info">&copy; 2026 Hollis Creek Garden Center, Inc. All rights reserved. &nbsp;|&nbsp; <a href="#" class="na">Privacy Policy</a> &nbsp;|&nbsp; Website by Crow River Web Design</div>
 </div>
-<div class="toast" id="toast">Sorry, that page isn't available in this demo.</div>
+<div class="toast" id="toast"></div>
 
 <script>
 (function () {
@@ -268,7 +268,7 @@ h1,h2,h3,h4{font-family:Georgia,"Times New Roman",serif;font-weight:normal;color
   document.querySelectorAll('a.na, a[data-na]').forEach(function (a) {
     a.addEventListener('click', function (e) {
       e.preventDefault();
-      toast.style.display = 'block';
+      
       clearTimeout(t);
       t = setTimeout(function () { toast.style.display = 'none'; }, 1800);
     });
