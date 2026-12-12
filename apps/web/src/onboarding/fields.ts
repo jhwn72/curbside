@@ -1,5 +1,4 @@
 // Which BusinessProfile fields the profile card shows, in order, and how to read/write them.
-import type { BusinessType } from "@curbside/shared";
 import type { MessageKey } from "@/i18n/en";
 import type { PartialProfile } from "./extract";
 
@@ -40,10 +39,7 @@ export const FIELDS: FieldDef[] = [
 
 export const GROUPS: Group[] = ["g.basics", "g.building", "g.online", "g.people"];
 
-export const BUSINESS_TYPES: BusinessType[] = [
-  "restaurant", "cafe_bakery", "bar", "retail", "grocery_market", "salon_nail_spa", "medical_dental",
-  "auto_service", "hotel_motel", "gym_studio", "professional_office", "gas_station", "other",
-];
+export { BUSINESS_TYPES } from "@curbside/shared";
 
 /** undefined = not arrived yet; null = arrived but unknown ("Not sure"). */
 export function readPath(p: PartialProfile, path: string): unknown {

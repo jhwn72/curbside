@@ -1,7 +1,16 @@
 // Lawsuit records for the map and list, from GET /v1/map/lawsuits (brief 6.3: a GeoJSON
 // FeatureCollection). Each feature's properties are a LawsuitRecord; geometry is its point
 // (the city centroid when location_precision is "city").
-import type { BusinessType, IssueCategory, LawsuitRecord } from "@curbside/shared";
+import { z } from "zod";
+import {
+  LawsuitRecordSchema,
+  haversineMiles,
+  matchingIssues,
+  type BusinessProfile,
+  type BusinessType,
+  type IssueCategory,
+  type LawsuitRecord,
+} from "@curbside/shared";
 import { getJson, type ApiResult } from "@/lib/api";
 import type { PartialProfile } from "@/onboarding/extract";
 
@@ -10,25 +19,50 @@ export type MapRecord = LawsuitRecord & { coords?: [number, number]; recency_wei
 
 type FeatureCollection = {
   type: "FeatureCollection";
-  features: { type: "Feature"; geometry: { type: "Point"; coordinates: [number, number] } | null; properties: LawsuitRecord }[];
+  features: { type: "Feature"; geometry: { type: "Point"; coordinates: [number, number] } | null; properties: unknown }[];
 };
+
+/**
+ * The map endpoint's feature properties: the shared LawsuitRecord schema minus the fields
+ * the endpoint doesn't send (issues_quoted, confidence, first/last_seen; lat/lng are the geometry),
+ * plus its heat weight. The endpoint sends null for unknown fields; those become undefined first.
+ */
+const MapFeatureProps = LawsuitRecordSchema.omit({
+  issues_quoted: true,
+  confidence: true,
+  first_seen: true,
+  last_seen: true,
+  lat: true,
+  lng: true,
+}).extend({ recency_weight: z.number().min(0).max(1).optional() });
+
+const nullsToUndefined = (v: unknown): unknown =>
+  v === null
+    ? undefined
+    : Array.isArray(v)
+      ? v.map(nullsToUndefined)
+      : v && typeof v === "object"
+        ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, nullsToUndefined(x)]))
+        : v;
 
 export async function fetchLawsuits(sinceDays: number): Promise<ApiResult<MapRecord[]>> {
   const since = new Date(Date.now() - sinceDays * 86_400_000).toISOString().slice(0, 10);
   const res = await getJson<FeatureCollection>(`/v1/map/lawsuits?since=${since}`);
   if (res.state !== "ok") return res;
   const features = Array.isArray(res.data?.features) ? res.data.features : [];
-  return {
-    state: "ok",
-    data: features
-      .filter((f) => f?.properties?.id && f.properties.business_name)
-      .map((f) => {
-        const p = f.properties;
-        const coords =
-          f.geometry?.coordinates ?? (p.lng != null && p.lat != null ? ([p.lng, p.lat] as [number, number]) : undefined);
-        return { ...p, coords };
-      }),
-  };
+  const data: MapRecord[] = [];
+  let rejected = 0;
+  for (const f of features) {
+    const parsed = MapFeatureProps.safeParse(nullsToUndefined(f?.properties));
+    if (!parsed.success) {
+      rejected++;
+      continue;
+    }
+    const coords = f.geometry?.coordinates;
+    data.push({ ...parsed.data, issues_quoted: [], confidence: 1, first_seen: "", last_seen: "", coords });
+  }
+  if (rejected && import.meta.env.DEV) console.warn(`[map] ${rejected} feature(s) failed the shared LawsuitRecord schema`);
+  return { state: "ok", data };
 }
 
 export type Filters = {
@@ -60,47 +94,13 @@ export const recencyWeight = (r: MapRecord) => {
  */
 export const isRecent = (r: LawsuitRecord) => (ageDays(r) ?? Infinity) <= 365;
 
-export function milesBetween(a: [number, number], b: [number, number]): number {
-  const R = 3958.8;
-  const rad = (d: number) => (d * Math.PI) / 180;
-  const dLat = rad(b[1] - a[1]);
-  const dLng = rad(b[0] - a[0]);
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a[1])) * Math.cos(rad(b[1])) * Math.sin(dLng / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(h));
-}
+/** Miles between two [lng, lat] points (shared haversine). */
+export const milesBetween = (a: [number, number], b: [number, number]) =>
+  haversineMiles({ lng: a[0], lat: a[1] }, { lng: b[0], lat: b[1] });
 
-/**
- * Which cited issues match something the owner told us they have (brief 5.1 mapping).
- * Mirrors the shared taxonomy's ISSUE_FEATURE_MAP; switch to it once packages/shared exports it.
- * Only an explicit yes counts; unknown never matches.
- */
-export function profileHasFeatureFor(p: PartialProfile, issue: IssueCategory): boolean {
-  const f = p.facility ?? {};
-  switch (issue) {
-    case "parking":
-      return f.customer_parking?.has_lot === true;
-    case "restroom":
-      return f.customer_restroom === true;
-    case "website":
-      return !!p.online?.website_url;
-    case "path_of_travel":
-      return f.seating?.outdoor_seating === true;
-    case "dining_surfaces":
-      return f.seating?.outdoor_seating === true || (f.seating?.indoor_seats ?? 0) > 0;
-    case "entrance_ramp":
-      return f.entrance?.steps === true || f.entrance?.ramp === true;
-    case "counter_height":
-      return f.sales_counter === true || f.seating?.counter_service === true;
-    case "fitting_room":
-      return f.fitting_rooms === true;
-    case "pool_spa":
-      return f.pool_or_spa === true;
-    case "lodging_room":
-      return (f.lodging_rooms ?? 0) > 0;
-    default:
-      return false;
-  }
-}
+/** The shared matcher needs facility/online objects; a partial profile may not have them yet. */
+const asProfile = (p: PartialProfile) =>
+  ({ ...p, facility: p.facility ?? {}, online: p.online ?? {} }) as BusinessProfile;
 
 export function youCoords(p: PartialProfile): [number, number] | undefined {
   return p.lat != null && p.lng != null ? [p.lng, p.lat] : undefined;
@@ -120,7 +120,7 @@ export function applyFilters(records: MapRecord[], f: Filters, profile: PartialP
     if (party && !`${r.plaintiff ?? ""} ${r.plaintiff_firm ?? ""}`.toLowerCase().includes(party)) return false;
     if (f.similar) {
       if (!profile.business_type || r.business_type !== profile.business_type) return false;
-      if (!r.issues?.some((i) => profileHasFeatureFor(profile, i))) return false;
+      if (matchingIssues(asProfile(profile), r.issues ?? []).length === 0) return false;
     }
     return true;
   });

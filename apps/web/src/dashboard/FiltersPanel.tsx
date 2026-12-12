@@ -1,15 +1,10 @@
-import type { BusinessType, IssueCategory } from "@curbside/shared";
+import { ISSUE_CATEGORIES, type BusinessType, type IssueCategory } from "@curbside/shared";
 import type { MessageKey } from "@/i18n/en";
 import { useI18n } from "@/i18n";
 import { Field, Input, Select, Switch } from "@/components/ui";
 import { BUSINESS_TYPES } from "@/onboarding/fields";
 import type { Filters } from "./lawsuits";
 
-const ISSUES: IssueCategory[] = [
-  "parking", "path_of_travel", "entrance_ramp", "door_hardware", "door_width_threshold", "restroom",
-  "counter_height", "dining_surfaces", "signage", "fitting_room", "pool_spa", "lodging_room",
-  "website", "service_animal", "other",
-];
 
 export function FiltersPanel({
   filters,
@@ -45,7 +40,7 @@ export function FiltersPanel({
           {({ id }) => (
             <Select id={id} value={filters.issue} onChange={(e) => set("issue", e.target.value as IssueCategory | "all")}>
               <option value="all">{t("filters.anyIssue")}</option>
-              {ISSUES.map((i) => (
+              {ISSUE_CATEGORIES.map((i) => (
                 <option key={i} value={i}>
                   {t(`is.${i}` as MessageKey)}
                 </option>

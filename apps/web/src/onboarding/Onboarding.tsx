@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from "react";
+import { BusinessProfileSchema } from "@curbside/shared";
 import { getJson } from "@/lib/api";
 import { LOCALES, useI18n, type Locale } from "@/i18n";
 import type { MessageKey } from "@/i18n/en";
@@ -43,6 +44,9 @@ export function Onboarding({
         acc = mergePartial(acc, ev.profile);
         setProfile(acc);
       } else if (ev.kind === "final") {
+        // The API validates with the same shared schema; this catches contract drift in dev.
+        const check = BusinessProfileSchema.safeParse(ev.result.profile);
+        if (!check.success && import.meta.env.DEV) console.warn("[onboard] final profile failed BusinessProfileSchema", check.error.issues);
         setProfile(ev.result.profile);
         setFinal(ev.result);
         setPhase("final");

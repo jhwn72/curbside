@@ -1,5 +1,9 @@
+import { BUSINESS_TYPE_LABELS as BT, ISSUE_LABELS as IS } from "@curbside/shared";
+
 // English UI strings: the source of truth for keys. Other locales must have every key
 // (TypeScript enforces it). Use {name} placeholders for values.
+// Business-type and issue labels come from the shared taxonomy (packages/shared) so the
+// app, API and emails use the same plain-language words.
 export const en = {
   "app.skip": "Skip to main content",
   "nav.label": "Main",
@@ -81,35 +85,35 @@ export const en = {
   "f.owner_language": "Language for your alerts",
   "f.casp": "CASp inspection done",
 
-  "bt.restaurant": "Restaurant",
-  "bt.cafe_bakery": "Cafe or bakery",
-  "bt.bar": "Bar",
-  "bt.retail": "Retail store",
-  "bt.grocery_market": "Grocery or market",
-  "bt.salon_nail_spa": "Salon, nail or spa",
-  "bt.medical_dental": "Medical or dental office",
-  "bt.auto_service": "Auto service",
-  "bt.hotel_motel": "Hotel or motel",
-  "bt.gym_studio": "Gym or studio",
-  "bt.professional_office": "Professional office",
-  "bt.gas_station": "Gas station",
-  "bt.other": "Other business",
+  "bt.restaurant": BT.restaurant,
+  "bt.cafe_bakery": BT.cafe_bakery,
+  "bt.bar": BT.bar,
+  "bt.retail": BT.retail,
+  "bt.grocery_market": BT.grocery_market,
+  "bt.salon_nail_spa": BT.salon_nail_spa,
+  "bt.medical_dental": BT.medical_dental,
+  "bt.auto_service": BT.auto_service,
+  "bt.hotel_motel": BT.hotel_motel,
+  "bt.gym_studio": BT.gym_studio,
+  "bt.professional_office": BT.professional_office,
+  "bt.gas_station": BT.gas_station,
+  "bt.other": BT.other,
 
-  "is.parking": "Parking and parking signs",
-  "is.path_of_travel": "Walkways and paths",
-  "is.entrance_ramp": "Entrance steps and ramps",
-  "is.door_hardware": "Door hardware",
-  "is.door_width_threshold": "Door width and thresholds",
-  "is.restroom": "Restrooms",
-  "is.counter_height": "Counter height",
-  "is.dining_surfaces": "Tables and dining areas",
-  "is.signage": "Signage",
-  "is.fitting_room": "Fitting rooms",
-  "is.pool_spa": "Pools and spas",
-  "is.lodging_room": "Guest rooms",
-  "is.website": "Website accessibility",
-  "is.service_animal": "Service animals",
-  "is.other": "Other",
+  "is.parking": IS.parking,
+  "is.path_of_travel": IS.path_of_travel,
+  "is.entrance_ramp": IS.entrance_ramp,
+  "is.door_hardware": IS.door_hardware,
+  "is.door_width_threshold": IS.door_width_threshold,
+  "is.restroom": IS.restroom,
+  "is.counter_height": IS.counter_height,
+  "is.dining_surfaces": IS.dining_surfaces,
+  "is.signage": IS.signage,
+  "is.fitting_room": IS.fitting_room,
+  "is.pool_spa": IS.pool_spa,
+  "is.lodging_room": IS.lodging_room,
+  "is.website": IS.website,
+  "is.service_animal": IS.service_animal,
+  "is.other": IS.other,
 
   "map.title": "Accessibility lawsuits in Orange County",
   "map.view.label": "Show as",
@@ -191,7 +195,7 @@ export const en = {
   "rules.effective": "Effective {date}",
   "checklist.checked": "I checked this",
   "source": "Source",
-} as const;
+};
 
 export type MessageKey = keyof typeof en;
 export type Messages = Record<MessageKey, string>;
