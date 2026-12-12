@@ -1,0 +1,38 @@
+{
+  "provider": "tavily",
+  "operation": "search",
+  "recorded_at": "2026-12-12T20:04:58.808Z",
+  "request": {
+    "query": "ADA lawsuit Mission Viejo business",
+    "options": {
+      "includeUsage": true,
+      "startDate": "2024-12-12",
+      "endDate": "2026-12-12",
+      "includeRawContent": "markdown",
+      "maxResults": 5,
+      "topic": "news"
+    }
+  },
+  "response": {
+    "query": "ADA lawsuit Mission Viejo business",
+    "responseTime": 1.15,
+    "images": [],
+    "results": [
+      {
+        "title": "Predatory ADA lawsuits attack Hermosa businesses — Easy Reader & Peninsula",
+        "url": "https://easyreadernews.com/predatory-ada-lawsuits-attack-hermosa-businesses",
+        "content": "Easy Reader & Peninsula Magazine uses cookies and similar technologies to deliver our journalism, remember your preferences, and support the advertising that keeps local news free. By continuing, you agree to our use of these technologies.\n\nCalifornia residents may opt out of the sale or sharing of personal information. You can keep reading either way; opting out disables analytics and limits advertising personalization on this device. [...] The independent community newspaper of the South Bay beach cities since 1970.",
+        "rawContent": "Easy Reader & Peninsula Magazine uses cookies and similar technologies to deliver our journalism, remember your preferences, and support the advertising that keeps local news free. By continuing, you agree to our use of these technologies.\n\nCalifornia residents may opt out of the sale or sharing of personal information. You can keep reading either way; opting out disables analytics and limits advertising personalization on this device.\n\nThe independent community newspaper of the South Bay beach cities since 1970.",
+        "score": 0.13072868,
+        "publishedDate": "Sat, 14 Feb 2026 07:08:54 GMT",
+        "id": "1aead1-00",
+        "images": []
+      }
+    ],
+    "answer": null,
+    "requestId": "0216189d-30c9-42ff-ae6f-11ec647db7d6",
+    "usage": {
+      "credits": 1
+    }
+  }
+}

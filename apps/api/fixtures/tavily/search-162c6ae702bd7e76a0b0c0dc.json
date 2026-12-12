@@ -1,0 +1,102 @@
+{
+  "provider": "tavily",
+  "operation": "search",
+  "recorded_at": "2026-12-12T20:04:53.902Z",
+  "request": {
+    "query": "Keed Orange County CA",
+    "options": {
+      "includeUsage": true,
+      "topic": "general",
+      "maxResults": 6,
+      "searchDepth": "basic",
+      "excludeDomains": [
+        "courtlistener.com",
+        "pacermonitor.com",
+        "trellis.law",
+        "unicourt.com",
+        "justia.com",
+        "casetext.com",
+        "law360.com",
+        "plainsite.org",
+        "courthousenews.com",
+        "docketbird.com",
+        "govinfo.gov",
+        "uscourts.gov",
+        "casemine.com",
+        "vlex.com",
+        "bizapedia.com",
+        "opencorporates.com",
+        "corporationwiki.com",
+        "buzzfile.com",
+        "dnb.com",
+        "zoominfo.com"
+      ]
+    }
+  },
+  "response": {
+    "query": "Keed Orange County CA",
+    "responseTime": 0.01,
+    "images": [],
+    "results": [
+      {
+        "title": "Keed, LLC Irvine, CA - filing information",
+        "url": "https://www.bizprofile.net/ca/irvine/keed-llc",
+        "content": "# Keed, LLC\nKeed, LLC is a business entity based in Irvine, CA. Established recently on July 21, 2023, this Limited Liability Company is recognized under the document number 202358310353. Governed by the California Secretary of State, the company is listed in active status in state records.  \nThe principal and mailing address of the company is situated at 151 Kensington Park, Irvine, CA 92606. This address serves as the central hub for the company's activities and communications. [...] \n## Filing information\n|  |  |\n|---|---|\n| Company Name | Keed, LLC |\n| Entity type | Limited Liability Company |\n| Governing Agency | California Secretary of State |\n| Document Number | 202358310353 |\n| Date Filed | July 21, 2023 |\n| Company Age | 3 years 4 months |\n| State | CA |\n| Status | Active |\n| Formed In | California |\n| Standing |  |\n| Secretary of State | Good |\n| Franchise Tax Board | Good |\n| Agent | Good |\n| Victims of Corporate Fraud Compensation Fund | Good |\n| Type of Business | CONSULTING | [...] \nThe data on Keed, LLC was extracted from the California Secretary of State's Registry as of 3/25/2026.\n\n## Company Contacts\n\n### Principal Address\n\n151 Kensington Park  \nIrvine, CA 92606  \nPrincipal address for 4 entities. See all →\n\n### Mailing Address\n\n151 Kensington Park  \nIrvine, CA 92606\n\n### Agent\n\nIndividual  \nMatt Yagiz  \n616 S El Camino Real Ste A  \nSan Clemente, CA 92672  \nRegistered agent for 349 entities",
+        "rawContent": null,
+        "score": 0.309754,
+        "id": "a55f41-00",
+        "images": []
+      },
+      {
+        "title": "Keed LLC",
+        "url": "https://tavily.com/knowledge/company/pbXqxGv6cWXa",
+        "content": "# Keed LLC\nID: pbXqxGv6cWXa\nWebsite: www.keed.tv\nHeadquarters: Austin, TX, United States\nLinkedIn: www.linkedin.com/company/keed-llc. · 78 followers\nIndustry: Entertainment\nCompany type: Partnership\nFounded: 2016\nBusiness model: B2B\nSaaS: no\nSocial profiles: www.twitter.com/keedtv, www.instagram.com/keedtv [...] Description: Keed is an animation and motion studio based in Austin and Los Angeles, founded by Chris Figat and eric Swyner. They create high-quality animated content utilizing a virtual studio format and have team members across the world in various production roles. They are currently in development on pure, an animated scifi adventure short. [...] \n\n## Products and services\nBusiness areas: Animation Production, Motion Graphics, Virtual Studio Production\nProducts: Animated Content Production, Motion Graphics Services, 3D Animation Services, Character Animation Services, Layout and Lighting Services",
+        "rawContent": null,
+        "score": 0.18140818,
+        "id": "af93b1-01",
+        "images": []
+      },
+      {
+        "title": "Orange County | Orange County",
+        "url": "https://www.ocgov.com",
+        "content": "# Headlines\nImage thumbnail\n\nthumbnail\n\n## El Niño or Not, Love Ties the Knot! First-Ever Mobile Wedding Ceremonies at Ralph B. Clark Regional Park\n\nBody Despite the unpredictable weather, love won’t wait in Orange County! Orange County Board of Supervisors Chair Doug Chaffee and Clerk-Recorder Hugh Nguyen are joining forces to bring mobile wedding ceremonies to Ralph B. Clark Regional Park in Buena Park for the first time. To make this special... [...] Image Graphic from the County of Orange announcing a local emergency related to Hurricane Marie. As of Thursday, September 17 at 3 p.m., the County has proclaimed a local emergency related to Hurricane Marie\n\nGraphic from the County of Orange announcing a local emergency related to Hurricane Marie. As of Thursday, September 17 at 3 p.m., the County has proclaimed a local emergency related to Hurricane Marie\n\n## Quick Links\n\n## By The Numbers\n\n## Number Text 3.2M\n\n3.2M\n\nDescription\n\nPopulation [...] \n\n## Number Text 34\n\n34\n\nDescription\n\nCities\n\n## Number Text 22\n\n22\n\nDescription\n\nCounty Departments\n\n## Number Text 17K\n\n17K\n\nDescription\n\nCounty Employees\n\nTabbed content section",
+        "rawContent": null,
+        "score": 0.15469499,
+        "id": "b55ba6-02",
+        "images": []
+      },
+      {
+        "title": "Home - Orange County Department Of Education",
+        "url": "https://www.ocde.us",
+        "content": "# Home\n## County Offices of Education Explained\nThis​ brief video explains what county ​​offices of education do and how they support school systems, students and families throughout the state.​​​​ Read the story on OCDE Newsroom\n\n## Public Notices\n\nThe following public notices are posted for informational purposes for Orange County community members. Read More [...] \n\n## Supports and Resources\nOCDE is committed to connecting students, families and schools with services that promote academic success, wellness and strong communities. ​Read More\n\n## California School Dashboard\n\nThis online platform provides an annual update on district and school performance, offering accessible data to help families, educators and communities understand how public schools are supporting students​.​ Read More [...] \n\n## Charter Schools\nEducational options in Orange County include high quality charter schools that emphasize rigorous academic standards, innovative programs and responsible business practices. Read More\n\n## 5-3-1 Strategic Plan\n\nOCDE's work is guided by the 5-3-1 Strategic Plan​. Built around five key initiatives, three district-focused objectives and one bold goal, ​the plan provides a roadmap for advancing educational excellence across the county.​ Read More",
+        "rawContent": null,
+        "score": 0.13730095,
+        "id": "7f9c73-03",
+        "images": []
+      },
+      {
+        "title": "Orange County District Attorney Todd Spitzer",
+        "url": "https://ocdistrictattorney.gov",
+        "content": "Welcome to the Orange County District Attorney’s Office.\n\nDistrict Attorney, Todd Spitzer\n\n# A champion for public safety.\n\nThe mission of the Office of the Orange County District Attorney is to enhance public safety and welfare and to protect and respect crime victims and to create security in the community through the vigorous enforcement of criminal and civil laws in a just, honest, efficient and ethical manner.\n\nFeatured Recruitment Show project [...] \n## OCDA Highlights\n### Community Outreach\nCommunity Outreach is the DA's office face-to-face interactions with the public. Representatives of the DA’s office help educate the community on important safety topics and important issues that impact Orange County such as: child abuse, domestic violence, elder abuse, consumer protection, and hate crimes.Request a Speaker →\n\n## Request Information\n\n\"\\\" indicates required fields [...] \n\n## Online Case Search\nAccess available case data can be found on the Superior Court of Orange County website.",
+        "rawContent": null,
+        "score": 0.1266771,
+        "id": "15d89d-04",
+        "images": []
+      },
+      {
+        "title": "Home - Orange Unified School District",
+        "url": "https://www.orangeusd.org",
+        "content": "# Accreditation Container\nRead More about Orange Unified Invites Families and Staff to Help Shape Its Transportation Plan\n\nOrange Unified celebrated the OUSD construction crew on Friday, November 20, with a mini ribbon cutting for the newly rebuilt shade structure.\n\nRead More about Rebuilt Shade Structure Opens at the District Office\n\n## 97.2%\n\nGraduation  \nRate\n\n## 100%\n\nHighly Qualified  \nTeachers\n\n## 25\n\nCalifornia Gold Ribbon Schools  \nThe Most in Orange County [...] California Career Pathways  \nThe Most in Orange County",
+        "rawContent": null,
+        "score": 0.10521054,
+        "id": "3ee850-05",
+        "images": []
+      }
+    ],
+    "answer": null,
+    "requestId": "ce5299b2-8ae2-4efa-8d6e-ac6b7a918c72",
+    "usage": {
+      "credits": 1
+    }
+  }
+}

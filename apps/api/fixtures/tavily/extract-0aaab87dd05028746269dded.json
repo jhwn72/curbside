@@ -1,0 +1,33 @@
+{
+  "provider": "tavily",
+  "operation": "extract",
+  "recorded_at": "2026-12-12T20:05:07.805Z",
+  "request": {
+    "urls": [
+      "https://www.cityoflagunawoods.org/wp-content/uploads/2023/03/2023-03-22-General-Plan-Housing-Element.pdf"
+    ],
+    "options": {
+      "includeUsage": true,
+      "query": "city adopts California Building Code ordinance accessibility disabled access 2025 2026 2027",
+      "chunksPerSource": 5,
+      "extractDepth": "advanced",
+      "format": "markdown"
+    }
+  },
+  "response": {
+    "responseTime": 0.23,
+    "results": [
+      {
+        "url": "https://www.cityoflagunawoods.org/wp-content/uploads/2023/03/2023-03-22-General-Plan-Housing-Element.pdf",
+        "title": null,
+        "rawContent": "are provided in writing to the applicant and other parties previously noticed. The Housing Element includes Program H-1.2.6 to explicitly identify that the required finding for applications for reasonable accommodations to not “result in a direct threat to the health and safety of other individuals or substantial physical damage to the property of others” is to be interpreted consistent with 42 U.S.C. § 3604(f)(9) and Program H-1.3.4 to remove the public noticing requirements for applications for reasonable accommodations. 2.4.2 Building Codes The City enforces the California Building Code (CBC), including Chapters 11A (Housing Accessibility) and 11B (Accessibility to Public Buildings, Public Accommodations, Commercial Buildings and Publicly Funded Housing), which regulate the access and [...] California Building Code (CBC). Standards within the CBC include provisions to ensure accessibility for persons with disabilities. These standards are consistent with the Americans with Disabilities Act. No local amendments that would constrain accessibility or increase the cost of housing for persons with disabilities have been adopted. As discussed previously, Laguna Woods has two residential care facilities that are licensed by the State Community Care Licensing Division of the California Department of Social Services: Las Palmas and the Regency. 1.2.3.5 Developmentally Disabled According to California Welfare and Institutions Code Section 4512, a developmental disability means “a disability that originates before an individual attains age 18 years, continues, or can be expected to [...] City staff to make referrals using the webpage. ○ Adopt an ordinance waiving or reducing City building permit fees for improvements to the home of a person at least 60 years of age with a qualifying disability that are made to accommodate that disability, as provided for by California Health and Safety Code Section 17951.7. Consider including provisions allowing for similar building permit fee waivers or reductions for improvements to the home of a person with a qualifying disability that are made to accommodate that disability, regardless of age. Prepare and maintain a flyer with related information. ○ Provide opportunities for reimbursements, grants, or other forms of financial assistance to support home improvements that increase accessibility or functionality for persons with special [...] the California Fair Employment and Housing Act impose an affirmative duty on local governments to make reasonable accommodations (that is, modifications or exceptions) in their zoning and other land use regulations when such accommodations may be necessary to afford disabled persons an equal opportunity to use and enjoy a dwelling. For example, it may be a reasonable accommodation to allow covered ramps in the setbacks of properties that have already been developed to accommodate residents with mobility impairments. M A R C H 2023 H OU SI NG NE E DS AS SE S SME NT L AG UN A WOO D S, C AL I F ORN I A Exhibit A - 13 The City does not require special building codes or onerous project review to construct, improve, or convert housing for persons with disabilities. Community care facilities [...] residents due to economic pressures/motivators on property owners/managers (see also Section 1.3.7.3) High Program H-2.2.2. Adopt an ordinance waiving or reducing City building permit fees for improvements to the home of a person at least 60 years of age with a qualifying disability that are made to accommodate that disability, as provided for by California Health and Safety Code Section 17951.7. Consider including provisions allowing for similar building permit fee waivers or reductions for improvements to the home of a person with a qualifying disability that are made to accommodate that disability, regardless of age. Prepare and maintain a flyer with related information. Access to opportunities for persons with disabilities due to underimproved housing stock potentially resultant of",
+        "images": []
+      }
+    ],
+    "failedResults": [],
+    "requestId": "ca794d69-47b4-4295-8e4c-760cc569f9e2",
+    "usage": {
+      "credits": 1
+    }
+  }
+}

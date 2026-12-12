@@ -1,0 +1,1152 @@
+{
+  "provider": "courtlistener",
+  "operation": "search",
+  "recorded_at": "2026-12-12T20:04:48.760Z",
+  "request": {
+    "url": "/search/?type=d&order_by=dateFiled+desc&q=court_id%3Acacd+AND+suitNature%3A%22446+Civil+Rights%3A+Americans+with+Disabilities+-+Other%22+AND+dateFiled%3A%5B2024-12-12+TO+2026-12-12%5D+AND+docketNumber%3A8*"
+  },
+  "response": {
+    "count": 297,
+    "next": "https://www.courtlistener.com/api/rest/v4/search/?cursor=cz0xMzQ2NDIzMTAwMDAwMC4wJnM9NzQ3Mjc4NTImdD1kJmQ9MjAyNi0xMi0xMiZwPTI%3D&order_by=dateFiled+desc&q=court_id%3Acacd+AND+suitNature%3A%22446+Civil+Rights%3A+Americans+with+Disabilities+-+Other%22+AND+dateFiled%3A%5B2024-12-12+TO+2026-12-12%5D+AND+docketNumber%3A8%2A&type=d",
+    "previous": null,
+    "results": [
+      {
+        "assignedTo": "Stanley Blumenfeld Jr.",
+        "assigned_to_id": 13373,
+        "attorney": [
+          "Matt D Valenti"
+        ],
+        "attorney_id": [
+          16451511
+        ],
+        "caseName": "Edgar Hernandez Chavez v. SC PEDS, LLC",
+        "case_name_full": "",
+        "cause": "42:12101 Americans With Disabilities Act",
+        "chapter": null,
+        "court": "District Court, C.D. California",
+        "court_citation_string": "C.D. Cal.",
+        "court_id": "cacd",
+        "dateArgued": null,
+        "dateFiled": "2026-11-07",
+        "dateTerminated": null,
+        "docketNumber": "8:26-cv-03305",
+        "docket_absolute_url": "/docket/75088061/edgar-hernandez-chavez-v-sc-peds-llc/",
+        "docket_id": 75088061,
+        "firm": [
+          "Valenti Law APC"
+        ],
+        "firm_id": [
+          1159036
+        ],
+        "jurisdictionType": "Federal Question",
+        "juryDemand": "Plaintiff",
+        "meta": {
+          "timestamp": "2026-12-08T16:38:16.230497Z",
+          "date_created": "2026-11-07T22:52:11.271024Z",
+          "score": {
+            "bm25": 13470106000000
+          }
+        },
+        "pacer_case_id": "1047051",
+        "party": [
+          "Does",
+          "Edgar Hernandez Chavez",
+          "SC PEDS, LLC"
+        ],
+        "party_id": [
+          24428730,
+          24428731,
+          24428732
+        ],
+        "referredTo": "Karen E. Scott",
+        "referred_to_id": 9064,
+        "suitNature": "446 Civil Rights: Americans with Disabilities - Other",
+        "trustee_str": null
+      },
+      {
+        "assignedTo": "David O. Carter",
+        "assigned_to_id": 553,
+        "attorney": [
+          "Frederick Denis Chernoff",
+          "Peter Shahriari",
+          "Nestor Ariel Romero",
+          "Anoush Hakimi"
+        ],
+        "attorney_id": [
+          16435616,
+          16435617,
+          16435618,
+          16435619
+        ],
+        "caseName": "Melanie Davis v. Prell Bellflower, LLC",
+        "case_name_full": "",
+        "cause": "42:12101 Americans With Disabilities Act",
+        "chapter": null,
+        "court": "District Court, C.D. California",
+        "court_citation_string": "C.D. Cal.",
+        "court_id": "cacd",
+        "dateArgued": null,
+        "dateFiled": "2026-10-23",
+        "dateTerminated": null,
+        "docketNumber": "8:26-cv-03128",
+        "docket_absolute_url": "/docket/75013608/melanie-davis-v-prell-bellflower-llc/",
+        "docket_id": 75013608,
+        "firm": [
+          "Law Office of Hakimi and Shahriari",
+          "The Law Office of Hakimi and Shahriari"
+        ],
+        "firm_id": [
+          841390,
+          888575
+        ],
+        "jurisdictionType": "Federal Question",
+        "juryDemand": "Plaintiff",
+        "meta": {
+          "timestamp": "2026-12-04T05:41:25.990518Z",
+          "date_created": "2026-10-23T20:00:26.668015Z",
+          "score": {
+            "bm25": 13468810000000
+          }
+        },
+        "pacer_case_id": "1044780",
+        "party": [
+          "Does",
+          "Melanie Davis",
+          "Prell Bellflower, LLC,",
+          "Wingstop"
+        ],
+        "party_id": [
+          24393554,
+          24393555,
+          24393556,
+          24393557
+        ],
+        "referredTo": "Karen E. Scott",
+        "referred_to_id": 9064,
+        "suitNature": "446 Civil Rights: Americans with Disabilities - Other",
+        "trustee_str": null
+      },
+      {
+        "assignedTo": "David O. Carter",
+        "assigned_to_id": 553,
+        "attorney": [
+          "Numeriano Inumerable",
+          "Jason J Kim"
+        ],
+        "attorney_id": [
+          16252133,
+          16252134
+        ],
+        "caseName": "Julio Cruz v. International Billiard Inc",
+        "case_name_full": "",
+        "cause": "42:12101 Americans With Disabilities Act",
+        "chapter": null,
+        "court": "District Court, C.D. California",
+        "court_citation_string": "C.D. Cal.",
+        "court_id": "cacd",
+        "dateArgued": null,
+        "dateFiled": "2026-10-21",
+        "dateTerminated": null,
+        "docketNumber": "8:26-cv-03097",
+        "docket_absolute_url": "/docket/75001078/julio-cruz-v-international-billiard-inc/",
+        "docket_id": 75001078,
+        "firm": [
+          "So Cal Equal Access Group"
+        ],
+        "firm_id": [
+          259584
+        ],
+        "jurisdictionType": "Federal Question",
+        "juryDemand": "Plaintiff",
+        "meta": {
+          "timestamp": "2026-10-27T00:49:59.789378Z",
+          "date_created": "2026-10-21T22:32:43.329291Z",
+          "score": {
+            "bm25": 13468637000000
+          }
+        },
+        "pacer_case_id": "1044356",
+        "party": [
+          "International Billiard Inc",
+          "Julio Cruz",
+          "Does",
+          "Hang Tam Nguyen"
+        ],
+        "party_id": [
+          24046395,
+          24046396,
+          24046397,
+          24046398
+        ],
+        "referredTo": "Autumn D. Spaeth",
+        "referred_to_id": 9066,
+        "suitNature": "446 Civil Rights: Americans with Disabilities - Other",
+        "trustee_str": null
+      },
+      {
+        "assignedTo": "Karen E. Scott",
+        "assigned_to_id": 9064,
+        "attorney": [
+          "Jason J Kim",
+          "Numeriano Inumerable"
+        ],
+        "attorney_id": [
+          16224816,
+          16224819
+        ],
+        "caseName": "Julio Cruz v. Mnnns, INC.",
+        "case_name_full": "",
+        "cause": "42:12101 Americans With Disabilities Act",
+        "chapter": null,
+        "court": "District Court, C.D. California",
+        "court_citation_string": "C.D. Cal.",
+        "court_id": "cacd",
+        "dateArgued": null,
+        "dateFiled": "2026-10-19",
+        "dateTerminated": null,
+        "docketNumber": "8:26-cv-03068",
+        "docket_absolute_url": "/docket/74987150/julio-cruz-v-mnnns-inc/",
+        "docket_id": 74987150,
+        "firm": [
+          "So Cal Equal Access Group"
+        ],
+        "firm_id": [
+          259584
+        ],
+        "jurisdictionType": "Federal Question",
+        "juryDemand": "Plaintiff",
+        "meta": {
+          "timestamp": "2026-10-21T05:28:41.395451Z",
+          "date_created": "2026-10-19T23:05:08.341113Z",
+          "score": {
+            "bm25": 13468464000000
+          }
+        },
+        "pacer_case_id": "1044064",
+        "party": [
+          "Mnnns, INC.",
+          "Julio Cruz",
+          "Does"
+        ],
+        "party_id": [
+          23998897,
+          23998898,
+          23998899
+        ],
+        "referredTo": null,
+        "referred_to_id": null,
+        "suitNature": "446 Civil Rights: Americans with Disabilities - Other",
+        "trustee_str": null
+      },
+      {
+        "assignedTo": null,
+        "assigned_to_id": null,
+        "attorney": [
+          "Jason J Kim"
+        ],
+        "attorney_id": [
+          16208971
+        ],
+        "caseName": "Angel Garcia v. Nhat Quy Do",
+        "case_name_full": "",
+        "cause": "42:12101 Americans With Disabilities Act",
+        "chapter": null,
+        "court": "District Court, C.D. California",
+        "court_citation_string": "C.D. Cal.",
+        "court_id": "cacd",
+        "dateArgued": null,
+        "dateFiled": "2026-10-16",
+        "dateTerminated": null,
+        "docketNumber": "8:26-cv-03049",
+        "docket_absolute_url": "/docket/74979345/angel-garcia-v-nhat-quy-do/",
+        "docket_id": 74979345,
+        "firm": [
+          "So Cal Equal Access Group"
+        ],
+        "firm_id": [
+          259584
+        ],
+        "jurisdictionType": "Federal Question",
+        "juryDemand": "Plaintiff",
+        "meta": {
+          "timestamp": "2026-10-20T17:35:54.484326Z",
+          "date_created": "2026-10-16T22:34:11.183376Z",
+          "score": {
+            "bm25": 13468205000000
+          }
+        },
+        "pacer_case_id": "1043789",
+        "party": [
+          "Angel Garcia",
+          "Allen W Howard",
+          "Nhat Quy Do"
+        ],
+        "party_id": [
+          23979245,
+          23979246,
+          23979247
+        ],
+        "referredTo": null,
+        "referred_to_id": null,
+        "suitNature": "446 Civil Rights: Americans with Disabilities - Other",
+        "trustee_str": null
+      },
+      {
+        "assignedTo": "Autumn D. Spaeth",
+        "assigned_to_id": 9066,
+        "attorney": [
+          "Adina Angela Hunter",
+          "Jason Theodore Soller"
+        ],
+        "attorney_id": [
+          16194787,
+          16194788
+        ],
+        "caseName": "Garland Horton v. Farsakyan Insurance Agency, Inc",
+        "case_name_full": "",
+        "cause": "42:12101 Americans With Disabilities Act",
+        "chapter": null,
+        "court": "District Court, C.D. California",
+        "court_citation_string": "C.D. Cal.",
+        "court_id": "cacd",
+        "dateArgued": null,
+        "dateFiled": "2026-10-02",
+        "dateTerminated": null,
+        "docketNumber": "8:26-cv-02906",
+        "docket_absolute_url": "/docket/74913257/garland-horton-v-farsakyan-insurance-agency-inc/",
+        "docket_id": 74913257,
+        "firm": [
+          "Open Access Law, APC"
+        ],
+        "firm_id": [
+          1149408,
+          1130533
+        ],
+        "jurisdictionType": "Federal Question",
+        "juryDemand": "Plaintiff",
+        "meta": {
+          "timestamp": "2026-10-15T01:16:21.699198Z",
+          "date_created": "2026-10-02T23:34:11.981864Z",
+          "score": {
+            "bm25": 13466995000000
+          }
+        },
+        "pacer_case_id": "1041849",
+        "party": [
+          "Vartan Babayan",
+          "Garland Horton",
+          "Does",
+          "Farsakyan Insurance Agency, Inc"
+        ],
+        "party_id": [
+          23951003,
+          23951004,
+          23951005,
+          23951006
+        ],
+        "referredTo": null,
+        "referred_to_id": null,
+        "suitNature": "446 Civil Rights: Americans with Disabilities - Other",
+        "trustee_str": null
+      },
+      {
+        "assignedTo": "John W. Holcomb",
+        "assigned_to_id": null,
+        "attorney": [
+          "Frederick Denis Chernoff",
+          "Nestor Ariel Romero",
+          "Peter Shahriari",
+          "Anoush Hakimi"
+        ],
+        "attorney_id": [
+          16214604,
+          16214605,
+          16214606,
+          16214607
+        ],
+        "caseName": "Young Hee Park v. 7TH Vermont Plaza LLC",
+        "case_name_full": "",
+        "cause": "42:12101 Americans With Disabilities Act",
+        "chapter": null,
+        "court": "District Court, C.D. California",
+        "court_citation_string": "C.D. Cal.",
+        "court_id": "cacd",
+        "dateArgued": null,
+        "dateFiled": "2026-09-29",
+        "dateTerminated": null,
+        "docketNumber": "8:26-cv-02865",
+        "docket_absolute_url": "/docket/74870799/young-hee-park-v-7th-vermont-plaza-llc/",
+        "docket_id": 74870799,
+        "firm": [
+          "Law Office of Hakimi and Shahriari",
+          "The Law Office of Hakimi and Shahriari"
+        ],
+        "firm_id": [
+          841390,
+          888575
+        ],
+        "jurisdictionType": "Federal Question",
+        "juryDemand": "Plaintiff",
+        "meta": {
+          "timestamp": "2026-10-20T05:01:37.383825Z",
+          "date_created": "2026-09-29T22:33:36.142868Z",
+          "score": {
+            "bm25": 13466736000000
+          }
+        },
+        "pacer_case_id": "1041118",
+        "party": [
+          "Does",
+          "Kobawoo House",
+          "7TH Vermont Plaza LLC",
+          "Young Hee Park"
+        ],
+        "party_id": [
+          23987793,
+          23987794,
+          23987795,
+          23987796
+        ],
+        "referredTo": "Michael B. Kaufman",
+        "referred_to_id": null,
+        "suitNature": "446 Civil Rights: Americans with Disabilities - Other",
+        "trustee_str": null
+      },
+      {
+        "assignedTo": "David O. Carter",
+        "assigned_to_id": 553,
+        "attorney": [
+          "Jason J Kim",
+          "Numeriano Inumerable"
+        ],
+        "attorney_id": [
+          16149220,
+          16149221
+        ],
+        "caseName": "Garcia v. Patio Place Sa LLC",
+        "case_name_full": "",
+        "cause": "42:12101 Americans With Disabilities Act",
+        "chapter": null,
+        "court": "District Court, C.D. California",
+        "court_citation_string": "C.D. Cal.",
+        "court_id": "cacd",
+        "dateArgued": null,
+        "dateFiled": "2026-09-29",
+        "dateTerminated": null,
+        "docketNumber": "8:26-cv-02863",
+        "docket_absolute_url": "/docket/74869131/garcia-v-patio-place-sa-llc/",
+        "docket_id": 74869131,
+        "firm": [
+          "So Cal Equal Access Group"
+        ],
+        "firm_id": [
+          259584
+        ],
+        "jurisdictionType": "Federal Question",
+        "juryDemand": "Plaintiff",
+        "meta": {
+          "timestamp": "2026-10-02T09:33:31.091321Z",
+          "date_created": "2026-09-29T20:23:51.775187Z",
+          "score": {
+            "bm25": 13466736000000
+          }
+        },
+        "pacer_case_id": "1041083",
+        "party": [
+          "Patio Place Sa LLC",
+          "DOES 1 to 10,",
+          "Enrique Garcia"
+        ],
+        "party_id": [
+          23851148,
+          23851150,
+          23851151
+        ],
+        "referredTo": "Douglas F. McCormick",
+        "referred_to_id": 9056,
+        "suitNature": "446 Civil Rights: Americans with Disabilities - Other",
+        "trustee_str": null
+      },
+      {
+        "assignedTo": null,
+        "assigned_to_id": null,
+        "attorney": [
+          "Jason Theodore Soller"
+        ],
+        "attorney_id": [
+          16124319
+        ],
+        "caseName": "Jerry Ong v. Char O Chicken Systems, Inc.",
+        "case_name_full": "",
+        "cause": "42:12101 Americans With Disabilities Act",
+        "chapter": null,
+        "court": "District Court, C.D. California",
+        "court_citation_string": "C.D. Cal.",
+        "court_id": "cacd",
+        "dateArgued": null,
+        "dateFiled": "2026-09-25",
+        "dateTerminated": null,
+        "docketNumber": "8:26-cv-02821",
+        "docket_absolute_url": "/docket/74856220/jerry-ong-v-char-o-chicken-systems-inc/",
+        "docket_id": 74856220,
+        "firm": [
+          "Open Access Law, APC"
+        ],
+        "firm_id": [
+          1130533
+        ],
+        "jurisdictionType": "Federal Question",
+        "juryDemand": "Plaintiff",
+        "meta": {
+          "timestamp": "2026-09-29T00:36:03.490388Z",
+          "date_created": "2026-09-25T23:13:18.768256Z",
+          "score": {
+            "bm25": 13466391000000
+          }
+        },
+        "pacer_case_id": "1040668",
+        "party": [
+          "Char O Chicken Systems, Inc.",
+          "Glenn W. Jones",
+          "Jerry Ong"
+        ],
+        "party_id": [
+          23806795,
+          23806796,
+          23806797
+        ],
+        "referredTo": null,
+        "referred_to_id": null,
+        "suitNature": "446 Civil Rights: Americans with Disabilities - Other",
+        "trustee_str": null
+      },
+      {
+        "assignedTo": null,
+        "assigned_to_id": null,
+        "attorney": [
+          "Jason Theodore Soller"
+        ],
+        "attorney_id": [
+          16124350
+        ],
+        "caseName": "Jerry Ong v. Paradis Group Usa LLC",
+        "case_name_full": "",
+        "cause": "42:12101 Americans With Disabilities Act",
+        "chapter": null,
+        "court": "District Court, C.D. California",
+        "court_citation_string": "C.D. Cal.",
+        "court_id": "cacd",
+        "dateArgued": null,
+        "dateFiled": "2026-09-25",
+        "dateTerminated": null,
+        "docketNumber": "8:26-cv-02818",
+        "docket_absolute_url": "/docket/74856215/jerry-ong-v-paradis-group-usa-llc/",
+        "docket_id": 74856215,
+        "firm": [
+          "Open Access Law, APC"
+        ],
+        "firm_id": [
+          1130533
+        ],
+        "jurisdictionType": "Federal Question",
+        "juryDemand": "Plaintiff",
+        "meta": {
+          "timestamp": "2026-09-28T19:31:56.285209Z",
+          "date_created": "2026-09-25T23:13:12.828189Z",
+          "score": {
+            "bm25": 13466391000000
+          }
+        },
+        "pacer_case_id": "1040664",
+        "party": [
+          "Paradis Group Usa LLC",
+          "Bgeg Investments L.P.",
+          "Jerry Ong"
+        ],
+        "party_id": [
+          23806824,
+          23806822,
+          23806823
+        ],
+        "referredTo": null,
+        "referred_to_id": null,
+        "suitNature": "446 Civil Rights: Americans with Disabilities - Other",
+        "trustee_str": null
+      },
+      {
+        "assignedTo": "John W. Holcomb",
+        "assigned_to_id": null,
+        "attorney": [
+          "Jason Theodore Soller",
+          "Adina Angela Hunter"
+        ],
+        "attorney_id": [
+          16135776,
+          16135777
+        ],
+        "caseName": "Peterson v. YLS Restaurant Group, LLC",
+        "case_name_full": "",
+        "cause": "42:12101 Americans With Disabilities Act",
+        "chapter": null,
+        "court": "District Court, C.D. California",
+        "court_citation_string": "C.D. Cal.",
+        "court_id": "cacd",
+        "dateArgued": null,
+        "dateFiled": "2026-09-17",
+        "dateTerminated": null,
+        "docketNumber": "8:26-cv-02672",
+        "docket_absolute_url": "/docket/74810627/peterson-v-yls-restaurant-group-llc/",
+        "docket_id": 74810627,
+        "firm": [
+          "Open Access Law, APC"
+        ],
+        "firm_id": [
+          1149408,
+          1130533
+        ],
+        "jurisdictionType": "Federal Question",
+        "juryDemand": "Plaintiff",
+        "meta": {
+          "timestamp": "2026-09-30T06:10:10.967341Z",
+          "date_created": "2026-09-17T22:39:43.172915Z",
+          "score": {
+            "bm25": 13465699000000
+          }
+        },
+        "pacer_case_id": "1039156",
+        "party": [
+          "Dena Peterson",
+          "CC Village, LLC",
+          "DOES 1 to 10,",
+          "YLS Restaurant Group, LLC"
+        ],
+        "party_id": [
+          23824168,
+          23824169,
+          23824170,
+          23824167
+        ],
+        "referredTo": "Karen E. Scott",
+        "referred_to_id": 9064,
+        "suitNature": "446 Civil Rights: Americans with Disabilities - Other",
+        "trustee_str": null
+      },
+      {
+        "assignedTo": "David O. Carter",
+        "assigned_to_id": 553,
+        "attorney": [
+          "Jason Theodore Soller"
+        ],
+        "attorney_id": [
+          16102085
+        ],
+        "caseName": "Dena Peterson v. The Donut Chain LLC",
+        "case_name_full": "",
+        "cause": "42:12101 Americans With Disabilities Act",
+        "chapter": null,
+        "court": "District Court, C.D. California",
+        "court_citation_string": "C.D. Cal.",
+        "court_id": "cacd",
+        "dateArgued": null,
+        "dateFiled": "2026-09-16",
+        "dateTerminated": null,
+        "docketNumber": "8:26-cv-02655",
+        "docket_absolute_url": "/docket/74804096/dena-peterson-v-the-donut-chain-llc/",
+        "docket_id": 74804096,
+        "firm": [
+          "Open Access Law, APC"
+        ],
+        "firm_id": [
+          1130533
+        ],
+        "jurisdictionType": "Federal Question",
+        "juryDemand": "Plaintiff",
+        "meta": {
+          "timestamp": "2026-09-22T09:15:27.772974Z",
+          "date_created": "2026-09-16T23:21:36.542695Z",
+          "score": {
+            "bm25": 13465613000000
+          }
+        },
+        "pacer_case_id": "1039022",
+        "party": [
+          "DOES  1 to 10",
+          "The Donut Chain LLC",
+          "William Henry Adams",
+          "Dena Peterson"
+        ],
+        "party_id": [
+          23772644,
+          23772645,
+          23772646,
+          23772647
+        ],
+        "referredTo": "Karen E. Scott",
+        "referred_to_id": 9064,
+        "suitNature": "446 Civil Rights: Americans with Disabilities - Other",
+        "trustee_str": null
+      },
+      {
+        "assignedTo": "Monica Ramirez Almadani",
+        "assigned_to_id": null,
+        "attorney": [
+          "Adina Angela Hunter",
+          "Jason Theodore Soller"
+        ],
+        "attorney_id": [
+          16076752,
+          16076753
+        ],
+        "caseName": "Dena Peterson v. Teriyaki Near Me Inc",
+        "case_name_full": "",
+        "cause": "42:12101 Americans With Disabilities Act",
+        "chapter": null,
+        "court": "District Court, C.D. California",
+        "court_citation_string": "C.D. Cal.",
+        "court_id": "cacd",
+        "dateArgued": null,
+        "dateFiled": "2026-09-16",
+        "dateTerminated": null,
+        "docketNumber": "8:26-cv-02648",
+        "docket_absolute_url": "/docket/74802063/dena-peterson-v-teriyaki-near-me-inc/",
+        "docket_id": 74802063,
+        "firm": [
+          "Open Access Law, APC"
+        ],
+        "firm_id": [
+          1149408,
+          1130533
+        ],
+        "jurisdictionType": "Federal Question",
+        "juryDemand": "Plaintiff",
+        "meta": {
+          "timestamp": "2026-09-18T05:40:00.513263Z",
+          "date_created": "2026-09-16T19:58:43.017444Z",
+          "score": {
+            "bm25": 13465613000000
+          }
+        },
+        "pacer_case_id": "1038973",
+        "party": [
+          "Teriyaki Near Me Inc",
+          "Placentia Village Square, LLC",
+          "Does",
+          "Dena Peterson"
+        ],
+        "party_id": [
+          23734113,
+          23734114,
+          23734115,
+          23734116
+        ],
+        "referredTo": "John D. Early",
+        "referred_to_id": 9049,
+        "suitNature": "446 Civil Rights: Americans with Disabilities - Other",
+        "trustee_str": null
+      },
+      {
+        "assignedTo": "Monica Ramirez Almadani",
+        "assigned_to_id": null,
+        "attorney": [
+          "Numeriano Inumerable",
+          "Jason J Kim"
+        ],
+        "attorney_id": [
+          16056408,
+          16056407
+        ],
+        "caseName": "Garcia v. Bill's Auto Upolstery & Window Tint",
+        "case_name_full": "",
+        "cause": "42:12101 Americans With Disabilities Act",
+        "chapter": null,
+        "court": "District Court, C.D. California",
+        "court_citation_string": "C.D. Cal.",
+        "court_id": "cacd",
+        "dateArgued": null,
+        "dateFiled": "2026-09-10",
+        "dateTerminated": null,
+        "docketNumber": "8:26-cv-02569",
+        "docket_absolute_url": "/docket/74775382/garcia-v-bills-auto-upolstery-window-tint/",
+        "docket_id": 74775382,
+        "firm": [
+          "So Cal Equal Access Group"
+        ],
+        "firm_id": [
+          259584
+        ],
+        "jurisdictionType": "Federal Question",
+        "juryDemand": "Plaintiff",
+        "meta": {
+          "timestamp": "2026-09-15T06:44:18.937566Z",
+          "date_created": "2026-09-10T21:40:18.748837Z",
+          "score": {
+            "bm25": 13465095000000
+          }
+        },
+        "pacer_case_id": "1037954",
+        "party": [
+          "Bill's Auto Upolstery & Window Tint",
+          "801 Lambert LLC",
+          "Does",
+          "Enrique Garcia"
+        ],
+        "party_id": [
+          23697784,
+          23697785,
+          23697786,
+          23697787
+        ],
+        "referredTo": "John D. Early",
+        "referred_to_id": 9049,
+        "suitNature": "446 Civil Rights: Americans with Disabilities - Other",
+        "trustee_str": null
+      },
+      {
+        "assignedTo": null,
+        "assigned_to_id": null,
+        "attorney": [
+          "Jason Theodore Soller"
+        ],
+        "attorney_id": [
+          16029051
+        ],
+        "caseName": "Dena Peterson v. Lindsay Koops",
+        "case_name_full": "",
+        "cause": "42:12101 Americans With Disabilities Act",
+        "chapter": null,
+        "court": "District Court, C.D. California",
+        "court_citation_string": "C.D. Cal.",
+        "court_id": "cacd",
+        "dateArgued": null,
+        "dateFiled": "2026-09-04",
+        "dateTerminated": null,
+        "docketNumber": "8:26-cv-02536",
+        "docket_absolute_url": "/docket/74754580/dena-peterson-v-lindsay-koops/",
+        "docket_id": 74754580,
+        "firm": [
+          "Open Access Law, APC"
+        ],
+        "firm_id": [
+          1130533
+        ],
+        "jurisdictionType": "Federal Question",
+        "juryDemand": "Plaintiff",
+        "meta": {
+          "timestamp": "2026-09-11T14:32:26.855078Z",
+          "date_created": "2026-09-04T23:25:11.355870Z",
+          "score": {
+            "bm25": 13464576000000
+          }
+        },
+        "pacer_case_id": "1037333",
+        "party": [
+          "Dena Peterson",
+          "Lindsay Koops",
+          "Minna Corporation, Inc"
+        ],
+        "party_id": [
+          23657994,
+          23657995,
+          23657996
+        ],
+        "referredTo": null,
+        "referred_to_id": null,
+        "suitNature": "446 Civil Rights: Americans with Disabilities - Other",
+        "trustee_str": null
+      },
+      {
+        "assignedTo": null,
+        "assigned_to_id": null,
+        "attorney": [
+          "Jason Theodore Soller"
+        ],
+        "attorney_id": [
+          16028684
+        ],
+        "caseName": "Dena Peterson v. Ruth Zepeda",
+        "case_name_full": "",
+        "cause": "42:12101 Americans With Disabilities Act",
+        "chapter": null,
+        "court": "District Court, C.D. California",
+        "court_citation_string": "C.D. Cal.",
+        "court_id": "cacd",
+        "dateArgued": null,
+        "dateFiled": "2026-09-04",
+        "dateTerminated": null,
+        "docketNumber": "8:26-cv-02535",
+        "docket_absolute_url": "/docket/74754526/dena-peterson-v-ruth-zepeda/",
+        "docket_id": 74754526,
+        "firm": [
+          "Open Access Law, APC"
+        ],
+        "firm_id": [
+          1130533
+        ],
+        "jurisdictionType": "Federal Question",
+        "juryDemand": "Plaintiff",
+        "meta": {
+          "timestamp": "2026-09-11T14:32:27.562686Z",
+          "date_created": "2026-09-04T23:15:22.227286Z",
+          "score": {
+            "bm25": 13464576000000
+          }
+        },
+        "pacer_case_id": "1037332",
+        "party": [
+          "Oceanside-C87 LLC",
+          "Ruth Zepeda",
+          "Dena Peterson"
+        ],
+        "party_id": [
+          23657208,
+          23657209,
+          23657207
+        ],
+        "referredTo": null,
+        "referred_to_id": null,
+        "suitNature": "446 Civil Rights: Americans with Disabilities - Other",
+        "trustee_str": null
+      },
+      {
+        "assignedTo": "Fernando Manzano Olguin",
+        "assigned_to_id": 2465,
+        "attorney": [
+          "Julie Westcott O'Dell",
+          "David Saad Askander",
+          "Adina Angela Hunter",
+          "Jason Theodore Soller"
+        ],
+        "attorney_id": [
+          16201676,
+          16201677,
+          16201678,
+          16201679
+        ],
+        "caseName": "Dena Peterson v. Mr Bakery, Inc.",
+        "case_name_full": "",
+        "cause": "42:12101 Americans With Disabilities Act",
+        "chapter": null,
+        "court": "District Court, C.D. California",
+        "court_citation_string": "C.D. Cal.",
+        "court_id": "cacd",
+        "dateArgued": null,
+        "dateFiled": "2026-08-31",
+        "dateTerminated": null,
+        "docketNumber": "8:26-cv-02487",
+        "docket_absolute_url": "/docket/74728223/dena-peterson-v-mr-bakery-inc/",
+        "docket_id": 74728223,
+        "firm": [
+          "Open Access Law, APC",
+          "Askander Law Firm, P.C.",
+          "O'Dell Law Group APC"
+        ],
+        "firm_id": [
+          1149408,
+          1077435,
+          1130533,
+          1392407
+        ],
+        "jurisdictionType": "Federal Question",
+        "juryDemand": "Plaintiff",
+        "meta": {
+          "timestamp": "2026-10-16T02:35:57.040149Z",
+          "date_created": "2026-08-31T21:41:39.214614Z",
+          "score": {
+            "bm25": 13464231000000
+          }
+        },
+        "pacer_case_id": "1036518",
+        "party": [
+          "Dena Peterson",
+          "Does",
+          "5Th & Pch, LLC",
+          "Mr Bakery, Inc."
+        ],
+        "party_id": [
+          23964947,
+          23964948,
+          23964949,
+          23964950
+        ],
+        "referredTo": "Daniel S. Roberts",
+        "referred_to_id": null,
+        "suitNature": "446 Civil Rights: Americans with Disabilities - Other",
+        "trustee_str": null
+      },
+      {
+        "assignedTo": "Fernando Manzano Olguin",
+        "assigned_to_id": 2465,
+        "attorney": [
+          "Jason Theodore Soller",
+          "Adina Angela Hunter"
+        ],
+        "attorney_id": [
+          16201749,
+          16201750
+        ],
+        "caseName": "Jerry Ong v. Donnie Lancaster",
+        "case_name_full": "",
+        "cause": "42:12101 Americans With Disabilities Act",
+        "chapter": null,
+        "court": "District Court, C.D. California",
+        "court_citation_string": "C.D. Cal.",
+        "court_id": "cacd",
+        "dateArgued": null,
+        "dateFiled": "2026-08-31",
+        "dateTerminated": null,
+        "docketNumber": "8:26-cv-02488",
+        "docket_absolute_url": "/docket/74728207/jerry-ong-v-donnie-lancaster/",
+        "docket_id": 74728207,
+        "firm": [
+          "Open Access Law, APC"
+        ],
+        "firm_id": [
+          1149408,
+          1130533
+        ],
+        "jurisdictionType": "Federal Question",
+        "juryDemand": "Plaintiff",
+        "meta": {
+          "timestamp": "2026-10-16T03:57:36.245309Z",
+          "date_created": "2026-08-31T21:41:14.723486Z",
+          "score": {
+            "bm25": 13464231000000
+          }
+        },
+        "pacer_case_id": "1036525",
+        "party": [
+          "Gallo Of Corona Del Mar, Inc.",
+          "Jerry Ong",
+          "Does",
+          "Donnie Lancaster"
+        ],
+        "party_id": [
+          23965004,
+          23965005,
+          23965006,
+          23965007
+        ],
+        "referredTo": "Karen E. Scott",
+        "referred_to_id": 9064,
+        "suitNature": "446 Civil Rights: Americans with Disabilities - Other",
+        "trustee_str": null
+      },
+      {
+        "assignedTo": "Stephen Victor Wilson",
+        "assigned_to_id": 3507,
+        "attorney": [
+          "Adina Angela Hunter",
+          "Jason Theodore Soller"
+        ],
+        "attorney_id": [
+          16022178,
+          16022179
+        ],
+        "caseName": "Dena Peterson v. T & G Food, Inc.",
+        "case_name_full": "",
+        "cause": "42:12101 Americans With Disabilities Act",
+        "chapter": null,
+        "court": "District Court, C.D. California",
+        "court_citation_string": "C.D. Cal.",
+        "court_id": "cacd",
+        "dateArgued": null,
+        "dateFiled": "2026-08-31",
+        "dateTerminated": null,
+        "docketNumber": "8:26-cv-02483",
+        "docket_absolute_url": "/docket/74728016/dena-peterson-v-t-g-food-inc/",
+        "docket_id": 74728016,
+        "firm": [
+          "Open Access Law, APC"
+        ],
+        "firm_id": [
+          1149408,
+          1130533
+        ],
+        "jurisdictionType": "Federal Question",
+        "juryDemand": "Plaintiff",
+        "meta": {
+          "timestamp": "2026-09-04T03:52:53.938256Z",
+          "date_created": "2026-08-31T21:25:49.693772Z",
+          "score": {
+            "bm25": 13464231000000
+          }
+        },
+        "pacer_case_id": "1036506",
+        "party": [
+          "Wespac Properties, LLC",
+          "T & G Food, Inc.",
+          "DOES",
+          "Dena Peterson"
+        ],
+        "party_id": [
+          23649224,
+          23649225,
+          23649222,
+          23649223
+        ],
+        "referredTo": "John D. Early",
+        "referred_to_id": 9049,
+        "suitNature": "446 Civil Rights: Americans with Disabilities - Other",
+        "trustee_str": null
+      },
+      {
+        "assignedTo": "Fernando Manzano Olguin",
+        "assigned_to_id": 2465,
+        "attorney": [
+          "Adina Angela Hunter",
+          "Jason Theodore Soller"
+        ],
+        "attorney_id": [
+          16022558,
+          16022559
+        ],
+        "caseName": "Dena Peterson v. Daljit Kaur",
+        "case_name_full": "",
+        "cause": "42:12101 Americans With Disabilities Act",
+        "chapter": null,
+        "court": "District Court, C.D. California",
+        "court_citation_string": "C.D. Cal.",
+        "court_id": "cacd",
+        "dateArgued": null,
+        "dateFiled": "2026-08-31",
+        "dateTerminated": null,
+        "docketNumber": "8:26-cv-02481",
+        "docket_absolute_url": "/docket/74727852/dena-peterson-v-daljit-kaur/",
+        "docket_id": 74727852,
+        "firm": [
+          "Open Access Law, APC"
+        ],
+        "firm_id": [
+          1149408,
+          1130533
+        ],
+        "jurisdictionType": "Federal Question",
+        "juryDemand": "Plaintiff",
+        "meta": {
+          "timestamp": "2026-09-04T06:12:27.079618Z",
+          "date_created": "2026-08-31T21:15:39.283513Z",
+          "score": {
+            "bm25": 13464231000000
+          }
+        },
+        "pacer_case_id": "1036499",
+        "party": [
+          "Dena Peterson",
+          "First Fairview Enterprises LLC",
+          "Daljit Kaur",
+          "Does"
+        ],
+        "party_id": [
+          23649648,
+          23649645,
+          23649646,
+          23649647
+        ],
+        "referredTo": "Charles F. Eick",
+        "referred_to_id": 9050,
+        "suitNature": "446 Civil Rights: Americans with Disabilities - Other",
+        "trustee_str": null
+      }
+    ]
+  }
+}

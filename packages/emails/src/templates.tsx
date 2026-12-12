@@ -1,12 +1,12 @@
 import * as React from "react";
-import { Heading, Text } from "react-email";
+import { Heading, Section, Text } from "react-email";
 import type { AlertEmailInput } from "@curbside/shared";
 import { buildSubject } from "./format";
-import { Item } from "./items";
+import { Item, type SourceLists } from "./items";
 import { Layout, lede, title } from "./layout";
 import { matchLocale, STRINGS } from "./strings";
 
-type Props = { input: AlertEmailInput; dashboardUrl?: string };
+type Props = { input: AlertEmailInput; dashboardUrl?: string; applicabilitySources?: SourceLists };
 
 const localeOf = (input: AlertEmailInput) => matchLocale(input.profile.owner_language);
 
@@ -32,30 +32,30 @@ function Shell({ input, dashboardUrl, heading, intro, children }: Props & { head
   );
 }
 
-const Items = ({ input, items = input.items }: Props & { items?: AlertEmailInput["items"] }) =>
-  items.map((item) => <Item key={item.record.id} item={item} profile={input.profile} locale={localeOf(input)} level={input.kind === "weekly" ? "h3" : "h2"} />);
+const Items = ({ input, items = input.items, applicabilitySources }: Props & { items?: AlertEmailInput["items"] }) =>
+  items.map((item) => <Item key={item.record.id} item={item} checkSources={applicabilitySources?.[item.record.id]} profile={input.profile} locale={localeOf(input)} level={input.kind === "weekly" ? "h3" : "h2"} />);
 
 /** Sent once, right after the owner confirms their email. */
-export function FirstAlert({ input, dashboardUrl }: Props) {
+export function FirstAlert({ input, dashboardUrl, applicabilitySources }: Props) {
   const t = STRINGS[localeOf(input)];
   return (
     <Shell input={input} dashboardUrl={dashboardUrl} heading={t.firstHeading} intro={input.items.length ? t.firstIntro : t.firstEmpty}>
-      <Items input={input} />
+      <Items input={input} applicabilitySources={applicabilitySources} />
     </Shell>
   );
 }
 
 /** Sent when a new record closely matches. At most one a day per business. */
-export function InstantAlert({ input, dashboardUrl }: Props) {
+export function InstantAlert({ input, dashboardUrl, applicabilitySources }: Props) {
   return (
     <Shell input={input} dashboardUrl={dashboardUrl} heading={buildSubject(input)} intro={STRINGS[localeOf(input)].instantIntro}>
-      <Items input={input} />
+      <Items input={input} applicabilitySources={applicabilitySources} />
     </Shell>
   );
 }
 
 /** Sent Monday mornings. Suits and rule updates get their own sections. */
-export function WeeklySummary({ input, dashboardUrl }: Props) {
+export function WeeklySummary({ input, dashboardUrl, applicabilitySources }: Props) {
   const t = STRINGS[localeOf(input)];
   const groups = [
     { title: t.weeklySuits, items: input.items.filter((i) => i.kind === "lawsuit") },
@@ -65,8 +65,10 @@ export function WeeklySummary({ input, dashboardUrl }: Props) {
     <Shell input={input} dashboardUrl={dashboardUrl} heading={t.weeklyHeading} intro={groups.length ? t.weeklyIntro : t.weeklyEmpty}>
       {groups.map((g) => (
         <React.Fragment key={g.title}>
-          <Heading as="h2" style={{ ...title, margin: "0", padding: "32px 12px 4px" }}>{g.title}</Heading>
-          <Items input={input} items={g.items} />
+          <Section style={{ padding: "32px 12px 4px" }}>
+            <Heading as="h2" style={title}>{g.title}</Heading>
+          </Section>
+          <Items input={input} items={g.items} applicabilitySources={applicabilitySources} />
         </React.Fragment>
       ))}
     </Shell>

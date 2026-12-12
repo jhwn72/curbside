@@ -1,0 +1,153 @@
+{
+  "provider": "claude",
+  "operation": "structured:report_match",
+  "recorded_at": "2026-12-12T20:04:55.660Z",
+  "request": {
+    "params": {
+      "model": "claude-sonnet-5-5",
+      "max_tokens": 800,
+      "system": "You match a federal court docket to a public business listing. Source 1 is the docket from CourtListener (a disability-access lawsuit filed in the Santa Ana division of the Central District of California). Sources 2 and up are web search results.\nDecide whether one result is clearly a listing for one of the sued businesses: the business's own website, or a directory listing (Yelp, Google, TripAdvisor, Yellow Pages, a chain's store locator) for that business at a specific place.\nRules:\n- The listing must name the business with the same distinctive words as a defendant in source 1 (a trade name matching the legal name without \"Inc\"/\"LLC\" is fine). A similar but different name is not a match.\n- Many businesses share names. If more than one location or business could fit, or nothing ties the listing to this defendant beyond a common name, set ambiguous=true.\n- Landlords, shopping centers and property owners named in the case are not the business. Court, case-tracker, news and company-registry pages are not listings.\n- Quote text exactly as it appears in the listing. Never invent an address or city; if the listing shows no location, match=false.\n- Orange County, California cities include Anaheim, Santa Ana, Irvine, Huntington Beach, Garden Grove, Westminster, Fullerton, Costa Mesa, Orange, Tustin, Buena Park, Placentia, Yorba Linda, Mission Viejo, Lake Forest, Newport Beach, Laguna Niguel, San Clemente and others. Report the city as the listing shows it even if it is outside Orange County.\nUse the report_match tool.\n\nAnswer only by calling the `report_match` tool exactly once. Do not reply with plain text.",
+      "tools": [
+        {
+          "name": "report_match",
+          "description": "Report whether a search result is a listing for one of the sued businesses",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "match": {
+                "type": "boolean",
+                "description": "True only if one listing clearly is one of the sued businesses (not a namesake elsewhere, not its landlord or shopping center) and shows where it is"
+              },
+              "source": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Index of that listing (2 or higher); 0 if no match"
+              },
+              "page_kind": {
+                "type": "string",
+                "enum": [
+                  "business_site",
+                  "directory_listing",
+                  "registry",
+                  "news_or_legal",
+                  "property_or_landlord",
+                  "other"
+                ]
+              },
+              "defendant": {
+                "type": "string",
+                "description": "The defendant name, exactly as in source 1, that the listing is for"
+              },
+              "business_name": {
+                "type": "string",
+                "description": "The business name as the listing shows it (its trade name)"
+              },
+              "name_quote": {
+                "type": "string",
+                "description": "Verbatim text from the listing that names the business"
+              },
+              "location_quote": {
+                "type": "string",
+                "description": "Verbatim text from the listing with the address or city"
+              },
+              "address": {
+                "description": "Street address if the location quote has one",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "city": {
+                "type": "string"
+              },
+              "zip": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "business_type": {
+                "type": "string",
+                "enum": [
+                  "restaurant",
+                  "cafe_bakery",
+                  "bar",
+                  "retail",
+                  "grocery_market",
+                  "salon_nail_spa",
+                  "medical_dental",
+                  "auto_service",
+                  "hotel_motel",
+                  "gym_studio",
+                  "professional_office",
+                  "gas_station",
+                  "other"
+                ]
+              },
+              "ambiguous": {
+                "type": "boolean",
+                "description": "True if two or more different businesses could fit, or the listing might be a different business with a similar name"
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "reason": {
+                "type": "string",
+                "description": "One short sentence"
+              }
+            },
+            "required": [
+              "match",
+              "source",
+              "page_kind",
+              "defendant",
+              "business_name",
+              "name_quote",
+              "location_quote",
+              "address",
+              "city",
+              "zip",
+              "business_type",
+              "ambiguous",
+              "confidence",
+              "reason"
+            ]
+          },
+          "eager_input_streaming": true
+        }
+      ],
+      "tool_choice": {
+        "type": "auto"
+      },
+      "messages": [
+        {
+          "role": "user",
+          "content": "<source index=\"1\">\nTitle: Dena Peterson v. Rothschild's CDM, 8:26-cv-02281 (C.D. Cal.)\nPublisher: CourtListener\nPublished: 2026-08-17\nText:\nCase: Dena Peterson v. Rothschild's CDM\nDocket number: 8:26-cv-02281\nCourt: U.S. District Court, Central District of California\nDate filed: 2026-08-17\nNature of suit: 446 Civil Rights: Americans with Disabilities - Other\nCause: 42:12101 Americans With Disabilities Act\nPlaintiff: Dena Peterson\nDefendants: Rothschild's CDM; Ca-1 & Begonia, LLC\nPlaintiff's firm: Open Access Law, APC\n</source>\n\n<source index=\"2\">\nTitle: Beauvilia White Begonia (Begonia boliviensis 'Beauvilia White') in Orange County, CA California CA at Roger's Gardens\nPublisher: plants.rogersgardens.com\nText:\nBeauvilia White Begonia (Begonia boliviensis 'Beauvilia White') in Orange County, CA California CA at Roger's Gardens\n# Plant Finder\nBeauvilia™ White Begonia is an herbaceous evergreen perennial with a trailing habit of growth, eventually spilling over the edges of hanging baskets and containers. Its medium texture blends into the garden, but can always be balanced by a couple of finer or coarser plants for an effective composition. [...] Planting & Growing\n\nBeauvilia™ White Begonia will grow to be about 12 inches tall at maturity, with a spread of 18 inches. When grown in masses or used as a bedding plant, individual plants should be spaced approximately 12 inches apart. Its foliage tends to remain dense right to the ground, not requiring facer plants in front. It grows at a medium rate, and under ideal conditions can be expected to live for approximately 3 years. [...] Beauvilia™ White Begonia is a fine choice for the garden, but it is also a good selection for planting in outdoor containers and hanging baskets. Because of its trailing habit of growth, it is ideally suited for use as a 'spiller' in the 'spiller-thriller-filler' container combination; plant it near the edges where it can spill gracefully over the pot.\n</source>\n\n<source index=\"3\">\nTitle: Bada Boom Scarlet Begonia (Begonia 'Bada Boom Scarlet') in Orange County, CA California CA at Roger's Gardens\nPublisher: plants.rogersgardens.com\nText:\nBada Boom Scarlet Begonia (Begonia 'Bada Boom Scarlet') in Orange County, CA California CA at Roger's Gardens\n# Plant Finder\nPlanting & Growing\n\nBada Boom® Scarlet Begonia will grow to be about 10 inches tall at maturity, with a spread of 8 inches. When grown in masses or used as a bedding plant, individual plants should be spaced approximately 6 inches apart. Its foliage tends to remain low and dense right to the ground. It grows at a medium rate, and under ideal conditions can be expected to live for approximately 3 years. As an evegreen perennial, this plant will typically keep its form and foliage year-round. [...] This plant does best in full sun to partial shade. You may want to keep it away from hot, dry locations that receive direct afternoon sun or which get reflected sunlight, such as against the south side of a white wall. It requires an evenly moist well-drained soil for optimal growth, but will die in standing water. It is not particular as to soil pH, but grows best in rich soils. It is somewhat tolerant of urban pollution, and will benefit from being planted in a relatively sheltered location. [...] Consider applying a thick mulch around the root zone over the growing season to conserve soil moisture. This particular variety is an interspecific hybrid. It can be propagated by cuttings; however, as a cultivated variety, be aware that it may be subject to certain restrictions or prohibitions on propagation.\n</source>\n\n<source index=\"4\">\nTitle: Beauvilia Red Begonia (Begonia boliviensis 'Beauvilia Red') in Orange County, CA California CA at Roger's Gardens\nPublisher: plants.rogersgardens.com\nText:\nBeauvilia Red Begonia (Begonia boliviensis 'Beauvilia Red') in Orange County, CA California CA at Roger's Gardens\n# Plant Finder\nBeauvilia™ Red Begonia is an herbaceous evergreen perennial with a trailing habit of growth, eventually spilling over the edges of hanging baskets and containers. Its medium texture blends into the garden, but can always be balanced by a couple of finer or coarser plants for an effective composition. [...] Planting & Growing\n\nBeauvilia™ Red Begonia will grow to be about 12 inches tall at maturity, with a spread of 18 inches. When grown in masses or used as a bedding plant, individual plants should be spaced approximately 12 inches apart. Its foliage tends to remain dense right to the ground, not requiring facer plants in front. It grows at a medium rate, and under ideal conditions can be expected to live for approximately 3 years. [...] As an evegreen perennial, this plant will typically keep its form and foliage year-round.\n\nThis plant performs well in both full sun and full shade. However, you may want to keep it away from hot, dry locations that receive direct afternoon sun or which get reflected sunlight, such as against the south side of a white wall. It requires an evenly moist well-drained soil for optimal growth, but will die in standing water. It is not particular as to soil pH, but grows best in rich soils.\n</source>\n\n<source index=\"5\">\nTitle: Plants reported to grow well and around Orange, ca\nPublisher: davesgarden.com\nText:\nPlants reported to grow well and around Orange, ca\n# Plants reported to grow well and around Orange, ca\n88 found\n|  |  |\n| --- | --- |\n| Alluaudia Species Alluaudia comosa | Orange, ca 0 miles |\n| Begonia Species, Grape-Leaf Begonia, Maple-Leaf Begonia Begonia dregei | Orange, ca 0 miles |\n| Didierea Species, Octopus Plant Didierea trollii | Orange, ca 0 miles |\n| Mamillaria Species Mammillaria perbella | Orange, ca 0 miles |\n| Mammillaria Mammillaria magnifica | Orange, ca 0 miles |\n| Rebutia Rebutia canigueralii | Orange, ca 0 miles |\n</source>\n\nDefendants in source 1: Rothschild's CDM; Ca-1 & Begonia, LLC"
+        }
+      ],
+      "betas": [
+        "server-side-fallback-2026-07-01"
+      ],
+      "fallbacks": "default"
+    }
+  },
+  "response": {
+    "match": false,
+    "source": 0,
+    "page_kind": "other",
+    "defendant": "Rothschild's CDM",
+    "business_name": "",
+    "name_quote": "",
+    "location_quote": "",
+    "address": null,
+    "city": "",
+    "zip": null,
+    "business_type": "other",
+    "ambiguous": false,
+    "confidence": 0.95,
+    "reason": "Results are plant pages about begonias, not listings for Rothschild's CDM or Ca-1 & Begonia, LLC."
+  }
+}

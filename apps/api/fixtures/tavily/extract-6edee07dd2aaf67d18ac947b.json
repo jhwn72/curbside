@@ -1,0 +1,31 @@
+{
+  "provider": "tavily",
+  "operation": "extract",
+  "recorded_at": "2026-12-12T20:07:25.877Z",
+  "request": {
+    "urls": [
+      "https://www.ada.gov/law-and-regs/design-standards/2010-stds/"
+    ],
+    "options": {
+      "includeUsage": true,
+      "query": "dining surfaces and work surfaces, height, number of accessible seats",
+      "chunksPerSource": 5
+    }
+  },
+  "response": {
+    "responseTime": 0.2,
+    "results": [
+      {
+        "url": "https://www.ada.gov/law-and-regs/design-standards/2010-stds/",
+        "title": "2010 ADA Standards for Accessible Design | ADA.gov",
+        "rawContent": "902.2 Clear Floor or Ground Space. A clear floor space complying with 305 positioned for a forward approach shall be provided. Knee and toe clearance complying with 306 shall be provided.\n\n902.3 Height. The tops of dining surfaces and work surfaces shall be 28 inches (710 mm) minimum and 34 inches (865 mm) maximum above the finish floor or ground.\n\n902.4 Dining Surfaces and Work Surfaces for Children’s Use. Accessible dining surfaces and work surfaces for children’s use shall comply with 902.4.\n\nEXCEPTION: Dining surfaces and work surfaces that are used primarily by children 5 years and younger shall not be required to comply with 902.4 where a clear floor or ground space complying with 305 positioned for a parallel approach is provided. [...] 225.3.1 Dispersion. Individual self-service storage spaces shall be dispersed throughout the various classes of spaces provided. Where more classes of spaces are provided than the number required to be accessible, the number of spaces shall not be required to exceed that required by Table 225.3. Self-service storage spaces complying with Table 225.3 shall not be required to be dispersed among buildings in a multi-building facility.\n\n### 226 Dining Surfaces and Work Surfaces\n\n226.1 General. Where dining surfaces are provided for the consumption of food or drink, at least 5 percent of the seating spaces and standing spaces at the dining surfaces shall comply with 902. In addition, where work surfaces are provided for use by other than employees, at least 5 percent shall comply with 902. [...] 804.3.1 Clear Floor or Ground Space. A clear floor space complying with 305 positioned for a forward approach shall be provided. The clear floor or ground space shall be centered on the kitchen work surface and shall provide knee and toe clearance complying with 306.\n\nEXCEPTION: Cabinetry shall be permitted under the kitchen work surface provided that all of the following conditions are met:\n\n> (a) the cabinetry can be removed without removal or replacement of the kitchen work surface; (b) the finish floor extends under the cabinetry; and (c) the walls behind and surrounding the cabinetry are finished.\n\n804.3.2 Height. The kitchen work surface shall be 34 inches (865 mm) maximum above the finish floor or ground. [...] ## CHAPTER 9: BUILT-IN ELEMENTS\n\n### 901 General\n\n901.1 Scope. The provisions of Chapter 9 shall apply where required by Chapter 2 or where referenced by a requirement in this document.\n\n### 902 Dining Surfaces and Work Surfaces\n\n902.1 General. Dining surfaces and work surfaces shall comply with 902.2 and 902.3.\n\nEXCEPTION: Dining surfaces and work surfaces for children’s use shall be permitted to comply with 902.4.\n\n \n\nAdvisory 902.1 General.\n\nDining surfaces include, but are not limited to, bars, tables, lunch counters, and booths. Examples of work surfaces include writing surfaces, study carrels, student laboratory stations, baby changing and other tables or fixtures for personal grooming, coupon counters, and where covered by the ABA scoping provisions, employee work stations. [...] Advisory 226.1 General.\n\nIn facilities covered by the ADA, this requirement does not apply to work surfaces used only by employees. However, the ADA and, where applicable, Section 504 of the Rehabilitation Act of 1973, as amended, provide that employees are entitled to “reasonable accommodations.” With respect to work surfaces, this means that employers may need to procure or adjust work stations such as desks, laboratory and work benches, fume hoods, reception counters, teller windows, study carrels, commercial kitchen counters, and conference tables to accommodate the individual needs of employees with disabilities on an “as needed” basis. Consider work surfaces that are flexible and permit installation at variable heights and clearances.",
+        "images": []
+      }
+    ],
+    "failedResults": [],
+    "requestId": "fa634996-7a35-47fc-be7e-c1f679beb069",
+    "usage": {
+      "credits": 0
+    }
+  }
+}

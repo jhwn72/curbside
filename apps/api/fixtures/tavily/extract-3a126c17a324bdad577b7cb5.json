@@ -1,0 +1,33 @@
+{
+  "provider": "tavily",
+  "operation": "extract",
+  "recorded_at": "2026-12-12T20:05:12.808Z",
+  "request": {
+    "urls": [
+      "https://www.cityoflagunawoods.org/wp-content/uploads/2025/06/00-CC-Agenda-06-18-2025.pdf"
+    ],
+    "options": {
+      "includeUsage": true,
+      "query": "small business grant ADA accessibility improvements CASp inspection storefront program 2025 2026 2027",
+      "chunksPerSource": 5,
+      "extractDepth": "advanced",
+      "format": "markdown"
+    }
+  },
+  "response": {
+    "responseTime": 0.29,
+    "results": [
+      {
+        "url": "https://www.cityoflagunawoods.org/wp-content/uploads/2025/06/00-CC-Agenda-06-18-2025.pdf",
+        "title": null,
+        "rawContent": "in American Rescue Plan Act (Coronavirus Local Fiscal Recovery Funds) funds will be used to fund this project. • Fiscal Year 2022-23: General Fund/Capital Projects Fund ($47,012) – satisfies the 20% match required by Proposition 68 (Per Capita Program) • Fiscal Year 2022-23: State of California Grants Fund ($188,048) • Fiscal Year 2022-23: Federal Grants Fund ($37,500) TOTAL: $272,560 Priority Alignment: ITEM 9.2 - Attachment H DRAFT CITY OF LAGUNA WOODS FISCAL YEARS 2025-27 BUDGET & WORK PLAN PAGE 8.0-25 CAPITAL IMPROVEMENT PROGRAM PROJECT WORKSHEETS NEW PROJECTS FOR FISCAL YEAR 2025-26 QUICK REFERENCE Project Title Page Number Americans with Disabilities Act (ADA) Pedestrian Accessibility Improvement Project: Phase 9 8.0-27 Circulation Improvement Project – Fiscal Year 2025-26 8.0-30 [...] Act) 2024-25 200,000 State of California Grants Fund (COVID Relief Funds) 424,942.65 Woods End Wilderness Preserve Trail Drainage and Improvement Project 272,560 2022-23 47,012 Capital Projects Fund 2022-23 188,048 State of Califonia Grants Fund (Proposition 68) 2022-23 37,500 Federal Grants Fund (American Rescue Plan Act) 272,560 NEW PROJECTS FOR FISCAL YEAR 2025-26 Americans with Disabilities Act (ADA) Pedestrian Accessibility Improvement Project: Phase 9 500,000 2025-26 500,000 Community Development Block Grant (CDBG) Fund 500,000 Circulation Improvement Project - Fiscal Year 2025-26 169,042 2025-26 169,042 Road Maintenance & Rehabilitation Program Fund 169,042 Pavement Management Plan Project (Eastbound Santa Maria Avenue between Santa Vittoria Drive and Moulton Parkway) 431,782 [...] – for services beginning July 1, 2026 • Traffic Engineering Services – for services beginning July 1, 2026 • Tree Pruning and Removal Services – for services beginning April 1, 2026 Planning & Environmental Services • Building Plan Review and Certified Access Specialist (“CASp”) Services – for services beginning January 1, 2026 • Hazardous Waste Handling Services – for services beginning July 1, 2026 Fiscal Year 2026-27 Administrative Services DRAFT ITEM 9.2 - Attachment G CITY OF LAGUNA WOODS FISCAL YEARS 2025-27 BUDGET & WORK PLAN PAGE 7.0-15 • Annual Audit Services – for services beginning April 1, 2027 (Fiscal Year 2026-27 annual audit) City Manager’s Office • Senior Mobility Program Transportation Services – for services beginning July 1, 2027 Engineering & Infrastructure Services • [...] Improvement Project – Fiscal Year 2025-26 8.0-30 Pavement Management Plan Project (Eastbound Santa Maria Avenue between Santa Vittoria Drive and Moulton Parkway) 8.0-32 Public Works Warehouse Project 8.0-34 Transit Shelter and Street Furniture Project 8.0-35 ITEM 9.2 - Attachment H DRAFT PAGE 8.0-26 CITY OF LAGUNA WOODS FISCAL YEARS 2025-27 BUDGET & WORK PLAN This page is intentionally blank. ITEM 9.2 - Attachment H DRAFT CITY OF LAGUNA WOODS FISCAL YEARS 2025-27 BUDGET & WORK PLAN PAGE 8.0-27 CAPITAL IMPROVEMENT PROGRAM PROJECT WORKSHEET Project Title: Americans with Disabilities Act (ADA) Pedestrian Accessibility Improvement Project: Phase 9 Funding Status: Contingent on the receipt of external funding (2025-26) Healthy and safe High in quality of life Project Description About the [...] ($75,000) FUND TOTAL: $1,860,000 • Road Maintenance & Rehabilitation Program Fund • Circulation Improvement Project – Fiscal Year 2025-26 ($169,042) • Pavement Management Plan Project (Eastbound Santa Maria Avenue between Santa Vittoria Drive and Moulton Parkway) ($346,782) FUND TOTAL: $515,824 • Community Development Block Grant (CDBG) Fund • Americans with Disabilities Act (ADA) Pedestrian Accessibility Improvement Project: Phase 9 ($500,000) FUND TOTAL: $500,000 GRAND TOTAL – FISCAL YEAR 2025-26: $2,875,824 64.68% General Fund, 35.32% Special Revenue Funds Unspent appropriations approved prior to July 1, 2025 are expected to be carried over to Fiscal Year 2025-26 for the following projects, pursuant to Section 2.9.04(10) of Administrative Policy 2.9: • General Fund/Capital Projects",
+        "images": []
+      }
+    ],
+    "failedResults": [],
+    "requestId": "8401ce30-d728-4830-a1bb-2331c9aea4a7",
+    "usage": {
+      "credits": 1
+    }
+  }
+}

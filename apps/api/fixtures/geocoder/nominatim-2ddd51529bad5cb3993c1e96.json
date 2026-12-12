@@ -1,0 +1,14 @@
+{
+  "provider": "geocoder",
+  "operation": "nominatim",
+  "recorded_at": "2026-12-12T20:07:20.633Z",
+  "request": {
+    "address": "9200 bolsa ave westminster ca"
+  },
+  "response": {
+    "lat": 33.7447055,
+    "lng": -117.9687241,
+    "display_name": "9200, Bolsa Avenue, Little Saigon, Westminster, Orange County, California, 92683, United States",
+    "provider": "nominatim"
+  }
+}

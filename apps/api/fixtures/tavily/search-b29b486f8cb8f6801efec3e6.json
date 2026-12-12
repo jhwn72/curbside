@@ -1,0 +1,79 @@
+{
+  "provider": "tavily",
+  "operation": "search",
+  "recorded_at": "2026-12-12T20:04:58.824Z",
+  "request": {
+    "query": "vụ kiện ADA Westminster Garden Grove cơ sở kinh doanh",
+    "options": {
+      "includeUsage": true,
+      "startDate": "2024-12-12",
+      "endDate": "2026-12-12",
+      "includeRawContent": "markdown",
+      "maxResults": 5,
+      "topic": "general",
+      "includeDomains": [
+        "nguoi-viet.com",
+        "vietbao.com",
+        "saigonnhonews.com",
+        "viendongdaily.com"
+      ]
+    }
+  },
+  "response": {
+    "query": "vụ kiện ADA Westminster Garden Grove cơ sở kinh doanh",
+    "responseTime": 0.98,
+    "images": [],
+    "results": [
+      {
+        "title": "Garden Grove có chương trình mua sắm ‘Black Friday’ trúng thưởng - Nguoi Viet Online",
+        "url": "https://www.nguoi-viet.com/little-saigon/garden-grove-co-chuong-trinh-mua-sam-black-friday-trung-thuong",
+        "content": "Title: Garden Grove có chương trình mua sắm ‘Black Friday’ trúng thưởng - Nguoi Viet Online",
+        "rawContent": null,
+        "score": 0.072243005,
+        "id": "e95740-00",
+        "images": []
+      },
+      {
+        "title": "Lãnh đạo chùa Điều Ngự bị kiện 'thêm' liên quan ‘tấn công tình dục’ ni cô, có kèm hình ảnh",
+        "url": "https://www.nguoi-viet.com/little-saigon/lanh-dao-chua-dieu-ngu-bi-kien-them-lien-quan-tan-cong-tinh-duc-ni-co-co-kem-hinh-anh",
+        "content": "**WESTMINSTER, California (NV)** – Hòa Thượng Thích Viên Huy, trụ trì chùa Điều Ngự, Westminster, vừa bị kiện thêm, với tất cả gồm 20 cáo buộc, trong đó có “tấn công tình dục” một ni cô, có tên trong đơn kiện là Hương Chu, theo đơn kiện được ghi ngày Thứ Ba, 12 Tháng Tám, và nộp cho Tòa Thượng Thẩm California ở Santa Ana. Đy là đơn kiện thứ hai với một số thay đổi về cáo buộc so với đơn kiện đầu tiên nộp lên tòa gồm 14 cáo buộc hôm 20 Tháng Sáu. So với đơn kiện lần trước, đơn lần này có thêm bảy cáo buộc gồm: Vi phạm Đạo Luật Ralph – Bạo lực dựa trên giới tính/tình trạng hôn nhn; Bạo lực giới; Quấy rối; Không trả lương tăng ca; Không cung cấp bảng lương; Không trả lương khi bị sa thải; và Kinh doanh bất hợp pháp. Theo đơn kiện mới, Hòa Thượng Thích Viên Huy bị cáo buộc lợi dụng chức vụ và quyền lực, tấn công tình dục và cưỡng hiếp bà Hương ba lần, lần gần nhất xảy ra vào Tháng Ba, 2024. Sau vụ tấn công vào Tháng Ba, Hòa Thượng Thích Viên Huy tăng cường quấy rối và phn biệt đối xử  hạn chế di chuyển trong chùa, cấm ra ngoài, tiếp tục mắng chửi vì bà là phụ nữ, theo đơn kiện. Bị đơn hứa sẽ giúp bà và cháu trai xin thẻ xanh nên bà bỏ cơ hội trụ trì ở Việt Nam. Khi sang Mỹ, bà bị giao công việc thế tục, trả $300 – $400/tháng, làm 15 giờ/ngày, 7 ngày/tuần, không nghỉ theo luật, không có bảng lương, vẫn theo đơn kiện. Hôm 24 Tháng Bảy, một ngày sau khi đưa tin về đơn kiện đầu tiên, Hòa Thượng Thích Viên Lý lên tiếng phản bác rằng: “Chúng tôi hoàn toàn bác bỏ tất cả vu cáo hoặc cáo buộc trong đơn kiện đối với Hòa Thượng Thích Viên Huy, chùa Điều Ngự, và chùa Diệu Pháp,” ông nói với nhật báo Người Việt qua điện thoại.",
+        "rawContent": null,
+        "score": 0.052424565,
+        "id": "1808c6-01",
+        "images": []
+      },
+      {
+        "title": "Ông Việt Nam ở Little Saigon bị bắt vì tình nghi đánh chết vợ",
+        "url": "https://www.nguoi-viet.com/little-saigon/ong-viet-nam-o-little-saigon-bi-bat-vi-bi-tinh-nghi-danh-chet-vo",
+        "content": "Một ông Việt Nam bị cảnh sát bắt vì bị tình nghi đánh chết vợ trong khu nhà ở góc đường Sinclair và đường Sorbonne, Westmisnter.",
+        "rawContent": null,
+        "score": 0.008061991,
+        "id": "7f9743-02",
+        "images": []
+      },
+      {
+        "title": "3 người, gồm thanh niên gốc Việt ở Little Saigon, ăn cắp hơn $8 ...",
+        "url": "https://www.nguoi-viet.com/little-saigon/3-nguoi-gom-thanh-nien-goc-viet-o-little-saigon-an-cap-hon-8-trieu-ngan-phieu",
+        "content": "Ba người, gồm một thanh niên gốc Việt ở Little Saigon, bị cáo buộc ăn cắp hơn $8 triệu ngân phiếu rồi gửi tiền ăn cắp vào ngân hàng khắp",
+        "rawContent": null,
+        "score": 0.0046095722,
+        "id": "97d9bc-03",
+        "images": []
+      },
+      {
+        "title": "ICE bắt 2 tội phạm người Việt hiếp dâm tàn ác ở Little Saigon, chờ ...",
+        "url": "https://www.nguoi-viet.com/little-saigon/ice-bat-2-toi-pham-nguoi-viet-hiep-dam-tan-ac-o-little-saigon-cho-truc-xuat",
+        "content": "Hai công dân Việt Nam từng bị tù vì bắt cóc và tấn công tình dục nhiều phụ nữ, nhưng vẫn tiếp tục phạm tội, vừa bị ICE bắt.",
+        "rawContent": null,
+        "score": 0.0014214043,
+        "id": "1dd081-04",
+        "images": []
+      }
+    ],
+    "answer": null,
+    "requestId": "3fc72739-7047-48e5-8444-72ebc22f3b43",
+    "usage": {
+      "credits": 1
+    }
+  }
+}

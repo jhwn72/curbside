@@ -1,0 +1,29 @@
+{
+  "provider": "tavily",
+  "operation": "extract",
+  "recorded_at": "2026-12-12T20:05:07.400Z",
+  "request": {
+    "urls": [
+      "https://newportbeachca.gov/government/departments/community-development/building-division/codes-and-policies/building-codes"
+    ],
+    "options": {
+      "includeUsage": true,
+      "extractDepth": "advanced",
+      "format": "markdown"
+    }
+  },
+  "response": {
+    "responseTime": 2.99,
+    "results": [],
+    "failedResults": [
+      {
+        "url": "https://newportbeachca.gov/government/departments/community-development/building-division/codes-and-policies/building-codes",
+        "error": "Failed to fetch url"
+      }
+    ],
+    "requestId": "818dfe9d-a782-4666-84d4-5871c5a4b393",
+    "usage": {
+      "credits": 1
+    }
+  }
+}

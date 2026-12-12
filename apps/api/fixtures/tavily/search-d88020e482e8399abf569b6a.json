@@ -1,0 +1,48 @@
+{
+  "provider": "tavily",
+  "operation": "search",
+  "recorded_at": "2026-12-12T20:04:58.793Z",
+  "request": {
+    "query": "Unruh Act disability access lawsuit Orange County",
+    "options": {
+      "includeUsage": true,
+      "startDate": "2024-12-12",
+      "endDate": "2026-12-12",
+      "includeRawContent": "markdown",
+      "maxResults": 8,
+      "topic": "news"
+    }
+  },
+  "response": {
+    "query": "Unruh Act disability access lawsuit Orange County",
+    "responseTime": 1.78,
+    "images": [],
+    "results": [
+      {
+        "title": "Disney sued for alleged discrimination after changes to disability service",
+        "url": "https://www.sfgate.com/disneyland/article/disney-sued-discrimination-disability-service-20168308.php",
+        "content": "Following Disney's changes to its Disability Access Service, or DAS, a California woman has filed a class-action lawsuit. In the lawsuit, plaintiff Trisha",
+        "rawContent": null,
+        "score": 0.12896329,
+        "publishedDate": "Sat, 22 Mar 2025 19:00:00 GMT",
+        "id": "451855-00",
+        "images": []
+      },
+      {
+        "title": "Disney Sued Over Stricter Criteria For Disability Passes",
+        "url": "https://www.disabilityscoop.com/2025/02/13/disney-sued-over-stricter-criteria-for-disability-passes/31299",
+        "content": "A class-action lawsuit accuses Disney of discriminating against people with disabilities after the company made major changes to the way it provides",
+        "rawContent": null,
+        "score": 0.054098696,
+        "publishedDate": "Sat, 22 Mar 2025 19:00:00 GMT",
+        "id": "3a066f-01",
+        "images": []
+      }
+    ],
+    "answer": null,
+    "requestId": "d7b1b1d2-c75b-4f0c-ab19-96361728a423",
+    "usage": {
+      "credits": 1
+    }
+  }
+}

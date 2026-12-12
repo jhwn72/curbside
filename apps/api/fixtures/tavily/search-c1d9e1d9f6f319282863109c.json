@@ -1,0 +1,38 @@
+{
+  "provider": "tavily",
+  "operation": "search",
+  "recorded_at": "2026-12-12T20:04:58.807Z",
+  "request": {
+    "query": "ADA lawsuit Lake Forest business",
+    "options": {
+      "includeUsage": true,
+      "startDate": "2024-12-12",
+      "endDate": "2026-12-12",
+      "includeRawContent": "markdown",
+      "maxResults": 5,
+      "topic": "news"
+    }
+  },
+  "response": {
+    "query": "ADA lawsuit Lake Forest business",
+    "responseTime": 0.96,
+    "images": [],
+    "results": [
+      {
+        "title": "Candycopia raises awareness on website ADA Compliance",
+        "url": "https://www.oakpark.com/2026/10/20/website-accessibility",
+        "content": "Candycopia co-owner Alycia Mason shared on social media in early October that the Lake Street candy retailer faced a five-figure legal settlement over",
+        "rawContent": null,
+        "score": 0.16803622,
+        "publishedDate": "Thu, 12 Nov 2026 19:00:00 GMT",
+        "id": "d045f6-00",
+        "images": []
+      }
+    ],
+    "answer": null,
+    "requestId": "a8be5891-7852-4597-8002-d12334491896",
+    "usage": {
+      "credits": 1
+    }
+  }
+}
