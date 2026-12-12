@@ -3,7 +3,7 @@ import { render, toPlainText } from "react-email";
 import type { AlertEmailInput } from "@curbside/shared";
 import { buildSubject } from "./format";
 import type { SourceLists } from "./items";
-import { addOutlook } from "./layout";
+import { addOutlook, trim } from "./layout";
 import { FirstAlert, InstantAlert, WeeklySummary } from "./templates";
 
 export type { AlertEmailInput } from "@curbside/shared";
@@ -21,6 +21,6 @@ const templates = { first: FirstAlert, instant: InstantAlert, weekly: WeeklySumm
 
 /** Turns one alert into a subject, an HTML body and a plain-text body. With `dashboardUrl` it gets a button that opens the dashboard. */
 export async function renderAlertEmail(input: AlertEmailInput, options: RenderOptions = {}): Promise<RenderedEmail> {
-  const html = addOutlook(await render(React.createElement(templates[input.kind], { input, ...options })));
+  const html = addOutlook(trim(await render(React.createElement(templates[input.kind], { input, ...options }))));
   return { subject: buildSubject(input), html, text: toPlainText(html) };
 }

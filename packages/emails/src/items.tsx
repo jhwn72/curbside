@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Column, Heading, Link, Row, Section, Text } from "react-email";
+import { Heading, Link, Section, Text } from "react-email";
 import type { AlertItem, BusinessProfile, LawsuitRecord, RuleChange } from "@curbside/shared";
 import { milesAway, writeDate } from "./format";
 import { Box, Card, color, outlookOnly, small, text, title } from "./layout";
@@ -59,12 +59,17 @@ const Title = ({ as, children, lang }: { as: Level; children: string; lang?: str
   <Heading as={as} lang={lang} style={{ ...title, margin: "16px 0 12px" }}>{children}</Heading>
 );
 
+/** One table of rows. React Email's Row makes a whole table per row, which adds up in a long email. */
+const Rows = ({ children }: { children: React.ReactNode }) => (
+  <table role="presentation" width="100%" cellPadding={0} cellSpacing={0} border={0}><tbody>{children}</tbody></table>
+);
+
 function Fact({ name, children }: { name: string; children: React.ReactNode }) {
   return (
-    <Row style={rule}>
-      <Column style={{ ...small, width: "38%", padding: "11px 12px 11px 0", verticalAlign: "top" }}>{name}</Column>
-      <Column style={{ ...text, fontSize: "16px", lineHeight: "1.45", padding: "11px 0", verticalAlign: "top" }}>{children}</Column>
-    </Row>
+    <tr>
+      <td style={{ ...small, ...rule, width: "38%", padding: "11px 12px 11px 0", verticalAlign: "top" }}>{name}</td>
+      <td style={{ ...text, ...rule, fontSize: "16px", lineHeight: "1.45", padding: "11px 0", verticalAlign: "top" }}>{children}</td>
+    </tr>
   );
 }
 
@@ -103,14 +108,14 @@ function Lawsuit({ record, listed, profile, level, t }: { record: LawsuitRecord;
           </Text>
         </>
       )}
-      <Section style={{ paddingTop: "14px" }}>
+      <Section style={{ paddingTop: "14px" }}><Rows>
         <Fact name={t.outcome}>
           {outcome ? [t.outcomeStatus[outcome.status], outcome.amount].filter(Boolean).join(" · ") : t.outcomeUnknown}
           {outcome && <Cite source={record.sources[outcome.source_index]} listed={listed} />}
         </Fact>
         {record.court && <Fact name={t.court}>{record.court}</Fact>}
         {record.case_number && <Fact name={t.caseNumber}>{record.case_number}</Fact>}
-      </Section>
+      </Rows></Section>
     </>
   );
 }
@@ -127,9 +132,9 @@ function Rule({ record, listed, level, t }: { record: RuleChange; listed: Source
         <Cite source={record.sources[0]} listed={listed} />
       </Text>
       {date && (
-        <Section style={{ paddingTop: "18px" }}>
+        <Section style={{ paddingTop: "18px" }}><Rows>
           <Fact name={record.status === "proposed" ? t.plannedDate : t.effectiveDate}>{date.text}</Fact>
-        </Section>
+        </Rows></Section>
       )}
     </>
   );
@@ -154,33 +159,33 @@ export function Item({ item, checkSources, profile, locale, level }: { item: Ale
       </Box>
 
       <Text {...heading} style={{ ...label, color: color.youText, margin: "28px 0 6px" }}>{t.whatToCheck}</Text>
-      {applicability.checks.map((check, i) => (
-        <Row key={i}>
-          <Column aria-hidden style={{ width: "24px", padding: "10px 14px 10px 0", verticalAlign: "top" }}>
+      <Rows>{applicability.checks.map((check, i) => (
+        <tr key={i}>
+          <td aria-hidden style={{ width: "24px", padding: "10px 14px 10px 0", verticalAlign: "top" }}>
             <div style={{ width: "20px", height: "20px", border: `2px solid ${color.you}`, borderRadius: "8px", marginTop: "1px", lineHeight: "20px" }} />
-          </Column>
-          <Column style={{ ...text, padding: "10px 0", verticalAlign: "top" }}>
+          </td>
+          <td style={{ ...text, padding: "10px 0", verticalAlign: "top" }}>
             <span lang={applicability.language}>{check.text}</span>
             {check.rule_ref && <span style={{ color: color.muted }}> ({check.rule_ref})</span>}
             <Cite source={checked[check.source_index]} listed={listed} />
-          </Column>
-        </Row>
-      ))}
+          </td>
+        </tr>
+      ))}</Rows>
 
       <Section style={{ paddingTop: "22px" }}>
         <Section style={{ ...rule, padding: "18px 0 4px" }}>
           <Text style={small}>{t.sources}</Text>
         </Section>
-        {listed.map((s, i) => (
-          <Row key={i}>
-            <Column style={{ ...small, width: "26px", padding: "7px 0", verticalAlign: "top" }}>{i + 1}</Column>
-            <Column style={{ ...small, padding: "7px 0", verticalAlign: "top" }}>
+        <Rows>{listed.map((s, i) => (
+          <tr key={i}>
+            <td style={{ ...small, width: "26px", padding: "7px 0", verticalAlign: "top" }}>{i + 1}</td>
+            <td style={{ ...small, padding: "7px 0", verticalAlign: "top" }}>
               <Link href={s.url} style={{ color: color.ink, textDecoration: "underline" }}>{s.title}</Link>
               <br />
               {s.publisher}
-            </Column>
-          </Row>
-        ))}
+            </td>
+          </tr>
+        ))}</Rows>
       </Section>
     </Card>
   );

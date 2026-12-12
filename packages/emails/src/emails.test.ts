@@ -236,7 +236,10 @@ test("amber marks only suits filed in the last 12 months", async () => {
   assert.ok(!(await html()).includes(color.recentTint));
 });
 
-test("Gmail shows the whole email: five suits with every issue stay under its 102 KB limit", async () => {
-  const input = withSuits("vi", ...Array.from({ length: 5 }, (_, i) => ({ id: `placeholder-${i}`, issues: [...ISSUE_CATEGORIES] })));
-  assert.ok(Buffer.byteLength((await renderAlertEmail(input)).html) < 90_000);
+test("Gmail shows the whole email: 8 suits, the weekly limit, stay under its 102 KB limit", async () => {
+  const sources = [1, 2, 3].map((n) => ({ title: `[${"title ".repeat(10)}]`, url: `https://placeholder.invalid/${n}${"x".repeat(110)}`, publisher: "[publisher]" }));
+  const suits = Array.from({ length: 8 }, (_, i) => ({ id: `placeholder-${i}`, sources, issues: ISSUE_CATEGORIES.slice(0, 4) }));
+  const input: AlertEmailInput = { ...withSuits("vi", ...suits), kind: "weekly" };
+  for (const item of input.items) item.applicability.checks = [0, 1, 2].map((source_index) => ({ text: `[${"kiểm tra ".repeat(12)}]`, source_index }));
+  assert.ok(Buffer.byteLength((await renderAlertEmail(input, { dashboardUrl: "https://placeholder.invalid/dashboard" })).html) < 102_000);
 });

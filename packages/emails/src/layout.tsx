@@ -12,9 +12,9 @@ export const color = {
   recent: "#F5A524", recentText: "#8A5300", recentTint: "#FDEDD4",
   fill: "#F1EEEA", hairline: "#E3E1DF",
 };
-// Short and unquoted on purpose: it repeats on every element, and Gmail cuts an email off at 102 KB.
+// Set once on the container and inherited: repeating it everywhere pushes a long email past Gmail's 102 KB.
 const font = "-apple-system, Segoe UI, system-ui, sans-serif";
-export const text = { color: color.ink, fontFamily: font, fontSize: "17px", lineHeight: "1.55", margin: 0 };
+export const text = { color: color.ink, fontSize: "17px", lineHeight: "1.55", margin: 0 };
 export const small = { ...text, color: color.muted, fontSize: "15px", lineHeight: "1.5" };
 export const lede = { ...text, color: color.soft, fontSize: "20px", lineHeight: "1.5" };
 export const title = { ...text, fontSize: "28px", lineHeight: "1.2", fontWeight: 400, letterSpacing: "-0.01em" };
@@ -30,6 +30,10 @@ const OUTLOOK = {
 };
 const OutlookOnly = ({ name }: { name: keyof typeof OUTLOOK }) => <i className={name} />;
 export const outlookOnly = (html: string) => `<!--[if mso]>${html}<![endif]-->`;
+
+/** Drops what React Email repeats and no email app needs, so a weekly email of 8 items stays under Gmail's 102 KB. */
+export const trim = (html: string) =>
+  html.replace(/;margin-(top|right|bottom|left):0(?=[;"])|text-decoration-line:none;| data-id="__react-email-column"|<!-- -->|(?<=<tr) style="width:100%"|<\/?tbody>/g, "");
 
 export function addOutlook(html: string): string {
   // Without this, Outlook for Windows can fall back to Times New Roman.
@@ -83,7 +87,7 @@ export function Layout({ locale, preview, heading, intro, businessName, dashboar
         <OutlookOnly name="mso-start" />
         {/* Gmail drops the html tag, so the language is repeated here. Korean breaks lines between words, not inside them.
             A name or address too long for the screen breaks anywhere, so it can't push the email wider than a phone. */}
-        <Container lang={locale} style={{ maxWidth: "600px", margin: "0 auto", wordBreak: locale === "ko" ? "keep-all" : "normal", overflowWrap: "anywhere" }}>
+        <Container lang={locale} style={{ maxWidth: "600px", margin: "0 auto", fontFamily: font, wordBreak: locale === "ko" ? "keep-all" : "normal", overflowWrap: "anywhere" }}>
           <Section style={{ padding: "0 12px 16px" }}>
             <Text style={{ ...text, fontSize: "22px", fontWeight: 600, letterSpacing: "-0.02em" }}>{BRAND.name}</Text>
             <Heading as="h1" className="hero" style={{ ...title, fontSize: "44px", lineHeight: "1.1", margin: "40px 0 16px" }}>
