@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clear Day page scan</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#1F2933}
+.ring{position:relative;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(31,41,51,.1)}
+.ring::before,.ring::after{content:"";position:absolute;inset:0;border-radius:50%;padding:2px;background:conic-gradient(from 0deg,transparent 0 58%,rgba(255,45,35,.6) 66%,#f5a524 71%,#ffd08a 79%,rgba(45,90,255,.55) 84%,transparent 90%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 6.5s linear infinite}
+.ring::after{filter:blur(5px);opacity:.7;background:conic-gradient(from 0deg,transparent 0 60%,rgba(255,170,95,.95) 74%,transparent 88%)}
+.hl{font:inherit;color:inherit;border:0;padding:0 3px;margin:0 -1px;cursor:pointer;border-radius:4px;transition:box-shadow .2s,background .2s}
+.rise{animation:rise .36s cubic-bezier(.2,.6,.2,1) both}
+.drop{animation:drop .42s cubic-bezier(.34,1.3,.64,1) both;transform-origin:50% 0}
+.gbtn{transition:transform .35s cubic-bezier(.34,1.6,.64,1)}.gbtn:hover{transform:scale(1.03)}.gbtn:active{transform:scale(.96,.92);transition-duration:.12s}
+button:focus-visible,a:focus-visible{outline:3px solid #F5A524;outline-offset:3px}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes rise{from{opacity:0;transform:translateY(10px)}}@keyframes drop{from{opacity:0;transform:translateY(-8px) scaleY(.85)}}
+@media (prefers-reduced-motion:reduce){.ring::before,.ring::after{animation:none}.rise,.drop{animation:none}}
+</style>
+</helmet>
+<div style="width:1440px;height:1120px;box-sizing:border-box;padding:56px;background:#F3EEE6;color:#1F2933;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Helvetica Neue','Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;display:flex;gap:32px">
+
+  <div style="position:relative;width:900px;height:1008px;flex:none;border-radius:28px;overflow:hidden;background:#fff;box-shadow:0 10px 40px rgba(60,40,20,.1)">
+    <div style="position:absolute;top:14px;left:14px;right:14px;z-index:2;border-radius:24px;background:rgba(255,251,245,.88);backdrop-filter:blur(24px) saturate(1.7);-webkit-backdrop-filter:blur(24px) saturate(1.7);box-shadow:inset 0 1px 0 #fff,0 10px 30px rgba(48,30,10,.18);overflow:hidden">
+      <button type="button" onClick="{{toggleBanner}}" aria-expanded="{{bannerOpen}}" style="width:100%;display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 18px;border:0;background:transparent;color:#1F2933;font:inherit;text-align:left;cursor:pointer">
+        <span class="ring" style="width:30px;height:30px;flex:none" aria-hidden="true"></span>
+        <span style="flex:1;font-size:19px;line-height:1.4">Scout checked 6 claims on this page: <b style="font-weight:600;color:#B8400D">3 not supported</b>, <b style="font-weight:600;color:#8A5300">1 misleading</b></span>
+        <span style="font-size:16px;font-weight:500;color:#46515B">{{bannerCta}}</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#46515B" stroke-width="2.2" style="transform:rotate({{chev}}deg);transition:transform .35s cubic-bezier(.34,1.4,.64,1)" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+      </button>
+      <sc-if value="{{bannerOpen}}" hint-placeholder-val="{{ false }}">
+        <div class="drop" style="display:flex;flex-direction:column;gap:6px;padding:0 14px 14px">
+          <sc-for list="{{claims}}" as="c" hint-placeholder-count="4">
+            <button type="button" onClick="{{c.pick}}" style="display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 12px;border-radius:16px;border:0;background:rgba(255,255,255,.7);color:#1F2933;font:inherit;font-size:17px;text-align:left;cursor:pointer"><span style="width:10px;height:10px;border-radius:50%;flex:none;background:{{c.dot}}"></span><span style="flex:1">"{{c.quote}}"</span><b style="font-weight:600;font-size:15px;color:{{c.ink}}">{{c.verdict}}</b></button>
+          </sc-for>
+        </div>
+      </sc-if>
+    </div>
+
+    <div style="padding:98px 56px 40px;font-family:Georgia,'Times New Roman',serif;color:#1a1a1a;display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #b3261e;padding-bottom:10px;font-family:Helvetica,Arial,sans-serif"><b style="font-size:24px;letter-spacing:.02em">HEALTH DAILY REPORT</b><span style="font-size:13px;color:#666">Wellness · Brain Health</span></div>
+      <h2 style="margin:0;font-size:34px;line-height:1.15;font-weight:700">Neurologist reveals 8-second morning ritual that <button type="button" class="hl" onClick="{{p1}}" style="background:rgba(217,72,15,.16);box-shadow:{{s1}}">reverses memory loss</button></h2>
+      <div style="display:flex;align-items:center;gap:12px;font-family:Helvetica,Arial,sans-serif;font-size:15px;color:#444;flex-wrap:wrap">
+        <span style="width:44px;height:44px;border-radius:50%;background:#c7d0da"></span>
+        <span>By <button type="button" class="hl" onClick="{{p4}}" style="font-weight:700;background:transparent;border-bottom:2px dashed #F5A524;border-radius:0;box-shadow:{{s4}}">Dr. Mark Hensley</button>, Neurologist, formerly of Johns Hopkins</span>
+        <button type="button" onClick="{{p4}}" style="display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 8px;border-radius:999px;border:0;background:rgba(255,251,245,.95);box-shadow:0 2px 10px rgba(60,40,20,.18);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;font-size:15px;font-weight:500;color:#8A5300;cursor:pointer"><span class="ring" style="width:18px;height:18px" aria-hidden="true"></span>No license found</button>
+      </div>
+      <sc-if value="{{showPerson}}" hint-placeholder-val="{{ false }}">
+        <div class="drop" style="font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;border-radius:22px;padding:18px 20px;background:#FFFBF5;box-shadow:0 10px 30px rgba(60,40,20,.16);display:flex;flex-direction:column;gap:10px;color:#1F2933">
+          <span style="font-size:15px;font-weight:600;color:#8A5300">Person check · Dr. Mark Hensley</span>
+          <span style="font-size:18px;line-height:1.5">We couldn't find a medical license for this person. Here's what we checked:</span>
+          <span style="display:flex;flex-wrap:wrap;gap:8px;font-size:15px;font-weight:500"><span style="padding:6px 12px;border-radius:999px;background:rgba(31,41,51,.06)">NPI Registry: no match</span><span style="padding:6px 12px;border-radius:999px;background:rgba(31,41,51,.06)">State medical boards: no match</span><span style="padding:6px 12px;border-radius:999px;background:rgba(31,41,51,.06)">Johns Hopkins doctor directory: not listed</span><span style="padding:6px 12px;border-radius:999px;background:rgba(31,41,51,.06)">Photo: from a stock photo site</span></span>
+        </div>
+      </sc-if>
+      <p style="margin:0;font-size:19px;line-height:1.6">"I've seen it hundreds of times," says Dr. Hensley. "Patients who take this formula every morning remember names, dates and faces again." The secret blend is <button type="button" class="hl" onClick="{{p2}}" style="background:transparent;border-bottom:2px solid #F5A524;border-radius:0;box-shadow:{{s2}}">FDA approved</button> and made in the USA.</p>
+      <sc-if value="{{showA}}" hint-placeholder-val="{{ false }}">
+        <div class="drop" style="font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;border-radius:22px;padding:18px 20px;background:#FFFBF5;box-shadow:0 10px 30px rgba(60,40,20,.16);display:flex;flex-direction:column;gap:10px;color:#1F2933">
+          <span style="font-size:15px;font-weight:600;color:{{panel.ink}}">{{panel.verdict}}</span>
+          <span style="font-size:19px;line-height:1.55">{{panel.text}}</span>
+          <a href="{{panel.url}}" target="_blank" rel="noopener" style="align-self:flex-start;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(60,40,20,.14);text-decoration:none;font-size:16px;font-weight:500">{{panel.source}}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+        </div>
+      </sc-if>
+      <div style="border-left:4px solid #ddd;padding:6px 18px;font-size:18px;line-height:1.6;font-style:italic;color:#333">"My memory <button type="button" class="hl" onClick="{{p3}}" style="font-style:italic;background:transparent;border-bottom:2px solid #F5A524;border-radius:0;box-shadow:{{s3}}">improved 87% in 3 weeks</button>. My grandkids noticed!" <span style="font-style:normal;font-family:Helvetica,Arial,sans-serif;font-size:14px;color:#666">Barbara T., 71, Ohio</span></div>
+      <sc-if value="{{showB}}" hint-placeholder-val="{{ false }}">
+        <div class="drop" style="font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;border-radius:22px;padding:18px 20px;background:#FFFBF5;box-shadow:0 10px 30px rgba(60,40,20,.16);display:flex;flex-direction:column;gap:10px;color:#1F2933">
+          <span style="font-size:15px;font-weight:600;color:{{panel.ink}}">{{panel.verdict}}</span>
+          <span style="font-size:19px;line-height:1.55">{{panel.text}}</span>
+          <a href="{{panel.url}}" target="_blank" rel="noopener" style="align-self:flex-start;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(60,40,20,.14);text-decoration:none;font-size:16px;font-weight:500">{{panel.source}}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+        </div>
+      </sc-if>
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-family:Helvetica,Arial,sans-serif">
+        <span style="background:#b3261e;color:#fff;font-weight:700;padding:10px 16px;border-radius:6px;font-size:18px">Offer ends in {{clock}}</span>
+        <span style="font-size:16px;font-weight:700;color:#b3261e">Only 7 bottles left!</span>
+        <span style="background:#e67e22;color:#fff;font-weight:800;padding:12px 24px;border-radius:6px">RUSH MY ORDER</span>
+      </div>
+      <div class="rise" style="align-self:flex-start;display:flex;align-items:flex-start;gap:12px;max-width:620px;padding:14px 18px;border-radius:20px;background:#FFFBF5;box-shadow:0 8px 24px rgba(60,40,20,.14);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;color:#1F2933"><span class="ring" style="width:22px;height:22px;flex:none;margin-top:2px" aria-hidden="true"></span><span style="font-size:17px;line-height:1.5">This countdown starts over every time you reload the page, and "only 7 left" never changes. Both are ways to rush you. There's no need to hurry.</span></div>
+    </div>
+  </div>
+
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:20px">
+    <p style="margin:0;font-size:14px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#5B6670">Board 3 · Page scan</p>
+    <h1 style="margin:0;font-weight:400;font-size:36px;line-height:1.15">Tap any highlight</h1>
+    <p style="margin:0;font-size:18px;line-height:1.6;color:#46515B">Or open the banner at the top and pick a claim. Tap the "No license found" chip for the person check.</p>
+    <div style="border-top:1px solid #e2d9cc;padding-top:18px;display:flex;flex-direction:column;gap:12px;font-size:16px;line-height:1.5;color:#2D3842">
+      <span><b style="font-weight:600">Orange fill</b> · Contradicted by trusted sources</span>
+      <span><b style="font-weight:600">Amber underline</b> · Not supported or misleading</span>
+      <span><b style="font-weight:600">No mark</b> · Fine or can't be checked. Don't clutter the page.</span>
+      <span><b style="font-weight:600">Banner</b> · A glass accordion pinned to the top; the chevron flips on a spring</span>
+      <span><b style="font-weight:600">Panels</b> · Drop open under the line they explain, in Scout's type, so they read as Scout and not the site</span>
+      <span><b style="font-weight:600">Pressure note</b> · A calm sentence next to the timer, never a warning sign</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1120}}'>
+class Component extends DCLogic {
+componentDidMount() { this.iv = setInterval(() => this.setState({ tick: ((this.state && this.state.tick) || 0) + 1 }), 1000); }
+componentWillUnmount() { clearInterval(this.iv); }
+renderVals() {
+  const s = Object.assign({ sel: 1, banner: false, tick: 0 }, this.state || {});
+  const C = {
+    1: { quote: 'reverses memory loss', verdict: 'Contradicted', ink: '#B8400D', dot: '#D9480F', text: 'No pill or supplement has been shown to reverse memory loss. The National Institute on Aging says there is no proven product for this.', source: 'National Institute on Aging', url: 'https://www.nia.nih.gov/' },
+    2: { quote: 'FDA approved', verdict: 'Not supported', ink: '#B8400D', dot: '#D9480F', text: "The FDA doesn't approve supplements before they're sold. We found no FDA approval for this product.", source: 'FDA.gov · Dietary supplements', url: 'https://www.fda.gov/food/dietary-supplements' },
+    3: { quote: 'improved 87% in 3 weeks', verdict: 'Not supported', ink: '#B8400D', dot: '#D9480F', text: "We couldn't find any study behind this number. It only appears in a customer quote on this page.", source: 'PubMed search', url: 'https://pubmed.ncbi.nlm.nih.gov/' },
+    4: { quote: 'formerly of Johns Hopkins', verdict: 'Misleading', ink: '#8A5300', dot: '#F5A524' }
+  };
+  const ring = (n) => s.sel === n ? '0 0 0 3px rgba(245,165,36,.55)' : 'none';
+  const pick = (n) => () => this.setState({ sel: s.sel === n ? 0 : n });
+  const left = Math.max(0, 899 - s.tick); const mm = String(Math.floor(left / 60)).padStart(2, '0'); const ss = String(left % 60).padStart(2, '0');
+  return {
+    bannerOpen: s.banner, bannerCta: s.banner ? 'Hide' : 'Show me', chev: s.banner ? 180 : 0,
+    toggleBanner: () => this.setState({ banner: !s.banner }),
+    claims: [1, 2, 3, 4].map(n => Object.assign({}, C[n], { pick: () => this.setState({ sel: n }) })),
+    p1: pick(1), p2: pick(2), p3: pick(3), p4: pick(4), s1: ring(1), s2: ring(2), s3: ring(3), s4: ring(4),
+    showA: s.sel === 1 || s.sel === 2, showB: s.sel === 3, showPerson: s.sel === 4,
+    panel: C[s.sel] && s.sel !== 4 ? C[s.sel] : C[1],
+    clock: '00:' + mm + ':' + ss
+  };
+}
+}
+</script>
+</body>
+</html>
