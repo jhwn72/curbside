@@ -9,7 +9,7 @@ import onboarding from "../src/onboarding/routes.js";
 import { tempDir } from "./helpers.js";
 import { insertBusiness, profile } from "./matching-fixtures.js";
 
-const SECRET = "test-secret-for-vercel-wrapper";
+const SECRET = "test-secret-for-the-vercel-wrapper-0123456789";
 let saved: string | undefined;
 beforeAll(() => {
   saved = process.env.SESSION_SECRET;
