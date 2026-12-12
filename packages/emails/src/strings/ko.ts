@@ -81,6 +81,7 @@ export const ko: Strings = {
   outcome: (status, amount) => `결과: ${OUTCOME[status]}${amount ? `, ${amount}` : ""}.`,
   outcomeUnknown: "결과 보고 없음.",
   effectiveDate: (date) => `시행일: ${date}`,
+  plannedDate: (date) => `시행 예정일: ${date}`,
   sources: () => "출처: ",
   appliesToYou: "사장님 사업장과 어떤 관련이 있나요",
   whatToCheck: "확인해 보실 점",

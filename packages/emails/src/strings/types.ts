@@ -59,6 +59,8 @@ export type Strings = {
   outcome(status: OutcomeStatus, amount?: string): string;
   outcomeUnknown: string;
   effectiveDate(date: string): string;
+  /** For proposed rules, which have no effective date yet. */
+  plannedDate: (date: string) => string;
   /** Goes right before the linked sources. */
   sources(count: number): string;
   appliesToYou: string;

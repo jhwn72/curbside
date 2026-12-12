@@ -154,3 +154,14 @@ test("banned phrases are caught in every language, and innocent look-alikes pass
   for (const text of banned) assert.match(problemsWith(text).join(), /contains/, text);
   for (const text of fine) assert.deepEqual(problemsWith(text), [], text);
 });
+
+test("a proposed rule never claims an effective date", async () => {
+  const input = placeholderInput("weekly");
+  const items = input.items.flatMap((i) =>
+    i.kind === "rule" ? [{ ...i, record: { ...i.record, status: "proposed" as const, effective_date: "2030-01-02" } }] : [],
+  );
+  assert.ok(items.length);
+  const { text } = await renderAlertEmail({ ...input, items });
+  assert.match(text, /Planned to take effect: /);
+  assert.doesNotMatch(text, /^Effective/m);
+});

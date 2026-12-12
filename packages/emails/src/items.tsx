@@ -57,7 +57,7 @@ function Rule({ record, t }: { record: RuleChange; t: Strings }) {
       <Text style={{ ...small, color: color.teal, fontWeight: 700, margin: "0 0 4px" }}>{t.ruleStatus[record.status]}</Text>
       <Heading as="h2" lang="en" style={{ ...text, fontSize: "20px", fontWeight: 700, margin: "0 0 8px" }}>{record.title}</Heading>
       <Text lang="en" style={text}>{record.summary_plain}</Text>
-      {date && <Text style={small}>{t.effectiveDate(date.text)}</Text>}
+      {date && <Text style={small}>{record.status === "proposed" ? t.plannedDate(date.text) : t.effectiveDate(date.text)}</Text>}
     </>
   );
 }
@@ -75,8 +75,7 @@ export function Item({ item, profile, locale }: { item: AlertItem; profile: Busi
       </Section>
       <Text style={label}>{t.whatToCheck}</Text>
       {applicability.checks.map((check, i) => {
-        // Read as a 0-based index into record.sources. Waiting on John to confirm; the link
-        // always shows that source's own title, and an out-of-range index shows no link.
+        // Counts from 0 into record.sources. An index that leads nowhere shows no link.
         const source = record.sources[check.source_index];
         return (
           <Text key={i} style={{ ...text, margin: "0 0 10px" }}>

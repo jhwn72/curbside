@@ -80,6 +80,7 @@ export const zhHant: Strings = {
   outcome: (status, amount) => `結果：${OUTCOME[status]}${amount ? `，${amount}` : ""}。`,
   outcomeUnknown: "未報告結果。",
   effectiveDate: (date) => `生效日期：${date}`,
+  plannedDate: (date) => `預計生效日期：${date}`,
   sources: () => "來源：",
   appliesToYou: "這與您有什麼關係",
   whatToCheck: "可以檢查的事項",

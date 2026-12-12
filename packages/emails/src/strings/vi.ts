@@ -90,6 +90,7 @@ export const vi: Strings = {
   outcome: (status, amount) => `Kết quả: ${OUTCOME[status]}${amount ? `, ${amount}` : ""}.`,
   outcomeUnknown: "Chưa có thông tin kết quả.",
   effectiveDate: (date) => `Ngày có hiệu lực: ${date}`,
+  plannedDate: (date) => `Ngày dự kiến có hiệu lực: ${date}`,
   sources: () => "Nguồn: ",
   appliesToYou: "Điều này liên quan đến quý vị như thế nào",
   whatToCheck: "Những điều cần kiểm tra",

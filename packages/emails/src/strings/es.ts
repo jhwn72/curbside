@@ -87,6 +87,7 @@ export const es: Strings = {
   outcome: (status, amount) => `Resultado: ${OUTCOME[status]}${amount ? `, ${amount}` : ""}.`,
   outcomeUnknown: "Resultado no reportado.",
   effectiveDate: (date) => `Fecha de entrada en vigor: ${date}`,
+  plannedDate: (date) => `Fecha prevista de entrada en vigor: ${date}`,
   sources: (count) => (count === 1 ? "Fuente: " : "Fuentes: "),
   appliesToYou: "Qué tiene que ver esto con usted",
   whatToCheck: "Qué revisar",
