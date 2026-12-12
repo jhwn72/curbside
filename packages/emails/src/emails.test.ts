@@ -100,11 +100,11 @@ test("subjects count suits and name a city only when they share it", async () =>
   const set = (r: typeof here | typeof there) => ({ ...r, issues: [...r.issues] });
   const expected = {
     en: ["A restaurant in [city A] was sued over parking and restrooms", "2 restaurants in [city A] were sued over parking and restrooms", "2 restaurants in Orange County were sued over parking and restrooms"],
-    es: ["Demandaron a un restaurante en [city A] por problemas de estacionamiento y baños", "Demandaron a 2 restaurantes en [city A] por problemas de estacionamiento y baños", "Demandaron a 2 restaurantes en el Condado de Orange por problemas de estacionamiento y baños"],
-    vi: ["Một nhà hàng ở [city A] bị kiện về chỗ đậu xe và nhà vệ sinh", "2 nhà hàng ở [city A] bị kiện về chỗ đậu xe và nhà vệ sinh", "2 nhà hàng ở Quận Cam bị kiện về chỗ đậu xe và nhà vệ sinh"],
+    es: ["Demandaron a un restaurante en [city A] por accesibilidad (estacionamiento y baños)", "Demandaron a 2 restaurantes en [city A] por accesibilidad (estacionamiento y baños)", "Demandaron a 2 restaurantes en el Condado de Orange por accesibilidad (estacionamiento y baños)"],
+    vi: ["Một nhà hàng ở [city A] bị kiện liên quan đến chỗ đậu xe và nhà vệ sinh", "2 nhà hàng ở [city A] bị kiện liên quan đến chỗ đậu xe và nhà vệ sinh", "2 nhà hàng ở Quận Cam bị kiện liên quan đến chỗ đậu xe và nhà vệ sinh"],
     ko: ["[city A]의 식당 1곳에 대해 주차장 및 화장실 문제로 소송이 제기됐어요", "[city A]의 식당 2곳에 대해 주차장 및 화장실 문제로 소송이 제기됐어요", "오렌지카운티의 식당 2곳에 대해 주차장 및 화장실 문제로 소송이 제기됐어요"],
     "zh-Hans": ["[city A] 一家餐厅因停车位和洗手间问题被起诉", "[city A] 有 2 家餐厅因停车位和洗手间问题被起诉", "橙县有 2 家餐厅因停车位和洗手间问题被起诉"],
-    "zh-Hant": ["[city A] 一家餐廳因停車位和洗手間問題被起訴", "[city A] 有 2 家餐廳因停車位和洗手間問題被起訴", "橙縣有 2 家餐廳因停車位和洗手間問題被起訴"],
+    "zh-Hant": ["[city A] 一家餐廳因停車位和洗手間問題被提告", "[city A] 有 2 家餐廳因停車位和洗手間問題被提告", "橙縣有 2 家餐廳因停車位和洗手間問題被提告"],
   };
   for (const locale of LOCALES) {
     assert.equal(await subject(withSuits(locale, set(here))), expected[locale][0]);
@@ -116,8 +116,8 @@ test("subjects count suits and name a city only when they share it", async () =>
 test("rule updates are counted in the singular and plural", async () => {
   assert.match(await subject(inLanguage("instant", "en")), /plus 1 rule update$/);
   assert.match(await subject(inLanguage("weekly", "en")), /plus 2 rule updates$/);
-  assert.match(await subject(inLanguage("instant", "es")), /1 cambio de reglas$/);
-  assert.match(await subject(inLanguage("weekly", "es")), /2 cambios de reglas$/);
+  assert.match(await subject(inLanguage("instant", "es")), /1 novedad sobre reglas$/);
+  assert.match(await subject(inLanguage("weekly", "es")), /2 novedades sobre reglas$/);
 });
 
 test("a date the source gives only as a month doesn't gain a made-up day", async () => {
