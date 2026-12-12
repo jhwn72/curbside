@@ -4,8 +4,9 @@ export {
   BUSINESS_TYPES, ISSUE_CATEGORIES, LawsuitRecordSchema, MIN_RECORD_CONFIDENCE,
 } from "@curbside/shared";
 
-export type SourceId = "courtlistener" | "tavily_news" | "tavily_tracking" | "ccda";
-export const SOURCE_IDS: SourceId[] = ["courtlistener", "tavily_news", "tavily_tracking", "ccda"];
+export type SourceId = "courtlistener" | "tavily_dockets" | "tavily_news" | "tavily_tracking" | "ccda";
+// tavily_dockets runs right after courtlistener so it can resolve dockets CourtListener parked.
+export const SOURCE_IDS: SourceId[] = ["courtlistener", "tavily_dockets", "tavily_news", "tavily_tracking", "ccda"];
 
 /** One document a source adapter found. Every URL here came from the provider, never a model. */
 export type SourceDoc = {
@@ -18,8 +19,9 @@ export type SourceDoc = {
 
 /** Structured docket facts that came from CourtListener itself (trusted over model output). */
 export type DocketFacts = {
-  docket_id: number;
-  court: string;             // "C.D. Cal."
+  /** CourtListener docket id; absent for dockets found on other sites. */
+  docket_id?: number;
+  court: string;             // "C.D. Cal." or "Orange County Superior Court"
   case_number: string;       // "8:25-cv-01287"
   case_name: string;
   filed_date?: string;       // ISO date
@@ -59,6 +61,8 @@ export type SourceCursor = {
   last_run?: string;         // ISO timestamp
   swept_from?: string;       // earliest date a completed sweep covered (CourtListener)
   seen_keys: string[];       // items already processed (bounded)
+  /** Tavily adapters: query key -> ISO date it last ran, so reruns spend credits on queries not run lately. */
+  query_log?: Record<string, string>;
   pending?: Record<string, PendingDocket>;
 };
 
@@ -70,4 +74,6 @@ export type PendingDocket = {
   docket_url?: string;
   /** When the defendant lookup last ran for this docket (it is not retried for 30 days). */
   locate_attempted?: string;
+  /** Site the docket page is on, when it is not CourtListener (tavily_dockets). */
+  publisher?: string;
 };

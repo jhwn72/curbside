@@ -98,7 +98,7 @@ const MatchSchema = z.object({
 });
 export type Match = z.infer<typeof MatchSchema>;
 
-const MATCH_SYSTEM = `You match a federal court docket to a public business listing. Source 1 is the docket from CourtListener (a disability-access lawsuit filed in the Santa Ana division of the Central District of California). Sources 2 and up are web search results.
+const MATCH_SYSTEM = `You match a court docket to a public business listing. Source 1 is the docket of a disability-access lawsuit filed in the Santa Ana division of the Central District of California or in Orange County Superior Court. Sources 2 and up are web search results.
 Decide whether one result is clearly a listing for one of the sued businesses: the business's own website, or a directory listing (Yelp, Google, TripAdvisor, Yellow Pages, a chain's store locator) for that business at a specific place.
 Rules:
 - The listing must name the business with the same distinctive words as a defendant in source 1 (a trade name matching the legal name without "Inc"/"LLC" is fine). A similar but different name is not a match.
@@ -118,7 +118,7 @@ export function isLocated(r: LocateResult): r is { draft: Draft } {
  * Looks up one docket's defendant and returns a draft record, or the reason it was dropped.
  * Costs one Tavily basic search (1 credit) and one Claude call, both cached by the provider runtime.
  */
-export async function locateDocket(search: WebSearch, llm: LlmClient, facts: DocketFacts, docketUrl: string): Promise<LocateResult> {
+export async function locateDocket(search: WebSearch, llm: LlmClient, facts: DocketFacts, docketUrl: string, publisher?: string): Promise<LocateResult> {
   const first = facts.defendants[0];
   const query = lookupQuery(facts);
   if (!query) return { business: first, reason: "only individuals named as defendants" };
@@ -134,7 +134,7 @@ export async function locateDocket(search: WebSearch, llm: LlmClient, facts: Doc
     .map((h) => ({ url: h.url, title: h.title, publisher: publisherFor(h.url), text: `${h.title}\n${(h.rawContent ?? h.content).slice(0, 6_000)}` }));
   if (listings.length === 0) return { business: first, reason: "no listing names the defendant" };
 
-  const docs: SourceDoc[] = [docketDoc(facts, docketUrl), ...listings];
+  const docs: SourceDoc[] = [docketDoc(facts, docketUrl, publisher), ...listings];
   const m = await llm.structured({
     model: MODELS.extract,
     system: MATCH_SYSTEM,

@@ -51,6 +51,17 @@ Ran ~25 real searches (`tvly search`, `topic=news` and `general`, `start_date=20
 - Use `include_raw_content: "markdown"` on search so extraction rarely needs a separate `extract` call.
 - Avoid `web.archive.org` copies of paywalled articles as sources (seen for the LA Times piece); prefer the publisher URL. The adapter drops archive and social (facebook/instagram/youtube) URLs as sources.
 
+### Why news and tracking returned "nothing new" (fixed 2026-12-12)
+
+Replaying the cached 24-month backfill showed no cache-key bug. The query list was static and every result URL lands in `seen_keys`, so every rerun got the same pages back and dropped them all as already seen (news: 159 hits = 53 social/video hosts, 72 already seen, 34 without access terms, 0 new). Now:
+
+- News queries run over 3-month slices of the window (`timeSlices`), so a backfill asks for each period separately and Tavily returns different articles per slice.
+- Each query is logged in the cursor (`query_log`) and deferred for 30 days after it runs (`pickQueries`); only the current news slice always reruns. A capped run (`RADAR_TAVILY_QUERY_MAX`, default 30) walks the rest of the list on later runs.
+- Per-city queries are grouped 5 cities per query, plus Korean, Spanish and Vietnamese queries; social and video hosts are excluded at search time (`excludeDomains`) instead of being dropped after the credit is spent.
+- The run report prints a funnel per source: queries run and deferred, hits, already seen, duplicate, unusable host, no access terms, kept.
+
+First run after the fix (copy of the live DB): news 30 queries (7 deferred), 228 hits, 126 new candidates; tracking 50 hits, 7 new. Triage kept 0: the new pages were real ADA stories outside Orange County (New York, Kentucky, DOJ settlements). Orange County news coverage of individual suits is genuinely thin; the adapters now reach new pages and say why each is dropped.
+
 ## 3. Tavily on tracking sites and firm blogs
 
 - `include_domains`: `adatitleiii.com` (Seyfarth Shaw ADA Title III blog: annual and mid-year federal filing counts, e.g. 8,667 federal Title III suits in 2025, California consistently a top state), `jdsupra.com` (mirrors defense-firm newsletters), `courthousenews.com`, `dailyjournal.com`, `natlawreview.com`, `law360.com` (paywalled, snippets only), plus OC/SoCal defense-firm blogs that name active filers and cases: `nklegal.com`, `scottwu.com`, `skylinebusinesslaw.com`, `feherlawfirm.com`, `karlinlaw.com`, `ada.jeffer.com`.
@@ -69,7 +80,7 @@ Pages on dgs.ca.gov extract cleanly as markdown tables (`tvly extract` checked):
 
 ## 5. State court
 
-OC Superior Court has no free bulk API and its portal terms don't allow scraping. Not touched. State suits enter only when a news or tracking source names them (CCDA's numbers show ~3/4 of construction-related complaints are filed in state court, so federal dockets undercount; the UI should say so).
+OC Superior Court has no free bulk API and its portal terms don't allow scraping. Not touched. Trellis (trellis.law) lists OC Superior Court Unruh filings, but its terms prohibit any programmatic or automated use, so it is not used either (section 8). State suits enter only when a news or tracking source names them (CCDA's numbers show ~3/4 of construction-related complaints are filed in state court, so federal dockets undercount; the UI should say so).
 
 ## 6. What this means for data volume
 
@@ -80,7 +91,7 @@ Honest expectation for a first backfill: CourtListener will find many `8:` NOS-4
 ```bash
 pnpm backfill --months 24                                   # from the repo root
 pnpm --filter @curbside/api radar refresh --months 1        # what the 6-hour job runs
-pnpm --filter @curbside/api radar refresh --sources ccda    # one source
+pnpm --filter @curbside/api radar refresh --sources ccda    # one source (courtlistener, tavily_dockets, tavily_news, tavily_tracking, ccda)
 pnpm --filter @curbside/api radar refresh --collect-only    # adapters only, no Claude, nothing saved
 pnpm --filter @curbside/api test                            # radar tests: apps/api/test/radar.test.ts
 ```
@@ -91,3 +102,30 @@ Live-checked on 2026-12-12 without API keys (via `RADAR_SEARCH=tvly-cli`):
 - CCDA: 116 context stats parsed from dgs.ca.gov (top-ten violation tables and complaint counts).
 - Tavily news + tracking, `--collect-only`, 24 months: 126 candidates from 47 queries before the keyword prefilter; most are not OC accessibility suits (In-N-Out verdict coverage, employment suits, LA County stories), which is what the Haiku triage step is for.
 - CourtListener: request shapes unit-tested; live calls return 401 until `COURTLISTENER_TOKEN` is set.
+
+## 8. Tavily docket discovery (`tavily_dockets`, 2026-12-12)
+
+Goal: find ADA and Unruh filings against OC businesses on public court-record pages, so the map does not depend on CourtListener's hourly API budget alone. Terms and robots.txt were checked for each candidate site in the browser on 2026-12-12:
+
+| Site | Terms / robots.txt | Used |
+|---|---|---|
+| storage.courtlistener.com (RECAP complaint PDFs, `gov.uscourts.cacd.*`) | No robots.txt; Free Law Project terms allow automated access within its limits | Yes, through Tavily search and extract only |
+| www.courtlistener.com HTML pages | robots.txt: `User-agent: *` `Disallow: /` (AI and search agents too), asks crawlers to use the REST API | No. CourtListener data comes through its API (`courtlistener.ts`) |
+| pacermonitor.com | robots.txt allows `/public/case/`, but terms section 5: no "program, spider or bot" to gather information | No |
+| trellis.law (OC Superior Court filings) | Terms: "Use of the Online Services via mechanical, programmatic, robotic, scripted or any other automated means is strictly prohibited" | No |
+| unicourt.com | robots.txt disallows `/case/` | No |
+| dockets.justia.com | Cloudflare challenge, robots.txt unreadable, extract fails | No |
+
+The blocked hosts are in `BLOCKED_HOSTS` (`sources.ts`), so neither news, tracking nor dockets read them, and the defendant lookup already excludes them as listings.
+
+How it works (`dockets.ts`): queries restricted to `storage.courtlistener.com` (seeded with plaintiffs and firms already on records, plus case-number years, city groups and business kinds, rotated with `pickQueries`), short results extracted in full, cheap screens (access terms, an `8:` Santa Ana case number), then one Haiku call per file that quotes the page. Code checks every quote: court, Santa Ana case number, filing date inside the window, ADA or Unruh claim, a business defendant. A complaint that states where the business is (in OC) becomes a record directly; otherwise the case is parked for the defendant lookup like a CourtListener docket. A case already on the map only gains the file as a source (same file under another URL is not added twice), and a parked CourtListener docket with the same case number is taken over.
+
+Result on a copy of the live DB (24 months, 33 queries): 330 hits, 236 duplicates (Tavily's index of RECAP files is small, so queries keep returning the same files), 57 unusable URLs, 27 other courts, 5 files read: 1 new record (El Tapatio Dos Mexicanos Grill, Santa Ana, 8:25-cv-02181), 1 source added to an existing record (Mygalley), 3 rejected (1 outside the window, 1 no ADA/Unruh claim, 1 model output cut off, since fixed). Cost: 33 Tavily credits, about $0.01 of Claude. Expect a handful of records per month at most; OC Superior Court (Unruh) suits still have no permitted free source.
+
+An earlier version of this adapter read PacerMonitor, Trellis and CourtListener HTML pages and found 6 more real OC cases (Mariscos Las Gueritas, Hotel Laguna, Fujiwa Group USA, Noble Ale Works, Honor Coffee Roasters, Balboa Beach & Bicycle Boutique). It was removed before merge once those sites' terms were read; those cases can still come in through the CourtListener API as its budget allows.
+
+Run it alone:
+
+```bash
+RADAR_TAVILY_QUERY_MAX=35 pnpm --filter @curbside/api radar refresh --months 24 --sources tavily_dockets --locate-max 30
+```

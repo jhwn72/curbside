@@ -294,14 +294,16 @@ export function docketFacts(hit: ClSearchHit): DocketFacts {
 }
 
 /** The docket as a numbered source document. Every fact in it comes from the CourtListener API. */
-export function docketDoc(f: DocketFacts, url: string) {
+/** The docket as a numbered source: verified facts only, with the page it came from. */
+export function docketDoc(f: DocketFacts, url: string, publisher = "CourtListener") {
+  const state = f.court !== "C.D. Cal.";
   return {
     url,
-    title: `${f.case_name}, ${f.case_number} (C.D. Cal.)`,
-    publisher: "CourtListener",
+    title: f.case_number && !f.case_name.includes(f.case_number) ? `${f.case_name}, ${f.case_number} (${f.court})` : f.case_name,
+    publisher,
     published_at: f.filed_date,
     text: [
-      `Case: ${f.case_name}`, `Docket number: ${f.case_number}`, `Court: U.S. District Court, Central District of California`,
+      `Case: ${f.case_name}`, f.case_number && `Docket number: ${f.case_number}`, `Court: ${state ? "Superior Court of California, County of Orange" : "U.S. District Court, Central District of California"}`,
       f.filed_date && `Date filed: ${f.filed_date}`, f.nature_of_suit && `Nature of suit: ${f.nature_of_suit}`,
       f.cause && `Cause: ${f.cause}`, f.plaintiff && `Plaintiff: ${f.plaintiff}`,
       f.defendants.length && `Defendants: ${f.defendants.join("; ")}`, f.plaintiff_firm && `Plaintiff's firm: ${f.plaintiff_firm}`,
