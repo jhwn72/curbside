@@ -1,0 +1,102 @@
+{
+  "provider": "tavily",
+  "operation": "search",
+  "recorded_at": "2026-12-12T20:04:53.223Z",
+  "request": {
+    "query": "Ca-1 & Begonia Orange County CA",
+    "options": {
+      "includeUsage": true,
+      "topic": "general",
+      "maxResults": 6,
+      "searchDepth": "basic",
+      "excludeDomains": [
+        "courtlistener.com",
+        "pacermonitor.com",
+        "trellis.law",
+        "unicourt.com",
+        "justia.com",
+        "casetext.com",
+        "law360.com",
+        "plainsite.org",
+        "courthousenews.com",
+        "docketbird.com",
+        "govinfo.gov",
+        "uscourts.gov",
+        "casemine.com",
+        "vlex.com",
+        "bizapedia.com",
+        "opencorporates.com",
+        "corporationwiki.com",
+        "buzzfile.com",
+        "dnb.com",
+        "zoominfo.com"
+      ]
+    }
+  },
+  "response": {
+    "query": "Ca-1 & Begonia Orange County CA",
+    "responseTime": 0.01,
+    "images": [],
+    "results": [
+      {
+        "title": "Beauvilia White Begonia (Begonia boliviensis 'Beauvilia White') in Orange County, CA California CA at Roger's Gardens",
+        "url": "https://plants.rogersgardens.com/12290002/Plant/25324/Beauvilia_White_Begonia",
+        "content": "# Plant Finder\nBeauvilia™ White Begonia is an herbaceous evergreen perennial with a trailing habit of growth, eventually spilling over the edges of hanging baskets and containers. Its medium texture blends into the garden, but can always be balanced by a couple of finer or coarser plants for an effective composition. [...] Planting & Growing\n\nBeauvilia™ White Begonia will grow to be about 12 inches tall at maturity, with a spread of 18 inches. When grown in masses or used as a bedding plant, individual plants should be spaced approximately 12 inches apart. Its foliage tends to remain dense right to the ground, not requiring facer plants in front. It grows at a medium rate, and under ideal conditions can be expected to live for approximately 3 years. [...] Beauvilia™ White Begonia is a fine choice for the garden, but it is also a good selection for planting in outdoor containers and hanging baskets. Because of its trailing habit of growth, it is ideally suited for use as a 'spiller' in the 'spiller-thriller-filler' container combination; plant it near the edges where it can spill gracefully over the pot.",
+        "rawContent": null,
+        "score": 0.4548656,
+        "id": "ad1bb2-00",
+        "images": []
+      },
+      {
+        "title": "Bada Boom Scarlet Begonia (Begonia 'Bada Boom Scarlet') in Orange County, CA California CA at Roger's Gardens",
+        "url": "https://plants.rogersgardens.com/12290002/Plant/19747/Bada_Boom_Scarlet_Begonia",
+        "content": "# Plant Finder\nPlanting & Growing\n\nBada Boom® Scarlet Begonia will grow to be about 10 inches tall at maturity, with a spread of 8 inches. When grown in masses or used as a bedding plant, individual plants should be spaced approximately 6 inches apart. Its foliage tends to remain low and dense right to the ground. It grows at a medium rate, and under ideal conditions can be expected to live for approximately 3 years. As an evegreen perennial, this plant will typically keep its form and foliage year-round. [...] This plant does best in full sun to partial shade. You may want to keep it away from hot, dry locations that receive direct afternoon sun or which get reflected sunlight, such as against the south side of a white wall. It requires an evenly moist well-drained soil for optimal growth, but will die in standing water. It is not particular as to soil pH, but grows best in rich soils. It is somewhat tolerant of urban pollution, and will benefit from being planted in a relatively sheltered location. [...] Consider applying a thick mulch around the root zone over the growing season to conserve soil moisture. This particular variety is an interspecific hybrid. It can be propagated by cuttings; however, as a cultivated variety, be aware that it may be subject to certain restrictions or prohibitions on propagation.",
+        "rawContent": null,
+        "score": 0.4466154,
+        "id": "585e76-01",
+        "images": []
+      },
+      {
+        "title": "Beauvilia Red Begonia (Begonia boliviensis 'Beauvilia Red') in Orange County, CA California CA at Roger's Gardens",
+        "url": "https://plants.rogersgardens.com/12290002/Plant/25322/Beauvilia_Red_Begonia",
+        "content": "# Plant Finder\nBeauvilia™ Red Begonia is an herbaceous evergreen perennial with a trailing habit of growth, eventually spilling over the edges of hanging baskets and containers. Its medium texture blends into the garden, but can always be balanced by a couple of finer or coarser plants for an effective composition. [...] Planting & Growing\n\nBeauvilia™ Red Begonia will grow to be about 12 inches tall at maturity, with a spread of 18 inches. When grown in masses or used as a bedding plant, individual plants should be spaced approximately 12 inches apart. Its foliage tends to remain dense right to the ground, not requiring facer plants in front. It grows at a medium rate, and under ideal conditions can be expected to live for approximately 3 years. [...] As an evegreen perennial, this plant will typically keep its form and foliage year-round.\n\nThis plant performs well in both full sun and full shade. However, you may want to keep it away from hot, dry locations that receive direct afternoon sun or which get reflected sunlight, such as against the south side of a white wall. It requires an evenly moist well-drained soil for optimal growth, but will die in standing water. It is not particular as to soil pH, but grows best in rich soils.",
+        "rawContent": null,
+        "score": 0.4443839,
+        "id": "3169b5-02",
+        "images": []
+      },
+      {
+        "title": "Plants reported to grow well and around Orange, ca",
+        "url": "https://davesgarden.com/guides/pf/zipbyzip.php?zip=92869",
+        "content": "# Plants reported to grow well and around Orange, ca\n88 found\n|  |  |\n| --- | --- |\n| Alluaudia Species Alluaudia comosa | Orange, ca 0 miles |\n| Begonia Species, Grape-Leaf Begonia, Maple-Leaf Begonia Begonia dregei | Orange, ca 0 miles |\n| Didierea Species, Octopus Plant Didierea trollii | Orange, ca 0 miles |\n| Mamillaria Species Mammillaria perbella | Orange, ca 0 miles |\n| Mammillaria Mammillaria magnifica | Orange, ca 0 miles |\n| Rebutia Rebutia canigueralii | Orange, ca 0 miles |",
+        "rawContent": null,
+        "score": 0.42244506,
+        "id": "8019a3-03",
+        "images": []
+      },
+      {
+        "title": "CA-1, Santa Cruz to San Francisco, scenic drive northbound",
+        "url": "https://www.youtube.com/watch?v=4oUFY35LQig",
+        "content": "# CA-1, Santa Cruz to San Francisco, scenic drive northbound\nIts southern terminus is at Interstate 5 (I-5) near Dana Point in Orange County and its northern terminus is at U.S. Route 101 (US 101) near Leggett in Mendocino County. SR 1 also at times runs concurrently with US 101, most notably through a 54-mile (87 km) stretch in Ventura and Santa Barbara counties, and across the Golden Gate Bridge.\n\nThe CZU Lightning Complex fires were wildfires that burned in Northern California starting in August 2020.",
+        "rawContent": null,
+        "score": 0.41182032,
+        "id": "074ddb-04",
+        "images": []
+      },
+      {
+        "title": "Orange County Travel Guide 2026: Top Attractions, Local Food & Travel Tips | Trip.com",
+        "url": "https://us.trip.com/travel-guide/destination/orange-county-34380",
+        "content": "4.7/541 Reviews\n\nDisneyland Resort California is an entertainment resort in Anaheim, California, USA…\n\nDisney California Adventure Park󰺂9.1\n\n4.7/5645 Reviews\n\nThis is a California-themed Disney California Adventure park. The park was originally conceived around the idea of \"experiencing California in a single day…\n\nCA-1󰺂6.8\n\n4.8/5499 Reviews [...] \n\nCA-1 is a highly iconic coastal self-drive route on the West Coast of the United States, stretching over 1,000 km along the Pacific coastline and connecting…\n\nCalifornia, USA\n\nFree\n\nRichard Nixon Presidential Library & Museum󰺂5.5\n\n4.9/525 Reviews\n\nThe Richard Nixon Library & Museum is located in Yorba Linda, California, combining historical exhibitions with commemorative functions…\n\n18001 Yorba Linda Blvd, Yorba Linda, CA 92886, United States\n\nFrom $ 23",
+        "rawContent": null,
+        "score": 0.38127714,
+        "id": "5ba316-05",
+        "images": []
+      }
+    ],
+    "answer": null,
+    "requestId": "5d40089e-2264-40ab-9240-0023a2befc94",
+    "usage": {
+      "credits": 1
+    }
+  }
+}

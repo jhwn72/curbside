@@ -12,11 +12,11 @@ const BUSINESS: Record<BusinessType, string> = {
   retail: "cửa hàng bán lẻ",
   grocery_market: "tiệm tạp hóa hoặc chợ",
   salon_nail_spa: "tiệm tóc, nail hoặc spa",
-  medical_dental: "phòng khám y tế hoặc nha khoa",
-  auto_service: "cơ sở dịch vụ xe hơi",
+  medical_dental: "phòng mạch bác sĩ hoặc nha sĩ",
+  auto_service: "tiệm sửa xe",
   hotel_motel: "khách sạn hoặc motel",
   gym_studio: "phòng gym hoặc studio",
-  professional_office: "văn phòng chuyên môn",
+  professional_office: "văn phòng",
   gas_station: "trạm xăng",
   other: "cơ sở kinh doanh",
 };
@@ -24,29 +24,30 @@ const BUSINESS: Record<BusinessType, string> = {
 const ISSUE: Record<IssueCategory, string> = {
   parking: "chỗ đậu xe",
   path_of_travel: "lối đi",
-  entrance_ramp: "dốc ở lối vào",
+  entrance_ramp: "đường dốc cho xe lăn ở lối vào",
   door_hardware: "tay nắm cửa",
   door_width_threshold: "độ rộng cửa",
   restroom: "nhà vệ sinh",
   counter_height: "chiều cao quầy",
   dining_surfaces: "khu vực ăn uống",
-  signage: "bảng hiệu",
+  signage: "bảng chỉ dẫn",
   fitting_room: "phòng thử đồ",
-  pool_spa: "hồ bơi hoặc spa",
-  lodging_room: "phòng cho khách",
-  website: "khả năng tiếp cận của trang web",
+  pool_spa: "hồ bơi hoặc bồn nước nóng",
+  lodging_room: "phòng khách sạn hoặc motel",
+  website: "khả năng sử dụng trang web của người khuyết tật",
   service_animal: "động vật phục vụ",
   other: "các vấn đề tiếp cận khác",
 };
 const issues = (cited: IssueCategory[]) => list(cited.map((i) => ISSUE[i]));
 
-const OUTCOME = { settled: "Đã hòa giải", dismissed: "Đã bác bỏ", judgment: "Có phán quyết", pending: "Đang chờ" };
+// "Bác bỏ" would mean a judge rejected it. Many suits are dropped by the person who filed.
+const OUTCOME = { settled: "Đã dàn xếp", dismissed: "Đã được bãi bỏ", judgment: "Có phán quyết", pending: "Đang chờ giải quyết" };
 
 // "Tiếp cận" alone is vague outside the app, so say who the access is for.
-const ACCESS = "vấn đề tiếp cận cho người khuyết tật";
+const ACCESS = "quyền tiếp cận của người khuyết tật";
 
 const suitSubject = ({ count, type, city = "Quận Cam", issues: shared }: SuitGroup) =>
-  `${count === 1 ? "Một" : count} ${BUSINESS[type]} ở ${city} bị kiện về ${shared.length ? issues(shared) : ACCESS}`;
+  `${count === 1 ? "Một" : count} ${BUSINESS[type]} ở ${city} bị kiện liên quan đến ${shared.length ? issues(shared) : ACCESS}`;
 
 export const vi: Strings = {
   dates: "vi-VN",
@@ -58,30 +59,32 @@ export const vi: Strings = {
   },
 
   suitSubject,
-  suitAndRuleSubject: (suits, rules) => `${suitSubject(suits)}, cùng ${rules} thay đổi quy định`,
-  rulesSubject: (rules) => `${rules} thay đổi quy định về tiếp cận cho cơ sở của quý vị`,
+  suitAndRuleSubject: (suits, rules) => `${suitSubject(suits)}, cùng ${rules} thay đổi về quy định`,
+  rulesSubject: (rules) => `${rules} thay đổi trong quy định về quyền tiếp cận, liên quan đến cơ sở của quý vị`,
   nothingSubject: "Chưa có tin mới phù hợp với cơ sở của quý vị",
 
   firstHeading: `Thông báo đầu tiên của quý vị từ ${BRAND.name}`,
   firstIntro:
-    "Cảm ơn quý vị đã kể cho chúng tôi về cơ sở của mình. Dưới đây là những điều chúng tôi tìm thấy có liên quan đến quý vị, và những gì nên kiểm tra.",
+    "Cảm ơn quý vị đã cho chúng tôi biết về cơ sở của mình. Dưới đây là những điều chúng tôi tìm thấy có liên quan đến quý vị, và những gì nên kiểm tra.",
   firstEmpty:
-    "Cảm ơn quý vị đã kể cho chúng tôi về cơ sở của mình. Hiện chưa có hồ sơ nào của chúng tôi thật sự giống với cơ sở của quý vị. Chúng tôi sẽ tiếp tục theo dõi.",
-  instantIntro: "Đây là thông tin mới trong hồ sơ của chúng tôi và phù hợp với những gì quý vị đã cho biết về cơ sở của mình.",
+    "Cảm ơn quý vị đã cho chúng tôi biết về cơ sở của mình. Hiện trong dữ liệu của chúng tôi chưa có thông tin nào thật sự phù hợp với cơ sở của quý vị. Chúng tôi sẽ tiếp tục theo dõi.",
+  instantIntro: "Đây là thông tin mới trong dữ liệu của chúng tôi và phù hợp với những gì quý vị đã cho biết về cơ sở của mình.",
   weeklyHeading: "Bản tóm tắt hằng tuần của quý vị",
   weeklyIntro: "Dưới đây là tin mới trong tuần này cho cơ sở của quý vị.",
   weeklyEmpty: "Tuần này chưa có tin mới phù hợp với cơ sở của quý vị. Chúng tôi sẽ tiếp tục theo dõi.",
-  weeklySuits: "Các vụ kiện liên quan đến những cơ sở giống của quý vị",
-  weeklyRules: "Thay đổi quy định",
+  weeklySuits: "Các vụ kiện đối với những cơ sở tương tự cơ sở của quý vị",
+  weeklyRules: "Thay đổi về quy định",
 
-  suitLabel: "Vụ kiện về tiếp cận",
+  suitLabel: "Vụ kiện về quyền tiếp cận",
   suit: ({ type, city, miles, cityOnly, filed }) => {
     const who = `${BUSINESS[type]} ở ${city}`;
     const far = miles ? `, cách quý vị khoảng ${miles} dặm,` : "";
+    // A year on its own needs "năm" before it.
+    const when = filed && `${filed.day ? "ngày " : /^\d+$/.test(filed.text) ? "năm " : ""}${filed.text}`;
     return [
-      filed
-        ? `Vào ${filed.day ? "ngày " : ""}${filed.text}, một ${who}${far} đã bị kiện về ${ACCESS}.`
-        : `Một ${who}${far} đã bị kiện về ${ACCESS}.`,
+      when
+        ? `Vào ${when}, một ${who}${far} đã bị kiện liên quan đến ${ACCESS}.`
+        : `Một ${who}${far} đã bị kiện liên quan đến ${ACCESS}.`,
       cityOnly && "Nguồn không có địa chỉ chính xác.",
       !filed && "Nguồn không cho biết ngày nộp đơn kiện.",
     ].filter(Boolean).join(" ");
@@ -92,7 +95,7 @@ export const vi: Strings = {
   outcomeStatus: OUTCOME,
   outcomeUnknown: "Chưa có thông tin",
   court: "Tòa án",
-  caseNumber: "Số vụ kiện",
+  caseNumber: "Mã số vụ kiện",
   effectiveDate: "Ngày có hiệu lực",
   plannedDate: "Ngày dự kiến có hiệu lực",
   sources: "Nguồn",

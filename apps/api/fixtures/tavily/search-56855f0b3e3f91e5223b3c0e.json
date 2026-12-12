@@ -1,0 +1,79 @@
+{
+  "provider": "tavily",
+  "operation": "search",
+  "recorded_at": "2026-12-12T20:04:58.823Z",
+  "request": {
+    "query": "kiện ADA người khuyết tật tiệm Little Saigon",
+    "options": {
+      "includeUsage": true,
+      "startDate": "2024-12-12",
+      "endDate": "2026-12-12",
+      "includeRawContent": "markdown",
+      "maxResults": 5,
+      "topic": "general",
+      "includeDomains": [
+        "nguoi-viet.com",
+        "vietbao.com",
+        "saigonnhonews.com",
+        "viendongdaily.com"
+      ]
+    }
+  },
+  "response": {
+    "query": "kiện ADA người khuyết tật tiệm Little Saigon",
+    "responseTime": 0.78,
+    "images": [],
+    "results": [
+      {
+        "title": "Đài Tưởng Niệm Chiến Tranh Việt Nam trong Mile Square Park bị ...",
+        "url": "https://www.nguoi-viet.com/little-saigon/dai-tuong-niem-chien-tranh-viet-nam-trong-mile-square-park-bi-thao-do",
+        "content": "Ngoài ra, việc nâng cấp hạ tầng để đáp ứng tiêu chuẩn bảo đảm có lối đi cho người khuyết tật (ADA) và cải thiện khu vực xung quanh có thể tiêu",
+        "rawContent": null,
+        "score": 0.11417085,
+        "id": "571fef-00",
+        "images": []
+      },
+      {
+        "title": "Sức hút tiệm bánh mì của Lynda Trang Đài giữa lòng Little Saigon",
+        "url": "https://www.nguoi-viet.com/little-saigon/suc-hut-tiem-banh-mi-cua-lynda-trang-dai-giua-trung-tam-little-saigon-xong",
+        "content": "Title: Sức hút tiệm bánh mì của Lynda Trang Đài giữa lòng Little Saigon\n*LTS: Bắt đầu từ Tháng Giêng, 2024, nhật báo The Los Angeles hợp tác với nhật báo Người Việt dịch và đăng những bài viết của LA Times qua nhiều đề tài. Món đặc biệt mà ông nhắc đến là “Lynda Special,” mang tên nữ ca sĩ Việt Nam sở hữu tiệm bánh mì lâu năm trong khu thương mại Westminster Super Center trên đường Beach. Được mệnh danh là “Madonna Việt Nam,” Lynda Trang Đài nổi tiếng với những ca khúc pop mang âm hưởng của thập niên 1980 như “Supermarket Love Affair,” “Jump in My Car,” và “Mercedes Boy.” Từ khi mở Lynda Sandwich cách đây 15 năm, tên tuổi của cô còn gắn với liền thêm với bánh mì. Món bán chạy nhất, bánh mì “Lynda Special,” với nhân gồm thịt nguội, chả lụa, thịt gà, pa tê, và nước sốt đặc biệt của Lynda Trang Đài. Nhờ tên tuổi của chủ tiệm, các nhận xét tích cực trên mạng và mức giá hợp lý, Lynda Sandwich tồn tại lâu hơn nhiều tiệm khác giữa thị trường bánh mì cạnh tranh gay gắt tại Westminster. Lynda Trang Đài chia thời gian giữa việc quản lý tiệm bánh mì và những chuyến bay liên tục để biểu diễn tại nhiều thành phố khắp nước Mỹ. Một người Việt tị nạn nhận ra tài năng của cô và giúp cô có cơ hội xuất hiện lần đầu trên sân khấu “Paris by Night,” chương trình ca nhạc tạp kỹ tiếng Việt nổi tiếng, được phát hành dưới dạng băng video và có sức ảnh hưởng tương tự MTV trong cộng đồng người Việt hải ngoại. Khách hàng tại miền Nam California hiểu khá rõ về bánh mì Việt Nam. Ngay cả những tiệm ở mức trung bình cũng phải đáp ứng các yêu cầu căn bản gồm vỏ bánh nhẹ và giòn, ruột thoáng xốp, pa tê nhà làm đậm đà, thịt nguội hoặc thịt quay, đồ chua tươi, rau thơm, và loại nước sốt đủ vị để kết nối các thành phần. Với một tiệm như Lynda Sandwich, người Mỹ gốc Việt lớn tuổi thường biết Lynda Trang Đài qua âm nhạc và những ca khúc nổi tiếng của cô.",
+        "rawContent": null,
+        "score": 0.07682221,
+        "id": "cce613-01",
+        "images": []
+      },
+      {
+        "title": "‘50 Năm Kiên Cường của Little Saigon’ nhìn lại và đi tới tương lai",
+        "url": "https://www.nguoi-viet.com/little-saigon/50-nam-kien-cuong-cua-little-saigon-nhin-lai-va-di-toi-tuong-lai",
+        "content": "Buổi hội thảo có hai chủ đề: “Từ Tị Nạn Đến Di Sản” nói về tinh thần vượt khó và muốn lập nghiệp của cộng đồng Little Saigon trong những ngày đầu, nói về những doanh nghiệp nhiều thế hệ để phản ảnh 50 năm kiên cường cùng niềm tự hào văn hóa; và “Di Sản và Vượt Xa Hơn Nữa” thảo luận chặng đường kế tiếp của Little Saigon, nhấn mạnh sự quan trọng của đoàn kết, truyền thống và tầm nhìn xy dựng một tương lai tươi sáng cho cộng đồng. Sau đó là chương trình thảo luận của những người được coi là tiên phong trong ngành ẩm thực của Little Saigon, có tên “Từ Đam Mê Thành Lợi Nhuận.” Chương trình có ba diễn giả là anh Việt Nguyễn, đầu bếp chính và đồng tổng giám đốc hệ thống nhà hàng Kei Concepts; cô Dada Ngô, tổng giám đốc hệ thống nhà hàng Boiling Crab; và một nhn vật đang mới tìm được thành công trong nghề ẩm thực ở Little Saigon là cô Christine Nguyễn, tổng giám đốc tiệm bán chè và bánh ngọt Bake & Che. Với sự điều hợp của cô Sophie Bảo Trần, ba diễn giả chia sẻ kinh nghiệm là thế hệ tiếp theo nhảy vào lĩnh vực ẩm thực rồi dùng đam mê để tạo ra những doanh nghiệp và thương hiệu đầy thành công trong cộng đồng. Bà Thái Việt Phan dẫn chứng Santa Ana là khởi điểm của Little Saigon nên phải có nhiều nỗ lực để giúp người Việt Nam trong thành phố như có nhn viên giao tế gốc Việt, dựng lại bảng Little Saigon, còn tổ chức những sự kiện như lễ hội Trung Thu và Tết. Một chương trình vừa nhìn lại quá khứ vừa nói về tương lai của các doanh nghiệp ở Little Saigon là “Hãy Nói Về Kinh Doanh Giữa Các Thế Hệ” có sự tham dự của những người đứng đầu các doanh nghiệp lu năm, được chia thành hai cuộc thảo luận.",
+        "rawContent": null,
+        "score": 0.068040416,
+        "id": "be5f77-02",
+        "images": []
+      },
+      {
+        "title": "MLNQVN lên án CSVN giam giữ tùy tiện Phan Tất Thành và Nguyễn Chí Tuyến - Nguoi Viet Online",
+        "url": "https://www.nguoi-viet.com/little-saigon/mlnqvn-len-an-csvn-giam-giu-tuy-tien-phan-tat-thanh-va-nguyen-chi-tuyen",
+        "content": "**LITTLE SAIGON, California (NV) –** Tổ chức Mạng Lưới Nhn Quyền Việt Nam (MLNQVN) có trụ sở ở Little Saigon, California, hôm Thứ Ba, 25 Tháng Mười Một, cập nhật tình trạng chính quyền CSVN giam giữ tùy tiện hai ông Phan Tất Thành và Nguyễn Chí Tuyến, hai trong ba người vừa được tổ chức này trao Giải Nhn Quyền Việt Nam năm 2025. Trong bản tin gửi cho nhật báo Người Việt, MLNQVN cho biết Nhóm Công Tác Về Giam Giữ Tùy Tiện (Working Group on Arbitrary Detention – WGAD) của Liên Hiệp Quốc, trong kỳ họp lần thứ 103 từ ngày 25 đến 29 Tháng Tám, đã thông qua 16 báo cáo về việc một số chính quyền trên thế giới bắt giam công dn của họ một cách tùy tiện, trong đó có hai trường hợp liên quan đến chính quyền CSVN, đó là hai tù nhn chính trị Phan Tất Thành và Nguyễn Chí Tuyến hiện đang bị giam giữ trong nước. -Việc giam giữ Phan Tất Thành và Nguyễn Chí Tuyến là do những người này thực hiện quyền tự do ngôn luận và bày tỏ ý kiến, trái với Điều 19 của Tuyên Ngôn Quốc Tế Nhn Quyền và Điều 19 của Công Ước Quốc Tế Về Những Quyền Dn Sự và Chính Trị. Trong phần kết luận của hai bản ý kiến trên, WGAD cũng ghi nhận trong lịch sử 34 năm làm việc, họ phát hiện Việt Nam vi phạm các nghĩa vụ quốc tế về nhn quyền trong nhiều trường hợp tương tự, nghĩa là theo mô hình bắt giữ không tun thủ các chuẩn mực quốc tế, giam giữ kéo dài chờ xét xử mà không được tiếp cận với việc xem xét lại tư pháp, bị từ chối hoặc hạn chế tiếp cận với cố vấn pháp lý, giam giữ biệt lập, bị truy tố theo các tội hình sự mơ hồ vì thực hiện các quyền con người một cách hòa bình, một phiên tòa kín ngắn ngủi không tun thủ đúng thủ tục tố tụng, tuyên án không tương xứng, và bị từ chối tiếp cận với thế giới bên ngoài.",
+        "rawContent": null,
+        "score": 0.04451443,
+        "id": "537aa0-03",
+        "images": []
+      },
+      {
+        "title": "LITTLE SAIGON - Nguoi Viet Online",
+        "url": "https://www.nguoi-viet.com/little-saigon",
+        "content": "Title: LITTLE SAIGON - Nguoi Viet Online",
+        "rawContent": null,
+        "score": 0.03767939,
+        "id": "803948-04",
+        "images": []
+      }
+    ],
+    "answer": null,
+    "requestId": "b698d20b-2262-4bee-889d-d50f639a431f",
+    "usage": {
+      "credits": 1
+    }
+  }
+}

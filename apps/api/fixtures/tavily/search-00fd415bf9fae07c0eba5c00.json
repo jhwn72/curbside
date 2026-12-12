@@ -1,0 +1,64 @@
+{
+  "provider": "tavily",
+  "operation": "search",
+  "recorded_at": "2026-12-12T20:07:30.126Z",
+  "request": {
+    "query": "Section 190 deduction removing architectural barriers people with disabilities business",
+    "options": {
+      "includeUsage": true,
+      "searchDepth": "advanced",
+      "maxResults": 4,
+      "includeDomains": [
+        "irs.gov"
+      ]
+    }
+  },
+  "response": {
+    "query": "Section 190 deduction removing architectural barriers people with disabilities business",
+    "responseTime": 0.01,
+    "images": [],
+    "results": [
+      {
+        "title": "Re: Request for General Information",
+        "url": "https://www.irs.gov/pub/irs-wd/00-0272.pdf",
+        "content": "# Dear :\n## Re: Request for General Information\n\nThis letter responds to your May 4, 2000, request for information concerning the availability of tax credits and deductions for costs incurred in providing parking spaces for the disabled. As discussed below, two sections of the Internal Revenue Code (“Code”) provide tax incentives for making places of business more accessible to the disabled. The information provided is advisory only and does not represent the views of the Internal Revenue Service regarding the application of the law and precedents to the facts of a specific case. [...] Under the ADA, businesses with parking facilities are required to provide designated parking spaces for the disabled. Therefore, costs incurred by eligible businesses to establish these spaces would qualify for the credit. We note, however, that not all businesses are subject to the ADA. The disabled access credit is only available to businesses that incur costs in order to comply with the ADA.\n\nSection 190 of the Code provides a deduction for architectural and transportation barrier removal expenses. Section 190, which predates section 44 by many years, is not connected to ADA compliance and is available to any business taxpayer. The maximum amount of qualified expenditures deductible each year is $15,000. Regulations issued under section 190 describe many types of barrier removals that [...] 2 COR-110797-00\n\nwould generate qualified expenditures. The regulations indicate that costs incurred in establishing parking spaces for the disabled would be deductible under section 190.\n\nSections 44 and 190 of the Code are not mutually exclusive. Accordingly, a business that qualifies as an eligible small business under section 44 may be able to claim both a credit and a deduction for the same disabled parking space expenditures. The amount of credit claimed under section 44 is subtracted from the expenditure total and the remainder is deductible under section 190.",
+        "rawContent": null,
+        "score": 0.8174288,
+        "id": "0d2562-00",
+        "images": []
+      },
+      {
+        "title": "INFO 2001-0281 Release Date: 12/31/2001 Index No. 190.00-00 Re: Tax I",
+        "url": "https://www.irs.gov/pub/irs-wd/01-0281.pdf",
+        "content": "2 GENIN-150084-01 Section 44(c)(2) provides that “eligible access expenditures” include amounts paid: (A) for the purpose of removing architectural, communication, physical, or transportation barriers which prevent a business from being accessible to, or usable by, individuals with disabilities, (B) to provide qualified interpreters or other effective methods of making aurally delivered materials available to individuals with hearing impairments, (C) to provide qualified readers, taped texts, and other effective methods of making visually delivered materials available to individuals with visual impairments, (D) to acquire or modify equipment or devices for individuals with disabilities, or (E) to provide other similar services, modifications, materials, or equipment. [...] The portion of the unused disabled access credit cannot be carried back to any tax year ending before November 5, 1990. Tax Deduction under Section 190 Section 190 of the Code provides a deduction for “qualified architectural and transportation barrier removal expenses,” which are defined as amounts paid or incurred to make any facility or public transportation vehicle owned or leased by the taxpayer for use in connection with his trade or business more accessible to, and usable by, handicapped and elderly individuals. The maximum amount of qualified expenditures deductible each year is $15,000, and may be claimed on the income tax return for the tax year the expenses were paid or incurred. [...] 3 GENIN-150084-01 The regulations promulgated under section 190 describe many types of barrier removals that may generate qualified architectural and transportation barrier removal expenditures and contain requirements that must be satisfied before a deduction can be claimed. The deduction is not available for any costs that were paid or incurred to completely renovate or build a new facility or public transportation vehicle, or to replace depreciable property in the normal course of business. For sections 44 and 190 purposes, a taxpayer may not carryover expenses from one year to the next and claim a credit or deduction for the portion that exceeds the expenditure limit the previous year.",
+        "rawContent": null,
+        "score": 0.7211928139920553,
+        "id": "101869-01",
+        "images": []
+      },
+      {
+        "title": "Tax benefits for businesses who have employees with disabilities | Internal Revenue Service",
+        "url": "https://www.irs.gov/businesses/small-businesses-self-employed/tax-benefits-for-businesses-who-have-employees-with-disabilities",
+        "content": "# Barrier Removal Tax Deduction\nThe Architectural Barrier Removal Tax Deduction encourages businesses of any size to remove architectural and transportation barriers to the mobility of persons with disabilities and the elderly. Businesses may claim a deduction of up to $15,000 a year for qualified expenses for items that normally must be capitalized. Businesses claim the deduction by listing it as a separate expense on their income tax return. Also, businesses may use the Disabled Tax Credit and the architectural/transportation tax deduction together in the same tax year, if the expenses meet the requirements of both sections. To use both, the deduction is equal to the difference between the total expenditures and the amount of the credit claimed.",
+        "rawContent": null,
+        "score": 0.6655203994441236,
+        "id": "dd2de4-02",
+        "images": []
+      },
+      {
+        "title": "Tax benefits for businesses that accommodate people with disabilities | Internal Revenue Service",
+        "url": "https://www.irs.gov/newsroom/tax-benefits-for-businesses-that-accommodate-people-with-disabilities",
+        "content": "# Barrier Removal tax deduction\nThe Architectural Barrier Removal tax deduction encourages businesses of any size to remove architectural and transportation barriers to the mobility of people with disabilities and the elderly. Businesses may claim a deduction of up to $15,000 a year for qualified expenses on items that normally must be capitalized.\n\nBusinesses claim this deduction by listing it as a separate expense on their income tax return.\n\nBusinesses may use the Disabled Tax Credit and the architectural/transportation tax deduction together in the same tax year if the expenses meet the requirements of both sections. To use both, the deduction is equal to the difference between the total expenses and the amount of the credit claimed.",
+        "rawContent": null,
+        "score": 0.6518304642848929,
+        "id": "e7584f-03",
+        "images": []
+      }
+    ],
+    "answer": null,
+    "requestId": "4b188df6-1c45-4b1a-9446-96e8c7ed4c68",
+    "usage": {
+      "credits": 2
+    }
+  }
+}

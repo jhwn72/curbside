@@ -15,7 +15,7 @@ const BUSINESS: Record<BusinessType, string> = {
   medical_dental: "診所或牙醫診所",
   auto_service: "汽車服務店",
   hotel_motel: "飯店或汽車旅館",
-  gym_studio: "健身房或工作室",
+  gym_studio: "健身房或健身工作室",
   professional_office: "專業辦公室",
   gas_station: "加油站",
   other: "店家",
@@ -43,7 +43,7 @@ const issues = (cited: IssueCategory[]) => list(cited.map((i) => ISSUE[i]));
 const OUTCOME = { settled: "已和解", dismissed: "已駁回", judgment: "已判決", pending: "審理中" };
 
 const suitSubject = ({ count, type, city, issues: shared }: SuitGroup) =>
-  `${city ? `${city} ` : "橙縣"}${count === 1 ? "一家" : `有 ${count} 家`}${BUSINESS[type]}因${shared.length ? issues(shared) : "無障礙"}問題被起訴`;
+  `${city ? `${city} ` : "橙縣"}${count === 1 ? "一家" : `有 ${count} 家`}${BUSINESS[type]}因${shared.length ? issues(shared) : "無障礙"}問題被提告`;
 
 export const zhHant: Strings = {
   dates: "zh-TW",
@@ -72,7 +72,7 @@ export const zhHant: Strings = {
   suitLabel: "無障礙訴訟",
   suit: ({ type, city, miles, cityOnly, filed }) =>
     [
-      `${filed ? `${filed.text}，` : ""}${city} 一家${BUSINESS[type]}${miles ? `（距您約 ${miles} 英里）` : ""}因無障礙問題被起訴。`,
+      `${filed ? `${filed.text}，` : ""}${city} 一家${BUSINESS[type]}${miles ? `（距您約 ${miles} 英里）` : ""}因無障礙問題被提告。`,
       cityOnly && "來源中沒有確切地址。",
       !filed && "來源中沒有立案日期。",
     ].filter(Boolean).join(""),
@@ -80,7 +80,7 @@ export const zhHant: Strings = {
   issue: ISSUE,
   outcome: "結果",
   outcomeStatus: OUTCOME,
-  outcomeUnknown: "未報告",
+  outcomeUnknown: "暫無資訊",
   court: "法院",
   caseNumber: "案件編號",
   effectiveDate: "生效日期",

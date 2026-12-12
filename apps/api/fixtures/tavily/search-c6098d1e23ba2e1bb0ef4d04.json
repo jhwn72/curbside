@@ -1,0 +1,38 @@
+{
+  "provider": "tavily",
+  "operation": "search",
+  "recorded_at": "2026-12-12T20:04:58.804Z",
+  "request": {
+    "query": "ADA lawsuit Huntington Beach business",
+    "options": {
+      "includeUsage": true,
+      "startDate": "2024-12-12",
+      "endDate": "2026-12-12",
+      "includeRawContent": "markdown",
+      "maxResults": 5,
+      "topic": "news"
+    }
+  },
+  "response": {
+    "query": "ADA lawsuit Huntington Beach business",
+    "responseTime": 1.22,
+    "images": [],
+    "results": [
+      {
+        "title": "Sacramento Company Aids Artemis II Mission | Recent ADA Lawsuits | Planet Money Releases Book",
+        "url": "https://www.capradio.org/news/insight/2026/04/09/sacramento-company-aids-artemis-ii-mission-recent-ada-lawsuits-planet-money-releases-book",
+        "content": "The Artemis II crew — Christina Koch (left), Jeremy Hansen, Victor Glover and Reid Wiseman — are seen on the Orion spacecraft on their way home.",
+        "rawContent": null,
+        "score": 0.039121646,
+        "publishedDate": "Thu, 16 Apr 2026 19:00:00 GMT",
+        "id": "5f352b-00",
+        "images": []
+      }
+    ],
+    "answer": null,
+    "requestId": "f0c25283-bcb0-4840-b8d6-c923935c61da",
+    "usage": {
+      "credits": 1
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "provider": "geocoder",
+  "operation": "nominatim",
+  "recorded_at": "2026-12-12T20:06:33.981Z",
+  "request": {
+    "address": "4500 campus drive suite 210 irvine ca"
+  },
+  "response": null
+}

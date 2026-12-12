@@ -1,0 +1,102 @@
+{
+  "provider": "tavily",
+  "operation": "search",
+  "recorded_at": "2026-12-12T20:04:54.045Z",
+  "request": {
+    "query": "Wilshire Fireplace Shop Orange County CA",
+    "options": {
+      "includeUsage": true,
+      "topic": "general",
+      "maxResults": 6,
+      "searchDepth": "basic",
+      "excludeDomains": [
+        "courtlistener.com",
+        "pacermonitor.com",
+        "trellis.law",
+        "unicourt.com",
+        "justia.com",
+        "casetext.com",
+        "law360.com",
+        "plainsite.org",
+        "courthousenews.com",
+        "docketbird.com",
+        "govinfo.gov",
+        "uscourts.gov",
+        "casemine.com",
+        "vlex.com",
+        "bizapedia.com",
+        "opencorporates.com",
+        "corporationwiki.com",
+        "buzzfile.com",
+        "dnb.com",
+        "zoominfo.com"
+      ]
+    }
+  },
+  "response": {
+    "query": "Wilshire Fireplace Shop Orange County CA",
+    "responseTime": 0.01,
+    "images": [],
+    "results": [
+      {
+        "title": "WILSHIRE & OKELL'S FIREPLACE - Project Photos & Reviews - Pacific Palisades, CA US | Houzz",
+        "url": "https://www.houzz.com/professionals/fireplace-sales-and-installation/wilshire-and-okell-s-fireplace-pfvwus-pf~503853824",
+        "content": "# Wilshire & Okell's Fireplace\n## About Us\n### Services Provided\nInstallations, Chimney Sweeps, Fireplace Design Consulting\n\n### Areas Served\n\nSouthern California, Ship all over the world. Beverly Hills, Pacific Palisades, Malibu, Brentwood, Los Angeles, Orange County, San Diego, Newport Beach, Laguna Beach, Costa Mesa, Manhattan Beach, Santa Monica, Hollywood, San Fernando Valley, Hermosa Beach, Bel Air, Calabasas, Encinitas, Montecito\n\n### Category\n\nHome Improvement Professionals  ,    Fireplace Sales & Installation [...] \n## Frequently Asked Questions\n### Where does Wilshire & Okell's Fireplace provide services?\nWilshire & Okell's Fireplace provides services in the following areas: Southern California, Ship all over the world. Beverly Hills, Pacific Palisades, Malibu, Brentwood, Los Angeles, Orange County, San Diego, Newport Beach, Laguna Beach, Costa Mesa, Manhattan Beach, Santa Monica, Hollywood, San Fernando Valley, Hermosa Beach, Bel Air, Calabasas, Encinitas, Montecito",
+        "rawContent": null,
+        "score": 0.614394,
+        "id": "441ffc-00",
+        "images": []
+      },
+      {
+        "title": "Best 15 Custom Fireplace Builders in Orange County, CA | Houzz",
+        "url": "https://www.houzz.com/professionals/fireplace/orange-county-ca-us-project-type-custom-fireplaces-probr1-bo~t_11800~r_5379524~sv_29685",
+        "content": "# Custom Fireplace Builders in Orange County\n## Rating (1)\nLos Angeles, CA 90039\n\nStudio Design Works design, manufacture and install hundreds of pre cast stone fireplace mantels every year. No o...\n\n28051 Paseo Aldonza, San Juan Capistrano, CA 92675\n\n\\Authorized Kozy Heat Fireplace Dealer\\\nAMS Fireplace is a high-end fireplace company.\nOur business was cre...\n\n2864 Whiptail Loop E #100, Carlsbad, CA 92010\n\nWe at Wilshire Fireplace take pride in our eighty years in business. Since 1924, Wilshire Fireplace Shops is the m...",
+        "rawContent": null,
+        "score": 0.6127153,
+        "id": "8dde4e-01",
+        "images": []
+      },
+      {
+        "title": "Best 15 Custom Fireplace Contractors & Installers in Orange, CA | Houzz",
+        "url": "https://www.houzz.com/professionals/fireplace/orange-ca-us-probr0-bo~t_11800~r_5379513",
+        "content": "# Custom Fireplace Contractors & Installers Near Orange\n## Rating (1)\nOntario, CA 91761\n\nStudio Design Works design, manufacture and install hundreds of pre cast stone fireplace mantels every year. No o...\n\n28051 Paseo Aldonza, San Juan Capistrano, CA 92675\n\nWe at Wilshire Fireplace take pride in our eighty years in business. Since 1924, Wilshire Fireplace Shops is the m...\n\n8924 W. Olympic Blvd., Beverly Hills, CA 90211\n\n\\Authorized European Home Dealer\\\nWe specialize in modern, contemporary and traditional fireplaces that will acco...\n\nENCINO, CA 91316",
+        "rawContent": null,
+        "score": 0.6004813,
+        "id": "88e534-02",
+        "images": []
+      },
+      {
+        "title": "Contact Wilshire Fireplace Shop | Fireplace Equipment Shop | California",
+        "url": "https://www.wilshirefireplace.com/contact-us",
+        "content": "Custom Designed Fireplaces | Fireplace Mantels | Fireplace\n\n8924 W. Olympic Blvd., Beverly Hills, CA 90211 Tel: (310) 657 8183 Fax: (310) 657 9399 Store Hours: 9:00AM 5.30PM (M-F) 10:00AM 5:00PM (Saturday) Sunday Closed Email : wilshirefireplacebh@gmail.com\n\n1522 Newport Blvd. Costa Mesa, CA 92627 Tel: (949) 650 2640 Fax: (949) 650 7945 Store Hours: 9:00AM – 5.30PM (T-F) 9:00AM – 5:00PM (Saturday) Monday Closed Email : info@www.wilshirefireplace.com [...] 134 Pacific Coast Highway Hermosa Beach, CA 90254 Tel: (310) 376 3448 Fax: (310) 374 9917 Store Hours: 9:00AM – 5.30PM (T-F) 9:00AM – 5:00PM (Saturday) Monday Closed Email : Okellsinc@gmail.com",
+        "rawContent": null,
+        "score": 0.5772571,
+        "id": "ad9c19-03",
+        "images": []
+      },
+      {
+        "title": "Contact Wilshire Fireplace Shop| Fireplace Equipment Shop | California",
+        "url": "https://www.wilshirefireplace.com?p=67",
+        "content": "Skip to content\n\nCustom Designed Fireplaces | Fireplace Mantels | Fireplace\n\n# Contact Us\n\n## BEVERLY HILLS\n\n8924 W. Olympic Blvd.,  \nBeverly Hills, CA 90211  \nTel: (310) 657 8183  \nFax: (310) 657 9399  \nStore Hours: 9:00AM 5.30PM (M-F)  \n10:00AM 5:00PM (Saturday)  \nSunday Closed  \nEmail : wilshirefireplacebh@gmail.com [...] \n\n## COSTA MESA\n1522 Newport Blvd.  \nCosta Mesa, CA 92627  \nTel: (949) 650 2640  \nFax: (949) 650 7945  \nStore Hours:  \n9:00AM – 5.30PM (T-F)  \n9:00AM – 5:00PM (Saturday)  \nMonday Closed  \nEmail : info@www.wilshirefireplace.com\n\n## HERMOSA BEACH\n\n134 Pacific Coast Highway  \nHermosa Beach, CA 90254  \nTel: (310) 376 3448  \nFax: (310) 374 9917  \nStore Hours:  \n9:00AM – 5.30PM (T-F)  \n9:00AM – 5:00PM (Saturday)  \nMonday Closed  \nEmail : Okellsinc@gmail.com\n\nScroll to top",
+        "rawContent": null,
+        "score": 0.48693386,
+        "id": "ebda8e-04",
+        "images": []
+      },
+      {
+        "title": "Fireplace Glass Doors | Glass Doors for Fireplace | Fireplace Shop",
+        "url": "https://www.wilshirefireplace.com/product-category/glass-doors",
+        "content": "Skip to content\n\nImage 1: Wilshire Fireplace Shops\n\nCustom Designed Fireplaces | Fireplace Mantels | Fireplace\n\nACCESSORIZING YOUR FIREPLACE\n*   Home\n*   About Us\n*   Product\n    *                             #### Product Column1\n                *   Andirons & Chenets\n                *   Barbeques\n                *   Firepits\n                *   Fireplace Glass\n                *   Glass Doors\n                *   Outdoor Fireplaces\n                *   Stoves [...] \n                *   Electric Fireplaces\n                *   Fireplace Accessories\n                *   Gaslogs & Accessories\n                *   Mantels\n                *   Weathervanes\n                *   Custom Fireplace Sculpture\n                *   Custom Logs & Coal Baskets\n*   Gallery\n*   FAQ’s\n*   Contact Us\nSearch for: \n\nImage 2: Wilshire Fireplace Shops\n\nCustom Designed Fireplaces | Fireplace Mantels | Fireplace\n\nSearch for:\n*   Home\n*   About Us [...] \n*   Product\n    *   Andirons & Chenets\n    *   Antique Reproductions\n    *   Barbeques\n    *   Custom Fire Screens\n    *   Electric Fireplaces\n    *   Firepits\n    *   Fireplace\n    *   Fireplace Accessories\n    *   Fireplace Glass\n    *   Fireplace Screens\n    *   Gaslogs & Accessories\n    *   Glass Doors\n    *   Glass Products\n    *   Mantels\n    *   Outdoor Fireplaces\n    *   Outdoor Heaters\n    *   Toolsets\n    *   Weathervanes\n    *   Stoves\n    *   Custom Fireplace Sculpture",
+        "rawContent": null,
+        "score": 0.47008276,
+        "id": "f61dc9-05",
+        "images": []
+      }
+    ],
+    "answer": null,
+    "requestId": "d14d4754-28d2-41e2-b7b0-d02a102103a7",
+    "usage": {
+      "credits": 1
+    }
+  }
+}

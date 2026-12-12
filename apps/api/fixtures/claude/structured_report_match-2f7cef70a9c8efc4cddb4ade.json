@@ -1,0 +1,153 @@
+{
+  "provider": "claude",
+  "operation": "structured:report_match",
+  "recorded_at": "2026-12-12T20:04:51.790Z",
+  "request": {
+    "params": {
+      "model": "claude-sonnet-5-5",
+      "max_tokens": 800,
+      "system": "You match a federal court docket to a public business listing. Source 1 is the docket from CourtListener (a disability-access lawsuit filed in the Santa Ana division of the Central District of California). Sources 2 and up are web search results.\nDecide whether one result is clearly a listing for one of the sued businesses: the business's own website, or a directory listing (Yelp, Google, TripAdvisor, Yellow Pages, a chain's store locator) for that business at a specific place.\nRules:\n- The listing must name the business with the same distinctive words as a defendant in source 1 (a trade name matching the legal name without \"Inc\"/\"LLC\" is fine). A similar but different name is not a match.\n- Many businesses share names. If more than one location or business could fit, or nothing ties the listing to this defendant beyond a common name, set ambiguous=true.\n- Landlords, shopping centers and property owners named in the case are not the business. Court, case-tracker, news and company-registry pages are not listings.\n- Quote text exactly as it appears in the listing. Never invent an address or city; if the listing shows no location, match=false.\n- Orange County, California cities include Anaheim, Santa Ana, Irvine, Huntington Beach, Garden Grove, Westminster, Fullerton, Costa Mesa, Orange, Tustin, Buena Park, Placentia, Yorba Linda, Mission Viejo, Lake Forest, Newport Beach, Laguna Niguel, San Clemente and others. Report the city as the listing shows it even if it is outside Orange County.\nUse the report_match tool.\n\nAnswer only by calling the `report_match` tool exactly once. Do not reply with plain text.",
+      "tools": [
+        {
+          "name": "report_match",
+          "description": "Report whether a search result is a listing for one of the sued businesses",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "match": {
+                "type": "boolean",
+                "description": "True only if one listing clearly is one of the sued businesses (not a namesake elsewhere, not its landlord or shopping center) and shows where it is"
+              },
+              "source": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Index of that listing (2 or higher); 0 if no match"
+              },
+              "page_kind": {
+                "type": "string",
+                "enum": [
+                  "business_site",
+                  "directory_listing",
+                  "registry",
+                  "news_or_legal",
+                  "property_or_landlord",
+                  "other"
+                ]
+              },
+              "defendant": {
+                "type": "string",
+                "description": "The defendant name, exactly as in source 1, that the listing is for"
+              },
+              "business_name": {
+                "type": "string",
+                "description": "The business name as the listing shows it (its trade name)"
+              },
+              "name_quote": {
+                "type": "string",
+                "description": "Verbatim text from the listing that names the business"
+              },
+              "location_quote": {
+                "type": "string",
+                "description": "Verbatim text from the listing with the address or city"
+              },
+              "address": {
+                "description": "Street address if the location quote has one",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "city": {
+                "type": "string"
+              },
+              "zip": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "business_type": {
+                "type": "string",
+                "enum": [
+                  "restaurant",
+                  "cafe_bakery",
+                  "bar",
+                  "retail",
+                  "grocery_market",
+                  "salon_nail_spa",
+                  "medical_dental",
+                  "auto_service",
+                  "hotel_motel",
+                  "gym_studio",
+                  "professional_office",
+                  "gas_station",
+                  "other"
+                ]
+              },
+              "ambiguous": {
+                "type": "boolean",
+                "description": "True if two or more different businesses could fit, or the listing might be a different business with a similar name"
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "reason": {
+                "type": "string",
+                "description": "One short sentence"
+              }
+            },
+            "required": [
+              "match",
+              "source",
+              "page_kind",
+              "defendant",
+              "business_name",
+              "name_quote",
+              "location_quote",
+              "address",
+              "city",
+              "zip",
+              "business_type",
+              "ambiguous",
+              "confidence",
+              "reason"
+            ]
+          },
+          "eager_input_streaming": true
+        }
+      ],
+      "tool_choice": {
+        "type": "auto"
+      },
+      "messages": [
+        {
+          "role": "user",
+          "content": "<source index=\"1\">\nTitle: Jerry Ong v. Banzai Bowls, 8:26-cv-02415 (C.D. Cal.)\nPublisher: CourtListener\nPublished: 2026-08-26\nText:\nCase: Jerry Ong v. Banzai Bowls\nDocket number: 8:26-cv-02415\nCourt: U.S. District Court, Central District of California\nDate filed: 2026-08-26\nNature of suit: 446 Civil Rights: Americans with Disabilities - Other\nCause: 42:12101 Americans With Disabilities Act\nPlaintiff: Jerry Ong\nDefendants: Banzai Bowls; Mcfadden Place LLC\nPlaintiff's firm: Open Access Law, APC\n</source>\n\n<source index=\"2\">\nTitle: Who Lives at 310 E McFadden Ave, Santa Ana, CA 92707 | Spokeo\nPublisher: spokeo.com\nText:\nWho Lives at 310 E McFadden Ave, Santa Ana, CA 92707 | Spokeo\n# 310 E McFadden Ave\n## Property Details for 310 E McFadden Ave, Santa Ana, CA\nSubdivision\n\nMCFADDEN HOME PLACE #2\n\nCounty\n\nCounty\n\nOrange\n\nParcel Number\n\nParcel Number\n\n014-013-02\n\nProperty Risks\n\nFlood Risk\n\nFlood Risk\n\nThis property is located in a minimal flood risk area, falling outside of the 1% and 0.2% annual chance of flooding. A flood event is still possible due to severe rainfall and inadequate local drainage. Flood insurance is recommended but not required by federal regulation.\n</source>\n\n<source index=\"3\">\nTitle: Things To Do | Residence Inn Tustin Orange County\nPublisher: marriott.com\nText:\nThings To Do | Residence Inn Tustin Orange County\n# Welcome to Residence Inn by Marriott Tustin Orange County\n## Nearby Things To Do\n### Local Attractions\n71 Fortune Dr Irvine, Irvine, CA, USA, 92618\n\n  South Coast Plaza\n\n  3333 Bristol Street, Costa Mesa, CA, USA, 92626\n\n  Fashion Island\n\n  401 Newport Ctr Drive, Newport Beach, CA, USA, 92660\n\n  Centennial Park\n\n  14722 Devonshire Avenue, Tustin, CA, USA, 92780\n\n  Segerstrom Center for the Arts\n\n  600 Town Center Drive, Costa Mesa, CA, USA, 92626\n\n  Newport Beach\n\n  Mcfadden Place And Ocean Front St, Newport Beach, CA, USA, 92663\n\n  Universal Studios Hollywood\n</source>\n\n<source index=\"4\">\nTitle: Orange County Canes | UF vs. UM Game Watch - University of Miami\nPublisher: events.miami.edu\nText:\nOrange County Canes | UF vs. UM Game Watch - University of Miami\nAbout this Event\n\n114 McFadden Place, Newport Beach, CA 92663\n\n🏈 Calling all Orange County Canes and friends of the U!\n\nJoin us in cheering on our Miami Hurricanes football team as they take on the Florida Gators. Show your Canes pride by wearing orange and green as we come together to support our beloved alma mater. This isn’t just a game—it’s a celebration of our shared spirit and passion for the U. [...] 🕓 Kickoff: 4:30 p.m. (PT)  \n📍 Location: Baja Sharkeez  \n📫 Address: 114 McFadden Place, Newport Beach, CA 92663\n\nRegister today and let us know you’ll be there. Go Canes! 🧡💚\n\nEvent Type\n\nTopics\n\nCopyright: 2025 University of Miami. All Rights Reserved.  \nEmergency Information  \nPrivacy Statement & Legal Notices\n</source>\n\n<source index=\"5\">\nTitle: Nearby Attractions & Experiences | Fairfield Inn & Suites Tustin Orange County\nPublisher: marriott.com\nText:\nNearby Attractions & Experiences | Fairfield Inn & Suites Tustin Orange County\n# Welcome to Fairfield by Marriott Inn & Suites Tustin Orange County\n## Nearby Things To Do\n### Local Attractions\n3333 Bristol Street, Costa Mesa, CA, USA, 92626\n\n  Fashion Island\n\n  401 Newport Ctr Drive, Newport Beach, CA, USA, 92660\n\n  Centennial Park\n\n  14722 Devonshire Avenue, Tustin, CA, USA, 92780\n\n  Segerstrom Center for the Arts\n\n  600 Town Center Drive, Costa Mesa, CA, USA, 92626\n\n  Newport Beach\n\n  Mcfadden Place And Ocean Front St, Newport Beach, CA, USA, 92663\n\n  Universal Studios Hollywood\n\n  100 Universal City Plz, Hollywood, CA, USA, 91608\n\n  Knotts Berry Farm\n</source>\n\nDefendants in source 1: Banzai Bowls; Mcfadden Place LLC"
+        }
+      ],
+      "betas": [
+        "server-side-fallback-2026-07-01"
+      ],
+      "fallbacks": "default"
+    }
+  },
+  "response": {
+    "match": false,
+    "source": 0,
+    "page_kind": "other",
+    "defendant": "Banzai Bowls",
+    "business_name": "",
+    "name_quote": "",
+    "location_quote": "",
+    "address": null,
+    "city": "",
+    "zip": null,
+    "business_type": "other",
+    "ambiguous": false,
+    "confidence": 0.95,
+    "reason": "No result is a listing for Banzai Bowls; results are only address or property pages for McFadden locations."
+  }
+}

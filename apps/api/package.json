@@ -11,10 +11,14 @@
     "typecheck": "tsc -p .",
     "script": "tsx --env-file-if-exists=.env",
     "radar": "tsx --env-file-if-exists=.env src/radar/cli.ts",
-    "backfill": "tsx --env-file-if-exists=.env src/radar/cli.ts backfill"
+    "backfill": "tsx --env-file-if-exists=.env src/radar/cli.ts backfill",
+    "seed": "tsx --env-file-if-exists=.env scripts/seed.ts",
+    "record-fixtures": "tsx --env-file-if-exists=.env scripts/record-fixtures.ts",
+    "scan-fixtures": "tsx --env-file-if-exists=.env scripts/scan-fixtures.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
+    "@curbside/emails": "workspace:*",
     "@curbside/shared": "workspace:*",
     "@hono/node-server": "^2.1.11",
     "@hono/zod-validator": "^0.9.1",

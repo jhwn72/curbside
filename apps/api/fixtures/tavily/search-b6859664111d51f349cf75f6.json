@@ -1,0 +1,102 @@
+{
+  "provider": "tavily",
+  "operation": "search",
+  "recorded_at": "2026-12-12T20:04:54.698Z",
+  "request": {
+    "query": "Bakes And Cafe Westhaven Center Orange County CA",
+    "options": {
+      "includeUsage": true,
+      "topic": "general",
+      "maxResults": 6,
+      "searchDepth": "basic",
+      "excludeDomains": [
+        "courtlistener.com",
+        "pacermonitor.com",
+        "trellis.law",
+        "unicourt.com",
+        "justia.com",
+        "casetext.com",
+        "law360.com",
+        "plainsite.org",
+        "courthousenews.com",
+        "docketbird.com",
+        "govinfo.gov",
+        "uscourts.gov",
+        "casemine.com",
+        "vlex.com",
+        "bizapedia.com",
+        "opencorporates.com",
+        "corporationwiki.com",
+        "buzzfile.com",
+        "dnb.com",
+        "zoominfo.com"
+      ]
+    }
+  },
+  "response": {
+    "query": "Bakes And Cafe Westhaven Center Orange County CA",
+    "responseTime": 0.01,
+    "images": [],
+    "results": [
+      {
+        "title": "Fresh Bakes Cafe",
+        "url": "https://tavily.com/knowledge/company/z4wLzCxbcw6D",
+        "content": "# Fresh Bakes Cafe\nID: z4wLzCxbcw6D\nWebsite: www.freshbakescafe.ae\nHeadquarters: Abu Dhabi, United Arab Emirates\nLinkedIn: www.linkedin.com/company/fresh-bakes-cafe · 5 followers\nIndustry: Retail Groceries\nCompany type: Private\nBusiness model: B2C\nSaaS: no\nSocial profiles: www.facebook.com/freshbakescafe, www.twitter.com/freshbakescafe, www.instagram.com/freshbakescafe\nPhone: 02-556 3011, 556 3011, 2553425 [...] Description: FreshBakes is a company that offers catering, franchising, decorating products, and baking parties. They provide customised orders and have a focus on beautiful design and exceptional taste. [...] \n\n## Products and services\nBusiness areas: Bakery and Cafe, Catering Services, Custom Cake Design, Franchise Operations\nProducts: Breakfast Dishes, Appetizers, Salads, Pastas, Burgers and Sandwiches, Cookies, Cupcakes, Muffins, Loaf Cakes, Gourmet Cakes, Donuts, Brownies and Small Cakes, Pastries and Sweets, Gluten-Free Products, Snacks and Biscotti, Custom Decorated Cakes for Events, Baking Parties and Workshops\n## Headcount\n- Now: 7 · +4 yearly (133.3%) · +1 quarterly · 0 monthly",
+        "rawContent": null,
+        "score": 0.33366618400000003,
+        "id": "7c258e-00",
+        "images": []
+      },
+      {
+        "title": "My Own Bakes Cafe",
+        "url": "https://tavily.com/knowledge/company/Opal5y3nCZld",
+        "content": "# My Own Bakes Cafe\nID: Opal5y3nCZld\nWebsite: www.cedarworldacademy.com\nHeadquarters: Puchong, Malaysia\nLinkedIn: www.linkedin.com/company/my-own-bakes-cafe · 14 followers\nIndustry: Restaurants\nCompany type: Privately Held\nBusiness model: B2C\nSaaS: no\nSocial profiles: www.facebook.com/pages/cedar-world-academy/459994687404032, www.twitter.com/cedarworldcwa\nPhone: 62-21-58908950 [...] Description: When you walk into our shop to start your day, we are dedicated to providing you with friendly service, a welcoming atmosphere, and above all else, excellent products made with the highest quality ingredients. If you are not satisfied, please let us know and we will do whatever we can to make things right!\n\n## Products and services\nBusiness areas: Food and Beverage Retail\nProducts: Food Products, Beverages [...] \n## Reputation\n- Employee review score: 4 from 1 reviews\n- Open roles: 0",
+        "rawContent": null,
+        "score": 0.32758324,
+        "id": "b9a313-01",
+        "images": []
+      },
+      {
+        "title": "Bag Of Cakes Irvine Reviews",
+        "url": "https://www.instagram.com/popular/bag-of-cakes-irvine-reviews",
+        "content": "# Bag Of Cakes Irvine Reviews\n## of bag\nthere’s indoor/outdoor seating and plenty of parking. the matcha tokyo roll and matcha einspanner were my favorites! 💚 definitely jealous of the csuf students who have this gem located so close to them. @bagofcakes.oc 🏷️ #orangecounty #oceats #ocfoodie #fullerton #koreandessert #bakery #koreanbakery #pastries #matcha #cookies #matchaeinspanner #cafe\n\n[![MUST visit Bakery/Cafe in Orange County, CA!\nAll of our products contain NO artificial additives or preservatives 🥐🍰☕️",
+        "rawContent": null,
+        "score": 0.23988314,
+        "id": "8da364-02",
+        "images": []
+      },
+      {
+        "title": "Best Pie Shops in Orange County | Enjoy OC",
+        "url": "https://enjoyorangecounty.com?p=18475",
+        "content": "# Best Pie Shops in Orange County\n## 3. Gourmet Pie and Café\nThe rave reviews of the Double Crust Blackberry Pie never end, and the Boysenberry Cream Cheese Pie is the best in Orange County. Take home a beautiful whole apple pie or a heavenly slice of blueberry peach. Our favorite pie is the amazing Lemon Sour Crème. The Gourmet Pie and Café bakes all pies in house using fresh ingredients and they taste just like you’d expect. Pre order your French apple or traditional pumpkin pie for Thanksgiving starting November 1st. [...] \n## 6. Porto’s Bakery and Café\nIf you’re an Orange County local, then we know you’re a fan of this Buena Park Bakery. Porto’s is a powerhouse café specializing in traditional Cuban food and delicacies. They also bake fabulous homemade Mini Pumpkin Pies during the holiday season. The crust is delicate and delicious, and the pumpkin filling is smooth and creamy with every bite. [...] Last year these mini pies sold out, so be ready starting November 15th when pre ordering starts. They also ship their best-selling pastries nationwide. Apple pies will also be on the seasonal holiday menu. Porto’s has a bustling ambience and everything on the menu is fit for a king.\n\n## 7. SusieCakes\n\n3321 Hyland Ave., Suite J, Costa Mesa, CA 92626  \n714-265-2253\n\n25473 Rancho Niguel Road, Suite B, Laguna Niguel, CA 92677  \n949-214-2253",
+        "rawContent": null,
+        "score": 0.23651622,
+        "id": "9ad9eb-03",
+        "images": []
+      },
+      {
+        "title": "Brew Bakes (Cafe & Bistro)",
+        "url": "https://tavily.com/knowledge/company/4GXE3PuQVcsG",
+        "content": "# Brew Bakes (Cafe & Bistro)\nID: 4GXE3PuQVcsG\nWebsite: www.brew-bakes-cafe-bistro.business.site\nHeadquarters: Dhubri, Assam, India\nLinkedIn: www.linkedin.com/company/brew-bakes-cafe-%26-bistro- · 42 followers\nIndustry: Food and Beverage Manufacturing\nBusiness model: B2B, B2C\nSaaS: yes\n\n## Products and services\nBusiness areas: Web Hosting Services\nProducts: Web Hosting\n## Headcount\n- Now: 7 · 0 quarterly · 0 monthly\n## Reputation\n- Open roles: 0",
+        "rawContent": null,
+        "score": 0.23071521200000003,
+        "id": "21fd41-04",
+        "images": []
+      },
+      {
+        "title": "Hotcakes Bakes — Small Business Development Corporation of Orange County",
+        "url": "https://sbfdoc.org/highlights/2022/9/23/hotcakes-bakes",
+        "content": "# Hotcakes Bakes\nHotcakes Bakes is a full-service bakery established in 2006. Baked goods include macaroons, cookies, cupcakes, and custom-made cakes. In 2020, the business completed renovations and expanded its offerings to include coffee/espresso, sandwiches, lunches, and gelato. The business was recently approved for a liquor license, and subject working capital will allow the completion of the expansion of a wine and cheese tasting room.",
+        "rawContent": null,
+        "score": 0.22084616,
+        "id": "79c2e3-05",
+        "images": []
+      }
+    ],
+    "answer": null,
+    "requestId": "75296058-3283-441e-9e42-af60963c0e6c",
+    "usage": {
+      "credits": 1
+    }
+  }
+}

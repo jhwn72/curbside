@@ -1,0 +1,102 @@
+{
+  "provider": "tavily",
+  "operation": "search",
+  "recorded_at": "2026-12-12T20:04:49.182Z",
+  "request": {
+    "query": "Le Saint Honore Olen Properties Orange County CA",
+    "options": {
+      "includeUsage": true,
+      "topic": "general",
+      "maxResults": 6,
+      "searchDepth": "basic",
+      "excludeDomains": [
+        "courtlistener.com",
+        "pacermonitor.com",
+        "trellis.law",
+        "unicourt.com",
+        "justia.com",
+        "casetext.com",
+        "law360.com",
+        "plainsite.org",
+        "courthousenews.com",
+        "docketbird.com",
+        "govinfo.gov",
+        "uscourts.gov",
+        "casemine.com",
+        "vlex.com",
+        "bizapedia.com",
+        "opencorporates.com",
+        "corporationwiki.com",
+        "buzzfile.com",
+        "dnb.com",
+        "zoominfo.com"
+      ]
+    }
+  },
+  "response": {
+    "query": "Le Saint Honore Olen Properties Orange County CA",
+    "responseTime": 0.01,
+    "images": [],
+    "results": [
+      {
+        "title": "Olen Properties",
+        "url": "https://tavily.com/knowledge/company/NqMprW6UJiba",
+        "content": "# Olen Properties\nID: NqMprW6UJiba\nWebsite: www.olen.com\nLegal name: Olen Properties Corp.\nHeadquarters: Newport Beach, CA, United States\nLinkedIn: www.linkedin.com/company/olenproperties · 2,574 followers\nIndustry: Real Estate\nIndustry codes: SIC 65, 653, NAICS 53, 531\nCompany type: Privately Held\nFounded: 1974\nBusiness model: B2B, B2C\nSaaS: no\nSocial profiles: www.crunchbase.com/organization/olen-properties-a132\nPhone: 1-949-644-6536, 1 949 644 6536, (949) 644-6536 [...] Description: Olen Properties is a property ownership and management company that has grown from a single business park to a portfolio spanning more than 30 million square feet across eight states. They have a methodical growth strategy, disciplined investment approach, and unwavering success. [...] \n\n## Products and services\nBusiness areas: Commercial Real Estate, Residential Property Management, Real Estate Investment, Property Leasing\nProducts: Commercial Property Management, Office Space Leasing, Warehouse Space Leasing, Research and Development Facility Leasing, Multi-Family Apartment Management, Residential Property Management Services",
+        "rawContent": null,
+        "score": 0.30569732,
+        "id": "7bf0d6-00",
+        "images": []
+      },
+      {
+        "title": "Excellence in Property Ownership and Management | Olen Properties",
+        "url": "https://olen.com",
+        "content": "# OLEN PROPERTIES\nCOMMITTED TO EXCELLENCE\n\n## COMPANY\n\nSince its founding in 1974, Olen has grown from a single business park to a portfolio spanning more than 30 million square feet across eight states. Olen's success has been built on its methodical growth strategy, its disciplined investment approach, its unwavering attention to detail, and its focus on hiring and promoting people who care.\n\nLEARN MORE [...] \n## APARTMENT HOMES\nOlen's apartment portfolio has grown from a single 16-unit complex in southern California to more than 17,000 units across eight states. With spacious interiors, thoughtful amenities, and seamless maintenance, we strive to provide a first-class living experience for our residents.\n\nSEARCH OUR DIRECTORY [...] \"I have seen a company of substantial stature, with a dedicated staff, rise from a personal dream. Today, we are very confident about our future and the achievement of even loftier goals. We know that in our industry there is no room for complacency.\"\n\n~Igor Olenicoff, Founder",
+        "rawContent": null,
+        "score": 0.29818472,
+        "id": "e80fca-01",
+        "images": []
+      },
+      {
+        "title": "LE SAINT HONORE",
+        "url": "https://tavily.com/knowledge/company/eamAZwQj6Oaj",
+        "content": "# LE SAINT HONORE\nID: eamAZwQj6Oaj\nWebsite: www.lesainthonore.fr\nHeadquarters: TOULOUSE, France\nLinkedIn: www.linkedin.com/company/le-saint-honore · 12 followers\nIndustry: Restaurants\nBusiness model: B2C, B2B\nSaaS: no\nSocial profiles: www.facebook.com/saveursdusainthonore/?locale=fr_fr\nPhone: 09 84 16 53 65, 02 47 50 54 11\nDescription: Le Saint-Honoré is a company specializing in wedding reception and reception in Touraine. [...] \n\n## Products and services\nBusiness areas: Catering Services, Restaurant Services, Event Catering\nProducts: Wedding Catering, Corporate Event Catering, Takeaway Meals, Group Restaurant Service, Buffet Catering [...] \n## Web traffic\n- Monthly visits: 193 (-48.4% change)\n- Pages per visit: 1\n- Average visit duration: 0 seconds\n- Bounce rate: 47%\n## Reputation\n- Open roles: 0",
+        "rawContent": null,
+        "score": 0.14718705,
+        "id": "a2351f-02",
+        "images": []
+      },
+      {
+        "title": "Water Permits Division Actions Q1 2018 AI Permit No. Facility Name ...",
+        "url": "https://www.deq.louisiana.gov/assets/docs/Permits/PA_Q1_2018.pdf",
+        "content": "02/21/2018 Water 139646 LAG532135 700 Asbury LLC GRP GEN20170001 02/21/2018 Water 139647 LAG532133 NU-Lite Electrical Supply GRP GEN20170001 02/21/2018 Water 139655 LAG532089 Traders Rendezvous RV Camp GRP GEN20170001 02/21/2018 Water 139697 LAG532556 Stone RV LLC - Bayside Marina & Campground GRP GEN20170001 02/21/2018 Water 139833 LAG532147 Valenti Apartments GRP GEN20170001 02/21/2018 Water 139834 LAG532138 Olen Bankston Apartments GRP GEN20170001 02/21/2018 Water 139836 LAG531686 CLC [...] Dollar #5483 GRP GEN20170001 02/21/2018 Water 190538 LAG534736 Bayou Welding Technologies LLC GRP GEN20170001 02/21/2018 Water 190555 LAG534733 Lagniappe Pet Services LLC - Lagniappe Pet Resort GRP GEN20170001 02/21/2018 Water 190560 LAG534742 Richard H Lea - The Honore Building GRP GEN20170001 02/21/2018 Water 190564 LAG534739 Moody-Price LLC GRP GEN20170001 02/21/2018 Water 190568 LAG534720 Cornerstone Development of Ascension LLC - Tidal Tank GRP GEN20170001 02/21/2018 Water 190596 LAG534750",
+        "rawContent": null,
+        "score": 0.024053553,
+        "id": "fc3dae-03",
+        "images": []
+      },
+      {
+        "title": "Lamoreaux Justice Center | Superior Court of California | County of Orange",
+        "url": "https://www.occourts.org/location/lamoreaux-justice-center",
+        "content": "# Judicial Council of California\nCounty of Orange\n\n# Lamoreaux Justice Center\n\n341 The City Drive South Orange, CA 92868-3205\n\n(657) 622-6878\n\n## Building Information\n\n## Cases Served\n\n## Services\n\nThis facility handles Juvenile, Family Law and Domestic Violence. Also housed at this facility is a Self-Help Center, Family Court Services and the Office of the Family Law Facilitator.\n\n> Note: Cameras and recording devices are not allowed into this Justice Center. [...] \n\n### Full Security Facility\n> #### WARNING:\n>\n> This Justice Center is a FULL SECURITY facility. All persons entering the building will be required to pass through a weapons screening device and have all hand-carried objects x-rayed.\n> [...] \n#### Mailing Address\n\n341 The City Drive South, Orange, CA 92868-320\n\n#### Maps / Parking / Floor Plan\n\nFacility Floor Plan\n\n#### Cities Served\n\nAll cities in Orange County and unincorporated areas.\n#### Quick Links\n* ##### General Court Information Telephone Numbers\n* ##### ADA & Lactation Accommodations\n* ##### Judicial Officers",
+        "rawContent": null,
+        "score": 0.018725162,
+        "id": "a0d377-04",
+        "images": []
+      },
+      {
+        "title": "Home | Superior Court of California | County of Orange",
+        "url": "https://www.occourts.org",
+        "content": "# Judicial Council of California\nCounty of Orange\n\nHeader logo Huntington Beach\n\nWelcome to the\n# Superior Court of Orange County\n* ## Jury Service\n* ## File @ Home\n* ## Online Case Access\n* ## Court Portal - Traffic & Criminal\n## Additional Online Services\n* ### Get OC Pay Number\nPayments, extensions and general Court information can be obtained through the automated phone system using this number.\n* ### Remote Appearance Info [...] \nThe Court offers the opportunity to appear remotely in some cases.\n* ### Ask a Question\nSubmit a question to the Court online.\n* ### Electronic Evidence Portal\nThe Court has implemented a portal for the submission of electronic evidence in selected courtrooms. [...] \n## News & Events\n341 The City Drive South  \n   Orange, CA 92868-3205  \n   United States\n\n  (657) 622-6878\n* ### North Justice Center\n1275 North Berkeley Avenue  \n   Fullerton, CA 92832-1258  \n   United States\n\n  (657) 622-5600\n* ### Stephen K. Tamura - West Justice Center",
+        "rawContent": null,
+        "score": 0.015130728,
+        "id": "620614-05",
+        "images": []
+      }
+    ],
+    "answer": null,
+    "requestId": "f68c2f7f-aab8-4ec5-9236-5792dbf1041f",
+    "usage": {
+      "credits": 1
+    }
+  }
+}

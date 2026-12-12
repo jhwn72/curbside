@@ -1,0 +1,153 @@
+{
+  "provider": "claude",
+  "operation": "structured:report_match",
+  "recorded_at": "2026-12-12T20:04:53.729Z",
+  "request": {
+    "params": {
+      "model": "claude-sonnet-5-5",
+      "max_tokens": 800,
+      "system": "You match a federal court docket to a public business listing. Source 1 is the docket from CourtListener (a disability-access lawsuit filed in the Santa Ana division of the Central District of California). Sources 2 and up are web search results.\nDecide whether one result is clearly a listing for one of the sued businesses: the business's own website, or a directory listing (Yelp, Google, TripAdvisor, Yellow Pages, a chain's store locator) for that business at a specific place.\nRules:\n- The listing must name the business with the same distinctive words as a defendant in source 1 (a trade name matching the legal name without \"Inc\"/\"LLC\" is fine). A similar but different name is not a match.\n- Many businesses share names. If more than one location or business could fit, or nothing ties the listing to this defendant beyond a common name, set ambiguous=true.\n- Landlords, shopping centers and property owners named in the case are not the business. Court, case-tracker, news and company-registry pages are not listings.\n- Quote text exactly as it appears in the listing. Never invent an address or city; if the listing shows no location, match=false.\n- Orange County, California cities include Anaheim, Santa Ana, Irvine, Huntington Beach, Garden Grove, Westminster, Fullerton, Costa Mesa, Orange, Tustin, Buena Park, Placentia, Yorba Linda, Mission Viejo, Lake Forest, Newport Beach, Laguna Niguel, San Clemente and others. Report the city as the listing shows it even if it is outside Orange County.\nUse the report_match tool.\n\nAnswer only by calling the `report_match` tool exactly once. Do not reply with plain text.",
+      "tools": [
+        {
+          "name": "report_match",
+          "description": "Report whether a search result is a listing for one of the sued businesses",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "match": {
+                "type": "boolean",
+                "description": "True only if one listing clearly is one of the sued businesses (not a namesake elsewhere, not its landlord or shopping center) and shows where it is"
+              },
+              "source": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Index of that listing (2 or higher); 0 if no match"
+              },
+              "page_kind": {
+                "type": "string",
+                "enum": [
+                  "business_site",
+                  "directory_listing",
+                  "registry",
+                  "news_or_legal",
+                  "property_or_landlord",
+                  "other"
+                ]
+              },
+              "defendant": {
+                "type": "string",
+                "description": "The defendant name, exactly as in source 1, that the listing is for"
+              },
+              "business_name": {
+                "type": "string",
+                "description": "The business name as the listing shows it (its trade name)"
+              },
+              "name_quote": {
+                "type": "string",
+                "description": "Verbatim text from the listing that names the business"
+              },
+              "location_quote": {
+                "type": "string",
+                "description": "Verbatim text from the listing with the address or city"
+              },
+              "address": {
+                "description": "Street address if the location quote has one",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "city": {
+                "type": "string"
+              },
+              "zip": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "business_type": {
+                "type": "string",
+                "enum": [
+                  "restaurant",
+                  "cafe_bakery",
+                  "bar",
+                  "retail",
+                  "grocery_market",
+                  "salon_nail_spa",
+                  "medical_dental",
+                  "auto_service",
+                  "hotel_motel",
+                  "gym_studio",
+                  "professional_office",
+                  "gas_station",
+                  "other"
+                ]
+              },
+              "ambiguous": {
+                "type": "boolean",
+                "description": "True if two or more different businesses could fit, or the listing might be a different business with a similar name"
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "reason": {
+                "type": "string",
+                "description": "One short sentence"
+              }
+            },
+            "required": [
+              "match",
+              "source",
+              "page_kind",
+              "defendant",
+              "business_name",
+              "name_quote",
+              "location_quote",
+              "address",
+              "city",
+              "zip",
+              "business_type",
+              "ambiguous",
+              "confidence",
+              "reason"
+            ]
+          },
+          "eager_input_streaming": true
+        }
+      ],
+      "tool_choice": {
+        "type": "auto"
+      },
+      "messages": [
+        {
+          "role": "user",
+          "content": "<source index=\"1\">\nTitle: Ong v. Dad's Donuts, LLC, 8:26-cv-02388 (C.D. Cal.)\nPublisher: CourtListener\nPublished: 2026-08-25\nText:\nCase: Ong v. Dad's Donuts, LLC\nDocket number: 8:26-cv-02388\nCourt: U.S. District Court, Central District of California\nDate filed: 2026-08-25\nNature of suit: 446 Civil Rights: Americans with Disabilities - Other\nCause: 42:12101 Americans With Disabilities Act\nPlaintiff: Jerry Ong\nDefendants: Dad's Donuts, LLC; Khoeung Yam\nPlaintiff's firm: Open Access Law, APC\n</source>\n\n<source index=\"2\">\nTitle: BATTLE OF THE BALBOA BARS! – OC Weekly\nPublisher: ocweekly.com\nText:\nBATTLE OF THE BALBOA BARS! – OC Weekly\n# BATTLE OF THE BALBOA BARS!\nAlthough many Newport mom-and-pops sell Balboa bars, even the Iowans know the best ones are those frozen over on Balboa Island at Dad's Donuts and Sugar 'n Spice. But which rules supreme over this toniest of villages? Here's the tale of the tape:\n\nLOCATION:Dad's Donuts occupies a bustling stretch of Marine Avenue where one can sit on a bench and watch the tourists flip-flop by. It's one of the more relaxing spots in Orange County, rivaled only by . . . [...] Sugar 'n Spice, just two shops down from Dad's. ADVANTAGE: Even. FAME: Dad's Donuts is the shop most mentioned in newspaper and magazine dispatches from Balboa Island, usually preceded or followed by the designation “institution.” Sugar 'n Spice, meanwhile, proudly displays an autographed, color cast photo of The O.C.on its storefront window—a good or bad endorsement, depending on your affinity for the show. I vote bad. ADVANTANGE:Dad's Donuts. HERITAGE: “Since 1945,” says Sugar 'n Spice. [...] ADVANTAGE: Dad's. OTHER MENU ITEMS: Each confectionary also sells Dreyer's ice cream and frozen bananas, although I cannot comment on the latter since bananas disgust me. True to its name, Dad's Donuts bakes doughnuts daily—a great pick is the ham-and-cheese croissant, the meat folded within like a mini-accordion, the cheese rather sharp, the croissant buttery and flaky enough to please a Parisian. Sugar 'n Spice, meanwhile, hawks hot dogs and soft pretzels worthy of a Independence Day picnic.\n</source>\n\n<source index=\"3\">\nTitle: 101 Places to Find the Best Treats in Orange County - Popsicle Blog\nPublisher: sandytoesandpopsicles.com\nText:\n101 Places to Find the Best Treats in Orange County - Popsicle Blog\n# 101 Places to Find the Best Treats in Orange County\nChurned Creamery (Tustin)  \nCloud Poke and Snow (Fullerton)  \nCream (Aliso Viejo & Irvine) - unique ice cream sandwiches  \nColdstone Creamery (Multiple Orange County Locations)  \nCreamistry (Anaheim, Brea, Cerritos, Irvine, Mission Viejo, Tustin & Corona ) - made with nitrogen  \nDad's Donuts & Ice Cream (Newport Beach) - Famous Balboa bars and chocolate dipped bananas  \nH2 Snow (Orange)  \nHoney & Butter (Irvine) [...] \n## Donuts and more\nCrafted Donuts (Fountain Valley)  \nDad's Donuts & Ice Cream (Newport Beach) - Famous Balboa bars and chocolate dipped bananas  \nDK's Donuts of Orange (Orange)  \nDK's Donuts of Tustin (Tustin)  \nDunkin Donuts (Garden Grove, Irvine, Santa Ana, Villa Park, Westminster & Yorba Linda)  \nKrispy Kreme (Orange & Mission Viejo)  \nPoqet Donuts (Irvine) - customize your own donuts\n</source>\n\nDefendants in source 1: Dad's Donuts, LLC; Khoeung Yam"
+        }
+      ],
+      "betas": [
+        "server-side-fallback-2026-07-01"
+      ],
+      "fallbacks": "default"
+    }
+  },
+  "response": {
+    "match": false,
+    "source": 0,
+    "page_kind": "news_or_legal",
+    "defendant": "Dad's Donuts, LLC",
+    "business_name": "Dad's Donuts",
+    "name_quote": "Dad's Donuts occupies a bustling stretch of Marine Avenue",
+    "location_quote": "Dad's Donuts occupies a bustling stretch of Marine Avenue",
+    "address": null,
+    "city": "Newport Beach",
+    "zip": null,
+    "business_type": "cafe_bakery",
+    "ambiguous": true,
+    "confidence": 0.2,
+    "reason": "Results are a news article and a blog roundup, not business listings with an address, and nothing ties them to the sued LLC."
+  }
+}

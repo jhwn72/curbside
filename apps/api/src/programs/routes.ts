@@ -8,6 +8,7 @@
 //   amount_text?  what it is worth, in words, e.g. to show after "Amount:"
 //   deadline?     last day to apply, YYYY-MM-DD
 //   deadline_text? instead of deadline when the page prints a range or a partial date; show it as is
+//   open_not_stated? true when no page says whether it is still open; the summary and notes say so too
 // ?relevant=1 reads the signed session only and answers 401 without one.
 import { Hono } from "hono";
 import { z } from "zod";

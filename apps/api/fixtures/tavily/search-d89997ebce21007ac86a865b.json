@@ -1,0 +1,102 @@
+{
+  "provider": "tavily",
+  "operation": "search",
+  "recorded_at": "2026-12-12T20:04:52.146Z",
+  "request": {
+    "query": "Golden Orange County CA",
+    "options": {
+      "includeUsage": true,
+      "topic": "general",
+      "maxResults": 6,
+      "searchDepth": "basic",
+      "excludeDomains": [
+        "courtlistener.com",
+        "pacermonitor.com",
+        "trellis.law",
+        "unicourt.com",
+        "justia.com",
+        "casetext.com",
+        "law360.com",
+        "plainsite.org",
+        "courthousenews.com",
+        "docketbird.com",
+        "govinfo.gov",
+        "uscourts.gov",
+        "casemine.com",
+        "vlex.com",
+        "bizapedia.com",
+        "opencorporates.com",
+        "corporationwiki.com",
+        "buzzfile.com",
+        "dnb.com",
+        "zoominfo.com"
+      ]
+    }
+  },
+  "response": {
+    "query": "Golden Orange County CA",
+    "responseTime": 0.01,
+    "images": [],
+    "results": [
+      {
+        "title": "About Us | Golden Property Solutions, Orange County CA",
+        "url": "https://www.gpsmanage.com/about-us",
+        "content": "# ABOUT GPS\nABOUT GPS\n\nGolden Property Solutions is a property management company based out of the San Gabriel Valley. Our Company is a family owned and operated business with personal experience in running, operating and maintaining Multi-family and Commercial properties. Our company is built on honesty and integrity, understanding both the Property Owner's and Tenant's perspective. [...] \n\n#### OUR MISSION\n\n Our mission at Golden Property Solutions is to provide our property owners with quality solutions to everyday problems. We also strive to provide our property owners with the best possible return on their investment while, at the same time, offering quality service and product to tenants.\n\n#### Putting the Pieces Together\n\nPutting the Pieces Together [...] CONTACT US\n\n#### Authentic Values\n\nWe believe good business is made from holding onto great values. We base our work on honesty, integrity, and kindness to all our clients and tenants.\n\n#### Expert Team\n\nYour property will be handled by experts every time. We make sure you our staff is prepared and trained to best help with your needs.\n\n#### Quality Guaranteed\n\nYou’ll find the support you need to ensure that things runs smoothly. We’re here to help you with any questions.",
+        "rawContent": null,
+        "score": 0.43020716,
+        "id": "a92ecf-00",
+        "images": []
+      },
+      {
+        "title": "Orange County Community Foundation<!-- --> - Golden",
+        "url": "https://portal.goldenvolunteer.com/organizations/orange-county-community-foundation-newport-beach-ca",
+        "content": "# Orange County Community Foundation\n- 95%Charity Navigator Logo\n- Full Rating Details\n- EIN 33-0378778\nThe Orange County Community Foundation connects donors and nonprofit agencies working towards a common goal: to improve the quality of life for our community. Our service-driven approach drives every action and decision. Simply stated, we make it easy for donors to grant effective and enduring gifts to charitable organizations whether in Orange County, the U.S. or the world. [...] In addition, we partner with nonprofit agencies serving our community, and professional advisors counseling clients on estate and legacy plans.\n* [...] \n\n## Headquarter Address\n> 4041 MacArthur Boulevard  \n> Suite 510  \n> Newport Beach, CA 92660\n\nThe best way to volunteer, manage community service programs, and track hours.\n\nDownload the app to access Golden on-the-go.\n\nAppStore LinkPlay Store Link\n*  \n- About Golden\n- Blog\n- Contact\n- FAQ\nTerms of Service & Privacy Policy  |  © 1 Inc.\n\nFind a Volunteer Opportunity\n- \n- \n- \n- \nTerms of Service & Privacy Policy  |  © 1 Inc.",
+        "rawContent": null,
+        "score": 0.42161134,
+        "id": "891409-01",
+        "images": []
+      },
+      {
+        "title": "Goodwill of Orange County<!-- --> - Golden",
+        "url": "https://portal.goldenvolunteer.com/organizations/goodwill-of-orange-county-santa-ana-ca",
+        "content": "# Goodwill of Orange County\n## Headquarter Address\n> 410 North Fairview Street  \n> Santa Ana, CA 92703\n\nThe best way to volunteer, manage community service programs, and track hours.\n\nDownload the app to access Golden on-the-go.\n\nAppStore LinkPlay Store Link\n*  \n- About Golden\n- Blog\n- Contact\n- FAQ\nTerms of Service & Privacy Policy  |  © 1 Inc.\n\nFind a Volunteer Opportunity\n- \n- \n- \n- \nTerms of Service & Privacy Policy  |  © 1 Inc.",
+        "rawContent": null,
+        "score": 0.4137732,
+        "id": "74c92e-02",
+        "images": []
+      },
+      {
+        "title": "Court Appointed Special Advocates of Orange County<!-- --> - Golden",
+        "url": "https://portal.goldenvolunteer.com/organizations/court-appointed-special-advocates-of-orange-county-santa-ana-ca",
+        "content": "# Court Appointed Special Advocates of Orange County\nFounded in 1985, Court Appointed Special Advocates (CASA) of Orange County serves children who, for their own protection, have been removed from their homes and placed in foster care. Judges refer the most serious cases of child abuse and neglect to CASA so that one volunteer can consistently spend time with one child, building a relationship and ensuring that each child is receiving the support and attention he or she needs and deserves while going through the foster care process. [...] \n## Headquarter Address\n> 1505 East Seventeenth Street  \n> Suite 214  \n> Santa Ana, CA 92705\n\nThe best way to volunteer, manage community service programs, and track hours.\n\nDownload the app to access Golden on-the-go.\n\nAppStore LinkPlay Store Link\n*  \n- About Golden\n- Blog\n- Contact\n- FAQ\nTerms of Service & Privacy Policy  |  © 1 Inc.\n\nFind a Volunteer Opportunity\n- \n- \n- \n- \nTerms of Service & Privacy Policy  |  © 1 Inc.",
+        "rawContent": null,
+        "score": 0.39111522,
+        "id": "b2daee-03",
+        "images": []
+      },
+      {
+        "title": "Golden Properties | Orange County Real Estate",
+        "url": "https://www.goldenprop.com",
+        "content": "888.474.1699\n\ninfo(at)goldenprop(dotted)com\n\n77104 Calle Mazatlan  \n La Quinta, CA 92253   \n 29851 Aventura, Ste 80414  \nRancho Santa Margarita, CA 92688\n\nfacebook   yelp\n\n## Main Content\n\n## Upperfold\n\nSearch Homes in Orange County Search Homes in Greater Palm Springs [...] \n# - About Golden Properties Excellence in Service. Distinction in Quality.\nBuyers\n\nSellers\n\nMortgage\n\nProperty Management\n\n## - Explore Orange County\n\nLaguna Niguel Laguna Woods/  \nLaguna Hills San Clemente Mission Viejo Irvine/Lake Forest Coto De Caza Las Flores/  \nTrabuco Canyon\n\nLadera Ranch Rancho Mission Viejo Newport Beach/Corona  \nDel Mar/Newport Coast Laguna Beach San Juan Capistrano/  \nDana Point Aliso Viejo Costa Mesa\n\nView All\n\nAliso  \nViejo\n\nCosta  \nMesa\n\nCoto  \nDe Caza\n\nIrvine Lake  \nForest\n\nLadera  \nRanch\n\nLaguna  \nWoods Laguna  \nHills\n\nLaguna  \nBeach [...] \n\nLaguna  \nNiguel\n\nLas  \nFlores Trabuco  \nCanyon\n\nMission  \nViejo\n\nNewport  \nBeach Corona  \nDel Mar Newport  \nCoast\n\nRancho  \nMission Viejo\n\nSan  \nClemente\n\nSan Juan  \nCapistrano Dana  \nPoint\n\n## - Explore Greater Palm Springs\n\nCathedral City Coachella Desert Hot Springs Indian Wells Indio La Quinta Palm Desert Palm Springs Rancho Mirage Thermal\n\nView All\n\nCathedral  \nCity\n\nCoachella\n\nDesert Hot  \nSprings\n\nIndian  \nWells\n\nIndio\n\nLa Quinta\n\nPalm  \nDesert\n\nPalm Springs\n\nThermal",
+        "rawContent": null,
+        "score": 0.38589525,
+        "id": "2216bf-04",
+        "images": []
+      },
+      {
+        "title": "Habitat for Humanity of Orange County Inc<!-- --> - Golden",
+        "url": "https://portal.goldenvolunteer.com/organizations/habitat-for-humanity-of-orange-county-inc-santa-ana-ca",
+        "content": "# Habitat for Humanity of Orange County Inc\n## Headquarter Address\n> 2200 Ritchey Street  \n> Santa Ana, CA 92705\n\nThe best way to volunteer, manage community service programs, and track hours.\n\nDownload the app to access Golden on-the-go.\n\nAppStore LinkPlay Store Link\n*  \n- About Golden\n- Blog\n- Contact\n- FAQ\nTerms of Service & Privacy Policy  |  © 1 Inc.\n\nFind a Volunteer Opportunity\n- \n- \n- \n- \nTerms of Service & Privacy Policy  |  © 1 Inc.",
+        "rawContent": null,
+        "score": 0.38462317,
+        "id": "851138-05",
+        "images": []
+      }
+    ],
+    "answer": null,
+    "requestId": "193a065b-08e7-4ca7-a545-48cb399d14a0",
+    "usage": {
+      "credits": 1
+    }
+  }
+}

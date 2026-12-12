@@ -1,0 +1,102 @@
+{
+  "provider": "tavily",
+  "operation": "search",
+  "recorded_at": "2026-12-12T20:04:51.966Z",
+  "request": {
+    "query": "Aqua Liquid Lounge Orange County CA",
+    "options": {
+      "includeUsage": true,
+      "topic": "general",
+      "maxResults": 6,
+      "searchDepth": "basic",
+      "excludeDomains": [
+        "courtlistener.com",
+        "pacermonitor.com",
+        "trellis.law",
+        "unicourt.com",
+        "justia.com",
+        "casetext.com",
+        "law360.com",
+        "plainsite.org",
+        "courthousenews.com",
+        "docketbird.com",
+        "govinfo.gov",
+        "uscourts.gov",
+        "casemine.com",
+        "vlex.com",
+        "bizapedia.com",
+        "opencorporates.com",
+        "corporationwiki.com",
+        "buzzfile.com",
+        "dnb.com",
+        "zoominfo.com"
+      ]
+    }
+  },
+  "response": {
+    "query": "Aqua Liquid Lounge Orange County CA",
+    "responseTime": 0.01,
+    "images": [],
+    "results": [
+      {
+        "title": "Aqua Lounge Orange County, CA - Last Updated November 2026",
+        "url": "https://www.yelp.com/search?find_desc=Aqua+Lounge&find_loc=Orange+County%2C+CA",
+        "content": "Top 10 Best Aqua Lounge in Orange County, CA - Last Updated October 2026 - Yelp - Aqua Bar & Lounge, Mesa, Pendry, Pharaoh Karaoke Lounge, Club 33,",
+        "rawContent": null,
+        "score": 0.53367084,
+        "id": "adb4c0-00",
+        "images": []
+      },
+      {
+        "title": "Aqua Liquid Lounge LLC Newport Beach, CA - filing information",
+        "url": "https://www.bizprofile.net/ca/newport-beach/aqua-liquid-lounge-llc",
+        "content": "# Aqua Liquid Lounge LLC\n## Filing information\n|  |  |\n|---|---|\n| Company Name | Aqua Liquid Lounge LLC |\n| Entity type | Limited Liability Company |\n| Governing Agency | California Secretary of State |\n| Document Number | 202463613002 |\n| Date Filed | August 27, 2024 |\n| Company Age | 2 years 3 months | [...] \n| State | CA |\n| Status | Active |\n| Formed In | California |\n| Standing |  |\n| Secretary of State | Good |\n| Franchise Tax Board | Good |\n| Agent | Good |\n| Victims of Corporate Fraud Compensation Fund | Good |\n| Type of Business | Restaurant Group | [...] \nThe data on Aqua Liquid Lounge LLC was extracted from the California Secretary of State's Registry as of 3/25/2026.\n\n## Company Contacts\n\n### Principal Address\n\n380 Promontory Dr W  \nNewport Beach, CA 92660\n\n### Mailing Address\n\n380 Promontory Dr W  \nNewport Beach, CA 92660\n\n### Agent\n\n1505 Corporation  \nUnited States Corporation Agents, Inc.  \n500 North Brand Boulevard Suite 890  \nGlendale, CA 91203",
+        "rawContent": null,
+        "score": 0.40538988,
+        "id": "e82f79-01",
+        "images": []
+      },
+      {
+        "title": "Aqua Naples on Fifth (Main) - Naples, FL",
+        "url": "https://aquafifth.com",
+        "content": "# The Aqua Experience\n## Refined cuisine, handcrafted cocktails, and unforgettable evenings await.\nAqua has been a destination for exceptional dining since 2011. Savor Mediterranean-inspired seafood, perfectly prepared steaks, and expertly crafted cocktails while enjoying live music in an elegant setting that captures the vibrant spirit of Naples.",
+        "rawContent": null,
+        "score": 0.024609929,
+        "id": "459521-02",
+        "images": []
+      },
+      {
+        "title": "The MINA Group Restaurants | Craveable Culinary Experiences",
+        "url": "https://theminagroup.com/brands",
+        "content": "# Restaurants\n- View All Brands »\nA wooden table set with a variety of gourmet dishes, featuring a wooden board with grilled steaks, rosemary, bone marrow, and roasted garlic at the center, surrounded by plates of lobster, roasted potatoes, polenta, pasta, wine, and other richly garnished sides.\n\nAcqua Bistecca\n\nInspired by the convivial spirit of Italian cuisine, featuring a menu of shareable bites, house-made pastas, fresh seafood, and chargrilled steak [...] A grilled steak and a serving of seasoned potato cubes are plated on a white dish with a small cup of sauce. A steak knife is on the right, and a glass of red wine is on the left, all set on a wooden table.\n\nBourbon Pub\n\nElevated comfort food, craft cocktails, and a lively atmosphere create the ultimate destination for casual dining and game-day gatherings. [...] A marble table filled with assorted pastries and desserts, including croissants, pain au chocolat, fruit-topped shaved ice in cups, a muffin, and various iced drinks. Green plants and part of a wicker bag are visible in the background.\n\nSweet July Cafe\n\nSweet July Cafe brings together California wellness and Caribbean hospitality in a feel-good café designed to elevate your everyday rhythm.",
+        "rawContent": null,
+        "score": 0.00930395,
+        "id": "963761-03",
+        "images": []
+      },
+      {
+        "title": "Civil Case Access | Superior Court of California | County of Orange",
+        "url": "https://www.occourts.org/online-services/case-access/civil-case-access",
+        "content": "# Civil Case Access\nRead more information regarding viewing/purchasing documents and sanctions warning for including social security numbers and financial account information in documents submitted to the court.\n\nTo access unlawful detainer / eviction cases, you must provide: the complete name of one plaintiff, the complete name of one defendant, and the exact address of the subject premises as provided on the complaint. [...] \n\n## INFORMATION DISCLAIMER\nTo begin your search for information please select 'Accept Terms' below\n\nThe information provided on and obtained from this site does not constitute the official record of Orange County Superior Court. This information is provided as a service to the general public. Any user of this information is hereby advised that it is being provided \"as is\". The information provided may be subject to errors or omissions. [...] Please read the court's Privacy Policy for more details. To obtain an \"official certified\" record of the court, please visit the Court and request the specific documents in person or do so in writing. Certification and copy fee information is available on our Fee Schedule page.\n\n> You must Accept Terms to continue!\n\nAccept Terms",
+        "rawContent": null,
+        "score": 0.007968815,
+        "id": "7feff5-04",
+        "images": []
+      },
+      {
+        "title": "Client Challenge",
+        "url": "https://www.yelp.com/biz/aqua-lounge-newport-beach-2",
+        "content": "&lt;div class=\"noscript-container\"&gt; &lt;div class=\"noscript-content\"&gt;&lt;img src=\"/\\_fs-ch-1T1wmsGaOgGaSxcX/assets/errorIcon.svg\" alt=\"\" class=\"error-icon\"&gt;&lt;/img&gt; &lt;span class=\"noscript-span\"&gt;JavaScript is disabled in your browser.&lt;/span&gt; &lt;p&gt;Please enable JavaScript to proceed.&lt;/p&gt; &lt;/div&gt; &lt;/div&gt; A required part of this site couldn’t load. This may be due to a browser extension, network issues, or browser settings. [...] Please check your connection, disable any ad blockers, or try using a different browser.",
+        "rawContent": null,
+        "score": 0.007176882,
+        "id": "8ce37c-05",
+        "images": []
+      }
+    ],
+    "answer": null,
+    "requestId": "97d8e1b0-7e4f-41e3-9d4a-2125e13ba32a",
+    "usage": {
+      "credits": 1
+    }
+  }
+}
