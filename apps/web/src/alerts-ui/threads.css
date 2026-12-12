@@ -1,9 +1,10 @@
-/* Source threads (first alert). Colors are the system's own: teal = you, amber = recent suit, navy ink.
-   Glow uses the lead's glow tokens when present (--cs-glow-you, --cs-glow-recent), else teal/amber at low alpha.
+/* Source threads (first alert). Colors and glows are the system's own (MOTION.md v1.1): teal = you
+   (--cs-you, light core --cs-you-glow, halo --cs-glow-you), amber = recent suit, navy ink.
+   One looping glow at a time: the spark on the lit thread (the notification ping runs only before it).
    Reduced motion: no streaming, no drawing, no flow; lines are static and things fade. */
 
 .st-stage {
-  --st-glow: var(--cs-glow-you, rgba(15, 118, 110, .55));
+  --st-glow: color-mix(in srgb, var(--cs-you-glow) 55%, transparent); /* halo color for drop-shadows */
   --st-glow-soft: var(--cs-you-tint);
   --st-thread-idle: rgba(20, 35, 60, .16);
   position: fixed; inset: 0; z-index: 60;
@@ -35,7 +36,7 @@
 /* The glow that spreads from the pin itself */
 .st-origin {
   position: fixed; z-index: 1; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%;
-  background: var(--cs-you); box-shadow: 0 0 24px 8px var(--st-glow);
+  background: var(--cs-you); box-shadow: var(--cs-glow-you);
 }
 .st-origin::before {
   content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--cs-you);
@@ -69,7 +70,7 @@
 .st-word { display: inline; animation: cs-sharpen 420ms var(--cs-ease) both; animation-delay: calc(var(--w, 0) * 28ms); }
 .st-caret {
   display: inline-block; width: 9px; height: 1.05em; margin-left: 3px; vertical-align: -0.15em; border-radius: 3px;
-  background: var(--cs-you); box-shadow: 0 0 12px var(--st-glow); animation: st-blink 1s steps(2) infinite;
+  background: var(--cs-you); box-shadow: var(--cs-glow-you-soft);
 }
 
 /* Citation chip (affectUI cited answer): navy number disc, lights teal with its thread */
@@ -82,8 +83,8 @@
 }
 /* 44px tap area around the small chip */
 .st-cite::after { content: ""; position: absolute; inset: -9px; }
-.st-cite:hover, .st-sentence.is-active .st-cite { background: var(--cs-you); box-shadow: 0 0 0 4px var(--st-glow-soft), 0 0 18px var(--st-glow); }
-.st-cite:focus-visible { outline: var(--cs-focus); outline-offset: 3px; }
+.st-cite:hover, .st-sentence.is-active .st-cite { background: var(--cs-you); box-shadow: var(--cs-glow-you); }
+.st-cite:focus-visible { outline: none; box-shadow: var(--cs-glow-focus); }
 
 /* ---------- Threads ---------- */
 .st-threads { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; overflow: visible; }
@@ -91,10 +92,10 @@
 .st-path { fill: none; stroke: var(--st-thread-idle); stroke-width: 1.25; stroke-linecap: round; transition: stroke .3s, stroke-width .3s, opacity .3s; }
 .st-path.is-drawing { stroke-dasharray: 1; stroke-dashoffset: 1; animation: st-draw 900ms var(--cs-ease) forwards; }
 .st-path.is-lit { stroke: var(--cs-you); stroke-width: 2; }
-.st-glowline { fill: none; stroke: var(--cs-you); stroke-width: 7; stroke-linecap: round; opacity: 0; filter: blur(5px); transition: opacity .3s; }
+.st-glowline { fill: none; stroke: var(--cs-you-glow); stroke-width: 7; stroke-linecap: round; opacity: 0; filter: blur(5px); transition: opacity .3s; }
 .st-glowline.is-lit { opacity: .45; }
-.st-spark { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-dasharray: .035 .965; opacity: 0; }
-.st-spark.is-lit { opacity: 1; animation: st-flow 1.6s linear infinite; filter: drop-shadow(0 0 4px var(--cs-you)); }
+.st-spark { fill: none; stroke: var(--cs-card); stroke-width: 3; stroke-linecap: round; stroke-dasharray: .035 .965; opacity: 0; }
+.st-spark.is-lit { opacity: 1; animation: st-flow 1.6s linear infinite; filter: drop-shadow(0 0 4px var(--cs-you-glow)); }
 .st-end { fill: var(--cs-card); stroke: var(--st-thread-idle); stroke-width: 1.25; transition: fill .3s, stroke .3s; }
 .st-end.is-lit { fill: var(--cs-you); stroke: var(--cs-you); }
 
@@ -121,17 +122,17 @@
 }
 .st-doc.is-active, .st-doc:hover, .st-doc:focus-visible {
   transform: rotate(0deg) translateX(var(--shift, 0px)) translateY(-6px) scale(1.035);
-  box-shadow: var(--cs-shadow-dialog), 0 0 0 2px var(--cs-you), 0 0 36px var(--st-glow);
+  box-shadow: var(--cs-shadow-dialog), var(--cs-glow-you);
   opacity: 1;
 }
-.st-doc:focus-visible { outline: var(--cs-focus); outline-offset: 4px; }
+.st-doc:focus-visible { outline: none; box-shadow: var(--cs-shadow-dialog), var(--cs-glow-focus); }
 .st-doc-mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: -.01em; }
 .st-doc-lines { display: flex; flex-direction: column; gap: 4px; }
 .st-doc-lines > span { display: block; height: 3px; border-radius: 2px; background: rgba(20, 35, 60, .1); }
 
 /* ---------- Watching footer ---------- */
 .st-live { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--cs-you); flex: none; }
-.st-live::after { content: ""; position: absolute; inset: 0; border-radius: 50%; animation: st-ping 2.4s var(--cs-ease) infinite; }
+.st-live { box-shadow: var(--cs-glow-you-soft); } /* still: the lit thread owns the one looping glow */
 
 @keyframes st-notify-in { from { opacity: 0; transform: translate(-50%, calc(-100% - 4px)) scale(.8); } }
 @keyframes st-ping { 0% { box-shadow: 0 0 0 0 var(--st-glow, rgba(15,118,110,.5)); } 100% { box-shadow: 0 0 0 14px rgba(15, 118, 110, 0); } }
@@ -139,12 +140,11 @@
 @keyframes st-draw { to { stroke-dashoffset: 0; } }
 @keyframes st-grow { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes st-flow { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes st-blink { 50% { opacity: 0; } }
 @keyframes st-doc-in { from { opacity: 0; transform: translateY(18px) scale(.94) rotate(var(--tilt, 0deg)); filter: blur(6px); } }
 
 @media (prefers-reduced-motion: reduce) {
   .st-notify, .st-dim, .st-doc, .st-word { animation: cs-fade var(--cs-fade) both !important; animation-delay: 0s !important; }
-  .st-notify-dot::before, .st-notify-dot::after, .st-origin::before, .st-live::after, .st-caret { animation: none; }
+  .st-notify-dot::before, .st-notify-dot::after, .st-origin::before { animation: none; }
   .st-path.is-drawing { animation: none; stroke-dashoffset: 0; stroke-dasharray: none; }
   .st-spark.is-lit { animation: none; opacity: 0; }
   .st-inner { animation: none; stroke-dasharray: none; }

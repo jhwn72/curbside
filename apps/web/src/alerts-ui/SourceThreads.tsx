@@ -26,12 +26,12 @@ import { composeThread, pickLawsuit, sentenceText, type Doc, type Sentence, type
 import { DocCard } from "./DocCard";
 import { Watching } from "./Watching";
 import { useThreadPaths } from "./useThreadPaths";
+import { prefersReducedMotion } from "@/design/motion";
 import "./threads.css";
 
 const MAX_WAIT_MS = 3200; // the map's fly-to (--cs-flyto) finishes before the notification
 const NOTIFY_MS = 1500;
 
-const reducedMotion = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** English frames, English values, so a sentence never mixes languages. */
 const words = {
@@ -58,7 +58,7 @@ export function SourceThreads({
   const { t } = useI18n();
   const titleId = useId();
   const { res, retry } = useFirstAlert();
-  const reduced = useMemo(reducedMotion, []);
+  const reduced = useMemo(prefersReducedMotion, []);
 
   const item = near.state === "ok" ? pickLawsuit(near.data) : undefined;
   const thread: Thread | undefined = useMemo(
@@ -118,22 +118,25 @@ export function SourceThreads({
   }, [onClose]);
 
 
-  // The card grows out of the notification (FLIP), landing on the spring.
+  // The card grows out of the notification (FLIP), landing on the spring. Threads wait until it has landed.
+  const [grown, setGrown] = useState(false);
   useLayoutEffect(() => {
     if (phase !== "open") return;
     headingRef.current?.focus({ preventScroll: true });
     const card = cardRef.current;
     const f = from.current;
-    if (!card || !f || reduced) return;
+    if (!card || !f || reduced) return setGrown(true);
     const to = card.getBoundingClientRect();
     const s = Math.max(0.2, f.width / to.width);
-    card.animate(
+    const anim = card.animate(
       [
         { transform: `translate(${f.left - to.left}px, ${f.top - to.top}px) scale(${s}, ${Math.max(0.08, f.height / to.height)})`, opacity: 0.6, borderRadius: "999px" },
         { transform: "none", opacity: 1, borderRadius: "38px" },
       ],
-      { duration: 760, easing: "cubic-bezier(.34, 1.25, .64, 1)" },
+      { duration: 760, easing: getComputedStyle(document.documentElement).getPropertyValue("--cs-spring").trim() || "ease-out" },
     );
+    anim.onfinish = () => setGrown(true);
+    return () => anim.cancel();
   }, [phase, reduced]);
 
   // ---------- Streaming ----------
@@ -163,7 +166,7 @@ export function SourceThreads({
 
   const layoutRef = useRef<HTMLDivElement>(null);
   const docsRef = useRef<HTMLOListElement>(null);
-  const paths = useThreadPaths(layoutRef, docsRef, `${count}:${shownDocs.length}:${phase}`);
+  const paths = useThreadPaths(layoutRef, docsRef, `${count}:${shownDocs.length}:${phase}:${grown}`);
 
   // Arrow keys move sentence to sentence (each sentence's first chip).
   const onTextKey = (e: ReactKeyboardEvent) => {
@@ -222,7 +225,7 @@ export function SourceThreads({
           </button>
 
           <div ref={layoutRef} className="st-layout" role="dialog" aria-modal="true" aria-labelledby={titleId}>
-            <svg className="st-threads" aria-hidden="true">
+            <svg className={"st-threads" + (grown ? "" : " invisible")} aria-hidden="true">
               {paths
                 .filter((p) => !p.mobile || p.si === active)
                 .map((p) => {
