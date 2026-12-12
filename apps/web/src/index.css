@@ -1,0 +1,65 @@
+@import "tailwindcss";
+@import "./design/tokens.css";
+@import "./design/theme.css";
+@import "./design/motion.css";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+@layer base {
+html { font-size: 100%; }
+body {
+  margin: 0;
+  background: var(--cs-ground);
+  color: var(--cs-ink);
+  font-family: var(--cs-font);
+  font-size: var(--cs-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+:where(button, a, [role="button"], input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: var(--cs-focus);
+  outline-offset: 3px;
+}
+
+a { color: var(--cs-ink); text-underline-offset: 3px; }
+
+.cs-eyebrow {
+  font-size: var(--cs-eyebrow); font-weight: 600; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--cs-ink-muted);
+}
+
+.cs-glass {
+  background: var(--cs-glass-strong);
+  -webkit-backdrop-filter: var(--cs-glass-blur);
+  backdrop-filter: var(--cs-glass-blur);
+}
+
+.sr-only-focusable:not(:focus) {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+}
+
+/* MapLibre popups in Curbside style */
+.maplibregl-popup-content {
+  border-radius: var(--cs-r-sheet);
+  background: var(--cs-card);
+  box-shadow: var(--cs-shadow-toast);
+  padding: 0;
+  font-family: var(--cs-font);
+}
+.maplibregl-popup-close-button {
+  width: 44px; height: 44px; font-size: 24px; color: var(--cs-ink-soft); border-radius: 0 var(--cs-r-sheet) 0 12px;
+}
+.maplibregl-ctrl-attrib { font-size: 13px; }
+.maplibregl-ctrl-attrib a { color: var(--cs-ink); }
+
+/* The owner's own business on the map: the one teal element ("you"). */
+.cs-you-pin {
+  display: grid; place-items: center;
+  min-width: 52px; height: 34px; padding: 0 12px;
+  border-radius: var(--cs-r-pill);
+  background: var(--cs-you); color: #fff;
+  border: 3px solid var(--cs-card);
+  box-shadow: var(--cs-shadow-raised);
+  font: 600 15px/1 var(--cs-font);
+}

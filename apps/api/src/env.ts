@@ -27,6 +27,12 @@ export const EnvSchema = z.object({
   COURTLISTENER_TOKEN: optionalString,
   RESEND_API_KEY: optionalString,
   ADMIN_TOKEN: optionalString,
+  /** HMAC key for session cookies and magic-link tokens. Set it in production; dev makes a random one per process. */
+  SESSION_SECRET: optionalString,
+  /** Where owners open the app. Magic links point here (Vite proxies /v1 to the API in dev). */
+  PUBLIC_WEB_URL: z.string().default("http://localhost:5173"),
+  /** Sender for magic-link emails sent through Resend, e.g. "Curbside <hello@example.org>". */
+  EMAIL_FROM: optionalString,
 
   /** 0 = live, 1 = replay recorded responses only, record = live and save responses. */
   CURBSIDE_FIXTURES: z.enum(["0", "1", "record"]).default("0"),
