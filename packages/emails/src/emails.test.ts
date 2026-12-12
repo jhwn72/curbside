@@ -1,27 +1,129 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { NOT_LEGAL_ADVICE } from "@curbside/shared";
+import { BUSINESS_TYPES, ISSUE_CATEGORIES, NOT_LEGAL_ADVICE, type LawsuitRecord } from "@curbside/shared";
 import type * as PublicEntry from "../index.js";
-import { findProblems, placeholderInput, renderAlertEmail } from "./index";
+import { findProblems, placeholderInput, renderAlertEmail, type AlertEmailInput } from "./index";
+import { color } from "./layout";
+import { LOCALES, matchLocale, STRINGS } from "./strings";
 
 // Fails the typecheck if index.d.ts stops matching the real code.
 ({ findProblems, placeholderInput, renderAlertEmail }) satisfies typeof PublicEntry;
 
-for (const kind of ["first", "instant", "weekly"] as const) {
-  test(`${kind}: HTML and plain text both carry the required parts`, async () => {
-    const input = placeholderInput(kind);
-    assert.deepEqual(findProblems(input), []);
-    const email = await renderAlertEmail(input);
-    const required = [
-      NOT_LEGAL_ADVICE, input.unsubscribe_url, input.delete_url, input.items[0].record.sources[0].url,
-      input.items[0].applicability.why_it_matters, input.items[0].applicability.checks[0].text,
+const KINDS = ["first", "instant", "weekly"] as const;
+const inLanguage = (kind: AlertEmailInput["kind"], owner_language: string) => {
+  const input = placeholderInput(kind);
+  input.profile.owner_language = owner_language;
+  return input;
+};
+/** An email about suits only, each the placeholder record with some fields changed. */
+const withSuits = (owner_language: string, ...changes: Partial<LawsuitRecord>[]) => {
+  const input = inLanguage("instant", owner_language);
+  const [suit] = input.items;
+  input.items = changes.map((change) => ({ ...suit, record: { ...suit.record, ...change } }) as typeof suit);
+  return input;
+};
+const flat = (s: string) => s.replace(/\s+/g, " ");
+const subject = async (input: AlertEmailInput) => (await renderAlertEmail(input)).subject;
+
+// Words left once the parts that stay in the original are gone: records, links and proper names.
+const ENGLISH = /\b(the|your?|was|were|about|from|for|and|with|this|what|source|suit|rule|alerts?|miles|unsubscribe)\b/i;
+const translated = (s: string) =>
+  s.replace(/\[[^\]]*\]|https?:\S+/g, "").replaceAll("Certified Access Specialist (CASp)", "");
+
+for (const locale of LOCALES) {
+  for (const kind of KINDS) {
+    test(`${kind} in ${locale}: HTML and plain text both carry the required parts`, async () => {
+      const input = inLanguage(kind, locale);
+      assert.deepEqual(findProblems(input), []);
+      const email = await renderAlertEmail(input);
+      const t = STRINGS[locale];
+      assert.match(email.html, new RegExp(`<html[^>]* lang="${locale}"`));
+      const required = [
+        t.notLegalAdvice, "Certified Access Specialist (CASp)", t.appliesToYou, t.whatToCheck, t.unsubscribe, t.deleteData,
+        input.unsubscribe_url, input.delete_url, input.items[0].record.sources[0].url,
+        input.items[0].applicability.why_it_matters, input.items[0].applicability.checks[0].text,
+      ];
+      for (const part of required) {
+        assert.ok(flat(email.html).includes(part), `HTML is missing ${part}`);
+        assert.ok(flat(email.text).includes(part), `text is missing ${part}`);
+      }
+      if (locale !== "en") assert.doesNotMatch(translated(`${email.subject} ${email.text}`), ENGLISH);
+    });
+  }
+
+  test(`${locale}: every business type, issue, outcome and empty email is in that language`, async () => {
+    const statuses = ["settled", "dismissed", "judgment", "pending"] as const;
+    const inputs = [
+      ...BUSINESS_TYPES.map((business_type) => withSuits(locale, { business_type })),
+      ...ISSUE_CATEGORIES.map((issue) => withSuits(locale, { issues: [issue] })),
+      ...statuses.map((status) => withSuits(locale, { outcome: { status, source_index: 0 } })),
+      ...KINDS.map((kind) => ({ ...inLanguage(kind, locale), items: [] })),
     ];
-    for (const part of required) {
-      assert.ok(email.html.includes(part), `HTML is missing ${part}`);
-      assert.ok(email.text.replace(/\s+/g, " ").includes(part), `text is missing ${part}`);
+    for (const input of inputs) {
+      const email = await renderAlertEmail(input);
+      const all = `${email.subject} ${email.text}`;
+      assert.doesNotMatch(all, /undefined|null|NaN|\[object/);
+      if (locale !== "en") assert.doesNotMatch(translated(all), ENGLISH);
     }
   });
+
+  test(`${locale}: distance and filing date are written out`, async () => {
+    const input = withSuits(locale, { location_precision: "address", lat: 33.8, lng: -118, filed_date: "2026-11-03" });
+    Object.assign(input.profile, { lat: 33.81, lng: -118 });
+    const { text } = await renderAlertEmail(input);
+    assert.match(text, /\b0\.7/);
+    assert.match(text, /2026/);
+    assert.doesNotMatch(text, /2026-11-03/);
+  });
 }
+
+test("the English legal line is the shared one, word for word", () => assert.equal(STRINGS.en.notLegalAdvice, NOT_LEGAL_ADVICE));
+
+test("regional tags pick the nearest language, and anything else is English", () => {
+  const expected = {
+    "es-MX": "es", "es-419": "es", es_US: "es", "vi-VN": "vi", "ko-KR": "ko", "en-GB": "en", VI: "vi",
+    zh: "zh-Hans", "zh-CN": "zh-Hans", "zh-SG": "zh-Hans", "zh-Hans-HK": "zh-Hans",
+    "zh-TW": "zh-Hant", "zh-HK": "zh-Hant", "zh-Hant": "zh-Hant", "zh-Hant-US": "zh-Hant",
+    "fr-FR": "en", tl: "en", "": "en", "not a tag": "en",
+  };
+  for (const [tag, locale] of Object.entries(expected)) assert.equal(matchLocale(tag), locale, tag);
+});
+
+test("an unsupported language gets the whole email in English", async () => {
+  const [fallback, english] = await Promise.all(["fr-FR", "en"].map((l) => renderAlertEmail(inLanguage("weekly", l))));
+  assert.deepEqual(fallback, english);
+});
+
+test("subjects count suits and name a city only when they share it", async () => {
+  const here = { business_type: "restaurant", city: "[city A]", issues: ["parking", "restroom"] } as const;
+  const there = { ...here, city: "[city B]" };
+  const set = (r: typeof here | typeof there) => ({ ...r, issues: [...r.issues] });
+  const expected = {
+    en: ["A restaurant in [city A] was sued over parking and restrooms", "2 restaurants in [city A] were sued over parking and restrooms", "2 restaurants in Orange County were sued over parking and restrooms"],
+    es: ["Demandaron a un restaurante en [city A] por problemas de estacionamiento y baños", "Demandaron a 2 restaurantes en [city A] por problemas de estacionamiento y baños", "Demandaron a 2 restaurantes en el Condado de Orange por problemas de estacionamiento y baños"],
+    vi: ["Một nhà hàng ở [city A] bị kiện về chỗ đậu xe và nhà vệ sinh", "2 nhà hàng ở [city A] bị kiện về chỗ đậu xe và nhà vệ sinh", "2 nhà hàng ở Quận Cam bị kiện về chỗ đậu xe và nhà vệ sinh"],
+    ko: ["[city A]의 식당 1곳에 대해 주차장 및 화장실 문제로 소송이 제기됐어요", "[city A]의 식당 2곳에 대해 주차장 및 화장실 문제로 소송이 제기됐어요", "오렌지카운티의 식당 2곳에 대해 주차장 및 화장실 문제로 소송이 제기됐어요"],
+    "zh-Hans": ["[city A] 一家餐厅因停车位和洗手间问题被起诉", "[city A] 有 2 家餐厅因停车位和洗手间问题被起诉", "橙县有 2 家餐厅因停车位和洗手间问题被起诉"],
+    "zh-Hant": ["[city A] 一家餐廳因停車位和洗手間問題被起訴", "[city A] 有 2 家餐廳因停車位和洗手間問題被起訴", "橙縣有 2 家餐廳因停車位和洗手間問題被起訴"],
+  };
+  for (const locale of LOCALES) {
+    assert.equal(await subject(withSuits(locale, set(here))), expected[locale][0]);
+    assert.equal(await subject(withSuits(locale, set(here), set(here))), expected[locale][1]);
+    assert.equal(await subject(withSuits(locale, set(here), set(there))), expected[locale][2]);
+  }
+});
+
+test("rule updates are counted in the singular and plural", async () => {
+  assert.match(await subject(inLanguage("instant", "en")), /plus 1 rule update$/);
+  assert.match(await subject(inLanguage("weekly", "en")), /plus 2 rule updates$/);
+  assert.match(await subject(inLanguage("instant", "es")), /1 cambio de reglas$/);
+  assert.match(await subject(inLanguage("weekly", "es")), /2 cambios de reglas$/);
+});
+
+test("a date the source gives only as a month doesn't gain a made-up day", async () => {
+  const { text } = await renderAlertEmail(withSuits("en", { filed_date: "2026-11" }));
+  assert.match(text, /in November 2026\./);
+});
 
 test("proposed rules are labeled, and can't trigger an instant alert", async () => {
   const weekly = placeholderInput("weekly");
@@ -33,4 +135,55 @@ test("links that aren't web links are rejected", () => {
   const input = placeholderInput("first");
   input.items[0].record.sources[0].url = "javascript:alert(1)";
   assert.match(findProblems(input).join(), /not a web link/);
+});
+
+test("banned phrases are caught in every language, and innocent look-alikes pass", () => {
+  const problemsWith = (why_it_matters: string) => {
+    const input = placeholderInput("first");
+    input.items[0].applicability.why_it_matters = why_it_matters;
+    return findProblems(input);
+  };
+  const banned = [
+    "You’re in violation.", "This is a scam.", "Usted está en violación de la ley.", "Es una extorsión.", "Su negocio será demandado.",
+    "Quý vị đang vi phạm luật.", "Quý vị sẽ bị kiện.", "Đây là lừa đảo.", "규정을 위반하고 있습니다.", "소송을 당하게 됩니다.", "사기꾼",
+    "您违反了规定。", "您将会被起诉。", "這是詐騙。", "您的店家會被起訴。",
+  ];
+  const fine = [
+    "You told us you sell scampi.", "Su menú tiene camarones scampi.", "Revise si la puerta está en buen estado.",
+    "Một nhà hàng gần quý vị bị kiện về chỗ đậu xe.", "복사기를 사기 전에 카운터 높이를 확인해 보세요.", "您将被告知检查结果。", "附近一家餐廳因停車位問題被起訴。",
+  ];
+  for (const text of banned) assert.match(problemsWith(text).join(), /contains/, text);
+  for (const text of fine) assert.deepEqual(problemsWith(text), [], text);
+});
+
+test("a proposed rule never claims an effective date", async () => {
+  const input = placeholderInput("weekly");
+  const items = input.items.flatMap((i) =>
+    i.kind === "rule" ? [{ ...i, record: { ...i.record, status: "proposed" as const, effective_date: "2030-01-02" } }] : [],
+  );
+  assert.ok(items.length);
+  const { text } = await renderAlertEmail({ ...input, items });
+  assert.match(text, /Planned to take effect\s+January 2, 2030/);
+  assert.doesNotMatch(text, /Effective date/);
+});
+
+test("the dashboard button appears only when there is a dashboard to open", async () => {
+  const dashboardUrl = "https://placeholder.invalid/dashboard";
+  const input = placeholderInput("first");
+  assert.ok((await renderAlertEmail(input, { dashboardUrl })).html.includes(`href="${dashboardUrl}"`));
+  assert.ok(!(await renderAlertEmail(input)).html.includes(STRINGS.en.openDashboard));
+});
+
+test("amber marks only suits filed in the last 12 months", async () => {
+  const filed = (daysAgo: number) => new Date(Date.now() - daysAgo * 86_400_000).toISOString().slice(0, 10);
+  const html = async (filed_date?: string) => (await renderAlertEmail(withSuits("en", { filed_date }))).html;
+  assert.ok((await html(filed(30))).includes(color.recentTint));
+  assert.ok(!(await html(filed(500))).includes(color.recentTint));
+  assert.ok(!(await html()).includes(color.recentTint));
+});
+
+test("Gmail shows the whole email: a full weekly one stays under its 102 KB limit", async () => {
+  const input = placeholderInput("weekly");
+  input.items = Array.from({ length: 5 }, (_, i) => ({ ...input.items[0], record: { ...input.items[0].record, id: `placeholder-${i}` } }) as (typeof input.items)[number]);
+  assert.ok(Buffer.byteLength((await renderAlertEmail(input)).html) < 90_000);
 });
