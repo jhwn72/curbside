@@ -137,6 +137,7 @@ const sources = numbered.resolve(data.source_indexes);   // [{ title, url, publi
 |---|---|
 | `GET /health` | ok, fixture mode, missing key names, mounted modules |
 | `GET /v1/map/lawsuits?bbox=minLng,minLat,maxLng,maxLat&type=a,b&issue=x,y&since=YYYY-MM-DD` | GeoJSON FeatureCollection of lawsuits with coordinates and at least one live source; `approximate: true` for city-level records; `recency_weight` for the heat layer |
+| `GET /v1/feed/near-me`, `GET /v1/stats`, `GET/PATCH /v1/checklist`, `POST /v1/admin/refresh?job=matching` | matching, header stats and checklist; see [src/matching/README.md](src/matching/README.md) |
 | `GET /dev/usage[?since=ISO]` | provider calls by provider and source (off when `NODE_ENV=production`) |
 
 Admin routes: put `requireAdmin` in front (`Authorization: Bearer $ADMIN_TOKEN`; closed when unset).
