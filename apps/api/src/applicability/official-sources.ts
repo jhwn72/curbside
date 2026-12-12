@@ -3,6 +3,7 @@
 // text is always fetched at run time; a page that doesn't load is left out.
 import type { IssueCategory } from "@curbside/shared";
 import type { AppContext } from "../context.js";
+import { SpendCeilingError } from "../lib/limits.js";
 import { MissingKeyError } from "../lib/provider.js";
 import { publisherFromUrl, type Source } from "../lib/sources.js";
 import { amounts } from "./numbers.js";
@@ -103,7 +104,8 @@ export async function pageText(ctx: AppContext, url: string, about: string, focu
     const text = (await read({})) || (await read({ ttlHours: 0 }));
     return text ? excerpt(text, about) : undefined;
   } catch (e) {
-    if (e instanceof MissingKeyError) throw e;
+    // Not about this page: stop, rather than write with whatever pages were cached.
+    if (e instanceof MissingKeyError || e instanceof SpendCeilingError) throw e;
     return undefined; // already logged in `usage`
   }
 }
