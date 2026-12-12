@@ -65,8 +65,8 @@ export const CALIFORNIA_PAGES: Partial<Record<IssueCategory, OfficialPage>> = {
 /** Added by code after a check that rests on a federal building rule only. */
 export const CALIFORNIA_NOTE: Record<string, string> = {
   en: "California's own rule may be stricter. A Certified Access Specialist (CASp) can tell you.",
-  es: "La norma de California puede ser más estricta. Un especialista certificado en accesibilidad (CASp) puede decírselo.",
-  vi: "Quy định riêng của California có thể nghiêm ngặt hơn. Chuyên viên tiếp cận có chứng nhận (CASp) có thể giải đáp.",
+  es: "La norma de California puede ser más estricta. Un Especialista Certificado en Acceso (CASp) puede decírselo.",
+  vi: "Quy định riêng của California có thể nghiêm ngặt hơn. Chuyên viên Tiếp cận được Chứng nhận (CASp) có thể giải đáp.",
   ko: "캘리포니아 자체 기준은 더 엄격할 수 있습니다. 공인 접근성 전문가(CASp)에게 확인할 수 있습니다.",
   "zh-Hans": "加州自己的规定可能更严格。认证无障碍专家（CASp）可以帮您确认。",
   "zh-Hant": "加州自己的規定可能更嚴格。認證無障礙專家（CASp）可以幫您確認。",
