@@ -1,0 +1,114 @@
+/* Landing: NIGHT. Q's surface (qcloser.vercel.app: #070707 ground, 300-weight light type at 86%,
+   a white pill CTA, hairline cards) with Curbside's two accents as the only light sources:
+   teal = "you" (the radar center), amber = recent suits. Placeholder night tones derived from Q's
+   ground; move them into tokens.css when the lead's glow tokens land. */
+
+.cs-night {
+  --cs-night-bg: #070707;            /* Q body */
+  --cs-night-land: #0a0a0b;
+  --cs-night-water: #040405;
+  --cs-night-road: #1d1e21;
+  --cs-night-road-major: #2f3135;
+  --cs-night-label: #54565b;
+  --cs-night-building: #1a1b1f;
+  --cs-night-text: rgba(244, 244, 244, .86);   /* Q h1 */
+  --cs-night-text-soft: rgba(244, 244, 244, .64);
+  --cs-night-hairline: rgba(255, 255, 255, .10);
+  --cs-night-glass: rgba(16, 16, 18, .66);
+  --cs-you-glow: color-mix(in oklab, var(--cs-you) 52%, white);   /* teal lifted to glow on black */
+  --cs-you-on-night: color-mix(in oklab, var(--cs-you) 40%, white);
+
+  background: var(--cs-night-bg);
+  color: var(--cs-night-text);
+  font-family: var(--cs-font);
+}
+
+.cs-night .maplibregl-ctrl-attrib {
+  background: rgba(7, 7, 7, .6) !important;
+  color: var(--cs-night-text-soft);
+  font-size: 11px;
+}
+.cs-night .maplibregl-ctrl-attrib a { color: var(--cs-night-text-soft); }
+.cs-night .maplibregl-ctrl-attrib-button { filter: invert(1); }
+.cs-night :focus-visible { outline: 3px solid var(--cs-you-glow); outline-offset: 3px; }
+
+/* Thin light headline, Q's display treatment. */
+.cs-night-title {
+  font-weight: 300;
+  font-size: clamp(40px, 6.4vw, 80px);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  color: var(--cs-night-text);
+  text-wrap: balance;
+}
+.cs-night-eyebrow { font-size: 13px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--cs-night-text-soft); }
+.cs-night-lede { font-size: 18px; line-height: 1.55; color: var(--cs-night-text-soft); max-width: 34rem; }
+
+/* Q's primary: a white pill with dark text. Clear Day gel on press. */
+.cs-night-cta {
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: 52px; padding: 0 26px; border-radius: 999px;
+  background: rgba(255, 255, 255, .92); color: #111;
+  font-size: 17px; font-weight: 500;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.2), 0 10px 40px -10px color-mix(in oklab, var(--cs-you) 60%, transparent);
+  transition: transform .35s var(--cs-gel), background-color .2s, box-shadow .3s;
+}
+.cs-night-cta:hover { transform: scale(1.03); background: #fff; }
+.cs-night-cta:active { transform: scale(.96, .92); transition-duration: .12s; }
+.cs-night-link {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+  color: var(--cs-night-text-soft); font-size: 16px; text-decoration: underline; text-underline-offset: 4px;
+  text-decoration-color: rgba(255,255,255,.25);
+}
+.cs-night-link:hover { color: var(--cs-night-text); }
+
+.cs-night-card {
+  background: var(--cs-night-glass);
+  border: 1px solid var(--cs-night-hairline);
+  border-radius: var(--cs-r-sheet);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: 0 30px 80px -20px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.cs-night-chip {
+  display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 999px;
+  font-size: 13px; color: var(--cs-recent); background: color-mix(in oklab, var(--cs-recent) 14%, transparent);
+  border: 1px solid color-mix(in oklab, var(--cs-recent) 35%, transparent);
+}
+
+/* Counter figure: thin, tabular, Q weight. */
+.cs-night-figure { font-weight: 200; font-size: clamp(56px, 7vw, 96px); line-height: .9; letter-spacing: -0.03em; color: var(--cs-recent); text-shadow: 0 0 40px color-mix(in oklab, var(--cs-recent) 45%, transparent); }
+
+/* The notification slides in from the left on a spring (Clear Day 520 ms spring, a longer travel). */
+.cs-night-alert { animation: cs-night-alert-in 900ms var(--cs-spring) both; }
+@keyframes cs-night-alert-in {
+  from { opacity: 0; transform: translateX(-40px) scale(.96); filter: blur(8px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+/* Hero lines rise and sharpen in sequence (designbookmark Streaming reply). */
+.cs-night-in { animation: cs-night-in 1100ms var(--cs-ease) both; animation-delay: calc(var(--i, 0) * 120ms + 200ms); }
+@keyframes cs-night-in {
+  from { opacity: 0; transform: translateY(18px); filter: blur(10px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.cs-night-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+
+/* DAWN: the sky warms from the horizon up into Clear Day's paper ground. */
+.cs-dawn {
+  position: fixed; inset: 0; z-index: 60; pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 50% 110%, var(--cs-ground) 0%, var(--cs-ground) 40%, color-mix(in oklab, var(--cs-recent) 30%, var(--cs-ground)) 62%, transparent 82%);
+  animation: cs-dawn 1300ms cubic-bezier(.6, 0, .2, 1) forwards;
+}
+@keyframes cs-dawn {
+  0% { opacity: 0; transform: translateY(40%) scale(1); }
+  45% { opacity: 1; }
+  100% { opacity: 1; transform: translateY(0) scale(3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-night-alert, .cs-night-in { animation: cs-fade var(--cs-fade) var(--cs-ease) both; }
+  .cs-dawn { animation: cs-dawn-calm 400ms linear forwards; transform: scale(3); }
+  @keyframes cs-dawn-calm { from { opacity: 0; } to { opacity: 1; } }
+  .cs-night-cta, .cs-night-cta:hover, .cs-night-cta:active { transform: none; }
+}

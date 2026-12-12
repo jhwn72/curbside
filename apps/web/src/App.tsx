@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { BRAND } from "@curbside/shared";
 import { LOCALES, useI18n, type Locale } from "@/i18n";
 import { ToastProvider } from "@/components/ui";
@@ -7,13 +7,16 @@ import { Onboarding } from "@/onboarding/Onboarding";
 import type { PartialProfile } from "@/onboarding/extract";
 import { Dashboard } from "@/dashboard/Dashboard";
 
-type Route = "profile" | "map";
+// The night landing (radar hero) loads on its own chunk; it shows when the URL has no hash.
+const Landing = lazy(() => import("@/landing/Landing"));
+
+type Route = "landing" | "profile" | "map";
 /** "#/map", "#/map?confirmed=1" (just opened the magic link), "#/", "#/?link=expired", "#/?link=in_use". */
 const parseHash = () => {
   const [path, query = ""] = location.hash.replace(/^#/, "").split("?");
   const q = new URLSearchParams(query);
   return {
-    route: (path === "/map" ? "map" : "profile") as Route,
+    route: (path === "/map" ? "map" : location.hash === "" || path === "/welcome" ? "landing" : "profile") as Route,
     confirmed: q.get("confirmed") === "1",
     linkIssue: q.get("link") === "expired" ? ("expired" as const) : q.get("link") === "in_use" ? ("in_use" as const) : undefined,
   };
@@ -71,6 +74,16 @@ export function App() {
       {label}
     </a>
   );
+
+  if (route === "landing") {
+    return (
+      <main id="main" tabIndex={-1} className="outline-none">
+        <Suspense fallback={<div className="cs-night min-h-[100svh]" style={{ background: "#070707" }} />}>
+          <Landing profile={profile} onEnter={() => go("profile")} />
+        </Suspense>
+      </main>
+    );
+  }
 
   return (
     <ToastProvider closeLabel={t("toast.close")}>
