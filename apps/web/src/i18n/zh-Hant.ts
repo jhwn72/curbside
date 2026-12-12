@@ -267,4 +267,12 @@ export const zhHant: Messages = {
   "map.zoomIn": "放大",
   "map.zoomOut": "縮小",
   "card.fromLabel": "來自您說的話：",
+  "onb.step.sending": "正在傳送",
+  "onb.step.reading": "正在閱讀您寫的內容",
+  "onb.step.found": "已找到：{field}",
+  "onb.lang.detected": "看起來是{lang}",
+  "onb.landed": "{field}：{value}",
+  "onb.source.label": "您寫的內容",
+  "onb.source.edit": "修改我寫的內容",
+  "onb.fieldsFound": "找到 {n} 項資訊",
 };

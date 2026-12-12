@@ -267,4 +267,12 @@ export const ko: Messages = {
   "map.zoomIn": "확대",
   "map.zoomOut": "축소",
   "card.fromLabel": "말씀하신 내용:",
+  "onb.step.sending": "보내는 중",
+  "onb.step.reading": "작성하신 내용을 읽는 중",
+  "onb.step.found": "찾음: {field}",
+  "onb.lang.detected": "{lang}(으)로 보여요",
+  "onb.landed": "{field}: {value}",
+  "onb.source.label": "작성하신 내용",
+  "onb.source.edit": "작성한 내용 수정",
+  "onb.fieldsFound": "정보 {n}개를 찾았어요",
 };

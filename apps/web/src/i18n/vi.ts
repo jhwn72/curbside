@@ -267,4 +267,12 @@ export const vi: Messages = {
   "map.zoomIn": "Phóng to",
   "map.zoomOut": "Thu nhỏ",
   "card.fromLabel": "Từ lời bạn nói:",
+  "onb.step.sending": "Đang gửi lời bạn",
+  "onb.step.reading": "Đang đọc lời bạn viết",
+  "onb.step.found": "Đã thấy: {field}",
+  "onb.lang.detected": "Có vẻ là {lang}",
+  "onb.landed": "{field}: {value}",
+  "onb.source.label": "Lời bạn viết",
+  "onb.source.edit": "Sửa lời tôi viết",
+  "onb.fieldsFound": "Đã tìm thấy {n} thông tin",
 };
