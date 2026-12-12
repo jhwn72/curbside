@@ -155,7 +155,7 @@ export default function Landing({ profile, onEnter }: Props) {
     const countyPad = () =>
       wide()
         ? { left: innerWidth * 0.42, top: innerHeight * 0.06, right: 0, bottom: 0 }
-        : { top: innerHeight * 0.3, bottom: innerHeight * 0.22, left: 0, right: 0 };
+        : { top: innerHeight * 0.4, bottom: innerHeight * 0.3, left: 0, right: 0 };
     const blockPad = () =>
       wide()
         ? { left: innerWidth * 0.3, top: 0, right: 0, bottom: innerHeight * 0.08 }
@@ -200,10 +200,10 @@ export default function Landing({ profile, onEnter }: Props) {
       const pal = {
         you: resolveColor(root, "var(--cs-you)"),
         youGlow: resolveColor(root, "var(--cs-you-glow)"),
-        recent: resolveColor(root, "var(--cs-recent)"),
+        recent: resolveColor(root, "var(--cs-recent-glow)"),
         beam: resolveColor(root, "var(--cs-you-glow)"),
-        ring: "rgba(255,255,255,.09)",
-        ringLabel: "rgba(255,255,255,.36)",
+        ring: resolveColor(root, "var(--cs-night-line)"),
+        ringLabel: resolveColor(root, "var(--cs-night-ink-muted)"),
         text: resolveColor(root, "var(--cs-night-text)"),
         textSoft: resolveColor(root, "var(--cs-night-text-soft)"),
       };
@@ -345,7 +345,9 @@ export default function Landing({ profile, onEnter }: Props) {
   const enter = () => {
     if (dawn) return;
     setDawn(true);
-    setTimeout(onEnter, reduced ? 380 : 1250);
+    // Hand over once the paper ground covers the screen (--cs-dawn-dur, or the calm 400 ms fade).
+    const ms = reduced ? 400 : parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--cs-dawn-dur")) || 1600;
+    setTimeout(onEnter, ms);
   };
   const toStreet = () => {
     const tr = trackRef.current;
@@ -378,7 +380,7 @@ export default function Landing({ profile, onEnter }: Props) {
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  "radial-gradient(120% 80% at 60% 50%, transparent 40%, rgba(7,7,7,.8) 100%), linear-gradient(90deg, rgba(7,7,7,.82) 0%, rgba(7,7,7,.5) 34%, transparent 55%), linear-gradient(180deg, rgba(7,7,7,.8) 0%, transparent 24%, transparent 72%, rgba(7,7,7,.8) 100%)",
+                  "radial-gradient(120% 80% at 60% 50%, transparent 40%, color-mix(in oklab, var(--cs-night) 80%, transparent) 100%), linear-gradient(90deg, color-mix(in oklab, var(--cs-night) 82%, transparent) 0%, color-mix(in oklab, var(--cs-night) 50%, transparent) 34%, transparent 55%), linear-gradient(180deg, color-mix(in oklab, var(--cs-night) 80%, transparent) 0%, transparent 24%, transparent 72%, color-mix(in oklab, var(--cs-night) 80%, transparent) 100%)",
               }}
             />
           </div>
@@ -425,16 +427,18 @@ export default function Landing({ profile, onEnter }: Props) {
               <div ref={alertRef} className="w-full sm:w-auto">
                 {newest && turned && scene?.newest && (
                   <div className="cs-night-card cs-night-alert w-full p-4 sm:max-w-[26rem] sm:p-5" role="status">
-                    <p className="flex items-center gap-2 text-[13px] font-medium uppercase tracking-[.12em]" style={{ color: "var(--cs-recent)" }}>
-                      <span className="cs-night-dot" style={{ background: "var(--cs-recent)", boxShadow: "0 0 12px var(--cs-recent)" }} />
+                    <p className="flex items-center gap-2 text-[13px] font-medium uppercase tracking-[.12em]" style={{ color: "var(--cs-recent-glow)" }}>
+                      <span className="cs-night-dot" style={{ background: "var(--cs-recent-glow)", boxShadow: "0 0 12px var(--cs-recent-glow)" }} />
                       {t("alertEyebrow", { d: fmtMiles(scene.newest.d) })}
                     </p>
-                    <p className="mt-2 text-[18px] leading-snug" style={{ color: "var(--cs-night-text)" }}>
+                    <p className="mt-2 text-[17px] leading-snug sm:text-[18px]" style={{ color: "var(--cs-night-text)" }}>
                       {t("alertLine", { type: typeLabel(newest), city: newest.city, date: formatDate(newest.filed_date, locale) ?? "" })}
                     </p>
                     <p className="mt-1 text-[15px]" style={{ color: "var(--cs-night-text-soft)" }}>
                       {newest.business_name}
-                      {newest.court && newest.case_number ? ` · ${t("alertCase", { court: newest.court, case: newest.case_number })}` : ""}
+                      {newest.court && newest.case_number ? (
+                        <span className="hidden sm:inline"> · {t("alertCase", { court: newest.court, case: newest.case_number })}</span>
+                      ) : null}
                     </p>
                     {newest.issues.length > 0 && (
                       <p className="mt-3 flex flex-wrap gap-1.5">
@@ -460,13 +464,13 @@ export default function Landing({ profile, onEnter }: Props) {
               </div>
 
               {/* Counter: ticks up as the beam lights each real suit */}
-              <div className="sm:text-right">
+              <div className="flex items-center gap-4 sm:block sm:text-right">
                 {scene ? (
                   <>
                     <p className="cs-night-figure tabular-nums" aria-hidden="true">
                       <GlassCounter value={lit} locales={locale} />
                     </p>
-                    <p className="mt-2 max-w-[19rem] text-[15px] leading-snug sm:ml-auto" style={{ color: "var(--cs-night-text-soft)" }} aria-hidden="true">
+                    <p className="max-w-[19rem] text-[15px] leading-snug sm:mt-2 sm:ml-auto" style={{ color: "var(--cs-night-text-soft)" }} aria-hidden="true">
                       {t("countLabel", { r: scene.range, place })}
                     </p>
                     <p className="sr-only">{t("countSr", { n: total, r: scene.range, place })}</p>
@@ -501,7 +505,7 @@ export default function Landing({ profile, onEnter }: Props) {
                   {owner ? t("you") : `${t("youExample")}: ${t("placeExample")}`}
                 </li>
                 <li className="flex items-center gap-2.5">
-                  <span className="cs-night-dot" style={{ background: "var(--cs-recent)", boxShadow: "0 0 10px var(--cs-recent)" }} />
+                  <span className="cs-night-dot" style={{ background: "var(--cs-recent-glow)", boxShadow: "0 0 10px var(--cs-recent-glow)" }} />
                   {t("legendRecent")}
                 </li>
               </ul>

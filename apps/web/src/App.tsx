@@ -6,6 +6,7 @@ import { getJson } from "@/lib/api";
 import { Onboarding } from "@/onboarding/Onboarding";
 import type { PartialProfile } from "@/onboarding/extract";
 import { Dashboard } from "@/dashboard/Dashboard";
+import { startRoute } from "@/design/motion";
 
 // The night landing (radar hero) loads on its own chunk; it shows when the URL has no hash.
 const Landing = lazy(() => import("@/landing/Landing"));
@@ -78,8 +79,8 @@ export function App() {
   if (route === "landing") {
     return (
       <main id="main" tabIndex={-1} className="outline-none">
-        <Suspense fallback={<div className="cs-night min-h-[100svh]" style={{ background: "#070707" }} />}>
-          <Landing profile={profile} onEnter={() => go("profile")} />
+        <Suspense fallback={<div className="cs-night min-h-[100svh]" style={{ background: "var(--cs-night)" }} />}>
+          <Landing profile={profile} onEnter={() => startRoute(() => go("profile"))} />
         </Suspense>
       </main>
     );
