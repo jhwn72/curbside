@@ -1,5 +1,5 @@
 // Checks what Claude found against the pages. Anything a page doesn't back up is dropped here.
-import { hasQuote } from "../rules/verify.js";
+import { hasQuote, printsDate } from "../rules/verify.js";
 import type { FoundProgram } from "./extract.js";
 import type { Target } from "./targets.js";
 import type { HelpProgram, Page } from "./types.js";
@@ -24,12 +24,15 @@ const VERDICT =
 const LOADED = /\b(shakedown|scam|extortion|serial plaintiff)/i;
 const calm = (s: string) => s.trim() !== "" && !LOADED.test(s) && (!VERDICT.test(s) || /\b(if|whether)\b/i.test(s));
 
-/** A printed date with day and year ("January 1, 2031", "1/1/2031") as YYYY-MM-DD. */
-function isoDate(printed: string): string | undefined {
-  const text = printed.replace(/(\d)(st|nd|rd|th)\b/gi, "$1");
-  if (!/\b\d{4}\b/.test(text) || numbers(text).length + (text.match(/[/-]\d/g)?.length ?? 0) < 2) return undefined;
-  const date = new Date(`${text} UTC`);
-  return Number.isNaN(date.getTime()) ? undefined : date.toISOString().slice(0, 10);
+const FULL_DATE = /[a-z]+\.? \d{1,2},? \d{4}\b|\b\d{1,2}[/-]\d{1,2}[/-]\d{4}\b|\b\d{4}-\d{2}-\d{2}\b/gi;
+
+/** Every complete, real date in the text ("January 1, 2031", "1/1/2031") as YYYY-MM-DD. */
+function fullDates(text: string): string[] {
+  return (text.replace(/(\d)(st|nd|rd|th)\b/gi, "$1").match(FULL_DATE) ?? []).flatMap((printed) => {
+    const date = new Date(`${printed} UTC`);
+    const iso = Number.isNaN(date.getTime()) ? "" : date.toISOString().slice(0, 10);
+    return printsDate(printed, iso) ? [iso] : []; // JavaScript reads "June 31" as July 1
+  });
 }
 
 /** Today in Orange County, as YYYY-MM-DD. */
@@ -60,8 +63,12 @@ export function toProgram(found: FoundProgram, target: Target, pages: Page[], no
 
   const amount = backed(found.amount);
   const deadlineQuote = backed(found.deadline);
-  const deadline = deadlineQuote && prints(deadlineQuote.quote, deadlineQuote.date_as_printed) ? isoDate(deadlineQuote.date_as_printed) : undefined;
-  if (deadline && deadline < localDay(now)) return { dropped: `deadline has passed (${deadline})` };
+  // One full date becomes a deadline. Anything else, like a range, is shown as the page prints it, never guessed.
+  const printed = deadlineQuote && (prints(deadlineQuote.quote, deadlineQuote.date_as_printed) ? deadlineQuote.date_as_printed : deadlineQuote.quote).trim();
+  const dates = printed ? fullDates(printed) : [];
+  const deadline = dates.length === 1 ? dates[0] : undefined;
+  const last = [...dates].sort().at(-1);
+  if (last && last < localDay(now)) return { dropped: `deadline has passed (${last})` };
 
   const employees = backed(found.max_employees);
   const building = backed(found.building);
@@ -77,7 +84,7 @@ export function toProgram(found: FoundProgram, target: Target, pages: Page[], no
   const employeesOk = employees && numbers(employees.quote).includes(String(employees.limit)) &&
     numbersBacked(employees.check, employees.quote) && calm(employees.check);
 
-  const used = [...evidence, ...(amountOk ? [amount] : []), ...(deadline ? [deadlineQuote!] : []), ...(employeesOk ? [employees] : []), ...(building ? [building] : []), ...checks];
+  const used = [...evidence, ...(amountOk ? [amount] : []), ...(deadlineQuote ? [deadlineQuote] : []), ...(employeesOk ? [employees] : []), ...(building ? [building] : []), ...checks];
   const sources = [...new Set(used.map((q) => pageOf(q)!))].map(({ title, url, publisher }) => ({ title, url, publisher }));
   return {
     id: target.city ? cityId(target.city, name) : slug(target.topic),
@@ -87,7 +94,7 @@ export function toProgram(found: FoundProgram, target: Target, pages: Page[], no
     ...(target.city && { city: target.city }),
     summary_plain: summary.map((s) => s.trim()).join(" "),
     ...(amountOk && { amount_text: amount.text.trim() }),
-    ...(deadline && { deadline }),
+    ...(deadline ? { deadline } : printed && { deadline_text: printed }),
     eligibility: {
       ...(employeesOk && { max_employees: { limit: employees.limit, only_test: employees.only_test, check: employees.check } }),
       ...(building && { owns_building: building.open_to === "owners_only" }),

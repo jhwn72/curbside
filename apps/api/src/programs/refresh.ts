@@ -13,6 +13,8 @@ const AT_ONCE = 4;
 
 export type RefreshReport = {
   saved: number;
+  /** Every topic checked. No pages read means its sites were blocked, gone or had nothing. */
+  topics: Checked[];
   removed: string[];
   dropped: { topic: string; name: string; reason: string }[];
   /** Topics a provider failed on. Their programs are left as they were. */
@@ -21,6 +23,9 @@ export type RefreshReport = {
 
 type Checked = { topic: string; pagesRead: number; programs: HelpProgram[] };
 
+/** A program no refresh has confirmed for this long is no longer shown. */
+const MAX_AGE_DAYS = 30;
+
 /** Programs to show today, optionally only those open to one city. City programs come first. */
 export function listPrograms(db: DB, city?: string, now = new Date()): HelpProgram[] {
   const rows = db.prepare("SELECT record FROM help_programs ORDER BY id").all() as { record: string }[];
@@ -28,11 +33,15 @@ export function listPrograms(db: DB, city?: string, now = new Date()): HelpProgr
   return rows
     .flatMap((r) => HelpProgramSchema.safeParse(parseJson(r.record, null)).data ?? [])
     .filter((p) => (!city || !p.city || p.city === city) && (!p.deadline || p.deadline >= localDay(now)))
+    .filter((p) => now.getTime() - Date.parse(p.checked_at) < MAX_AGE_DAYS * 86_400_000)
     .sort((a, b) => order.indexOf(a.jurisdiction) - order.indexOf(b.jurisdiction));
 }
 
 // The same page with a #fragment or trailing slash is still the same page.
 const pageKey = (url: string) => url.replace(/#.*$/, "").replace(/\/$/, "");
+
+/** Page text can't close its own <source> block in the prompt or open another one. */
+const plain = (text: string) => text.replace(/<(?=\s*\/?\s*source)/gi, "");
 
 /** Finds official pages by search, then reads them along with the known ones and any we already cite. */
 async function readPages(ctx: AppContext, { topic, urls = [], query, domains }: Target): Promise<Page[]> {
@@ -48,8 +57,8 @@ async function readPages(ctx: AppContext, { topic, urls = [], query, domains }: 
   const read = await ctx.tavily.extract([...wanted.values()].slice(0, 20).map((p) => p.url), { extractDepth: "advanced", format: "markdown" });
   return read.results.flatMap(({ url, title, rawContent }) => {
     const publisher = officialPublisher(url, domains);
-    const content = rawContent?.trim().slice(0, MAX_CHARS);
-    return publisher && content ? [{ title: title || wanted.get(pageKey(url))?.title || publisher, url, publisher, content }] : [];
+    const content = plain(rawContent ?? "").trim().slice(0, MAX_CHARS);
+    return publisher && content ? [{ title: plain(title || wanted.get(pageKey(url))?.title || publisher), url, publisher, content }] : [];
   });
 }
 
@@ -66,13 +75,30 @@ async function check(ctx: AppContext, target: Target, now: Date, report: Refresh
 
 /**
  * Checks every target (or only the statewide ones plus one city) and saves the result.
- * A program is removed once its topic was checked and no readable page supports it any more.
- * When a provider fails, or no page at all can be read, that is an outage and nothing is removed.
+ * A program is removed once its topic's pages were read and none supports it any more.
+ * When a provider fails, or none of a topic's pages can be read, its programs stay as they were.
+ * A call while a refresh that covers it is running shares that one; any other waits its turn.
  */
-export async function refreshPrograms(ctx: AppContext, opts: { city?: string; now?: Date } = {}): Promise<RefreshReport> {
+export function refreshPrograms(ctx: AppContext, opts: RefreshOptions = {}): Promise<RefreshReport> {
+  if (running && (!running.city || running.city === opts.city)) return running.report;
+  const before = running?.report.catch(() => {});
+  const mine = {
+    city: opts.city,
+    report: (async () => (await before, refresh(ctx, opts)))().finally(() => {
+      if (running === mine) running = undefined;
+    }),
+  };
+  running = mine;
+  return mine.report;
+}
+
+type RefreshOptions = { city?: string; now?: Date };
+let running: { city?: string; report: Promise<RefreshReport> } | undefined;
+
+async function refresh(ctx: AppContext, opts: RefreshOptions): Promise<RefreshReport> {
   const now = opts.now ?? new Date();
-  const report: RefreshReport = { saved: 0, removed: [], dropped: [], failed: [] };
-  const checked: Checked[] = [];
+  const report: RefreshReport = { saved: 0, topics: [], removed: [], dropped: [], failed: [] };
+  const checked = report.topics;
   const queue = TARGETS.filter((t) => !opts.city || !t.city || t.city === opts.city);
   await Promise.all(
     Array.from({ length: AT_ONCE }, async () => {
@@ -95,7 +121,8 @@ export async function refreshPrograms(ctx: AppContext, opts: { city?: string; no
   const idsFor = ctx.db.prepare("SELECT id FROM help_programs WHERE topic = ?");
   const remove = ctx.db.prepare("DELETE FROM help_programs WHERE id = ?");
   ctx.db.transaction(() => {
-    for (const { topic, programs } of checked) {
+    for (const { topic, programs, pagesRead } of checked) {
+      if (!pagesRead) continue;
       for (const p of programs) upsert.run({ id: p.id, topic, record: JSON.stringify(p), checked_at: p.checked_at });
       report.saved += programs.length;
       for (const { id } of idsFor.all(topic) as { id: string }[]) {
@@ -103,6 +130,13 @@ export async function refreshPrograms(ctx: AppContext, opts: { city?: string; no
         remove.run(id);
         report.removed.push(id);
       }
+    }
+    // Programs from a topic we no longer have would otherwise stay forever.
+    const topics = new Set(TARGETS.map((t) => t.topic));
+    for (const { id, topic } of ctx.db.prepare("SELECT id, topic FROM help_programs").all() as { id: string; topic: string }[]) {
+      if (topics.has(topic)) continue;
+      remove.run(id);
+      report.removed.push(id);
     }
     if (!opts.city) {
       ctx.db
