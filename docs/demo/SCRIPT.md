@@ -32,6 +32,16 @@ Word count of the voiceover: about 240 words (1,400 characters). At 2.6 words pe
 - **Beat 6 "four languages":** the radar's query set covers English, Spanish, Korean and Vietnamese news (`apps/api/src/radar/SOURCES.md`). Vietnamese outlets have returned no OC stories so far, so the line says it *watches* four languages, never that it *found* stories in all four. The source strip only shows outlets that actually produced a stored record or source link.
 - **Beat 5 "emails them first":** "first" means before they hear about it elsewhere; it's a claim about being proactive, not about speed against other services.
 
+### Hold on applicability text (Jerry, 2026-12-12)
+
+Don't show any "how this applies to you" text until Jerry's applicability fix PR is merged into `main`. Right now it can produce advice without a source when the official pages fail to load. That covers:
+
+- Beat 4 / S9 to S10: the first alert body (the "how this applies to you" paragraph and its checks).
+- Beat 5 / S11: the alert email body.
+- S12: the side panel's "why this matters to you" lines and checklist checks.
+
+Until that PR is on `main`, these shots use only the record's own sourced facts (business type, city, filed date, issue chips, source link), and the beat 4 voiceover drops the "you told us…" sentence. It becomes: "And their first alert lands right away, about a real suit nearby, with the source one tap away." Check `gh pr list` and `main` before recording any of these shots.
+
 ## 2. Shot list
 
 Viewport **1440x900** at device scale 2 (crisp text), exported at 1920x1200 then letterboxed or cropped to 1920x1080. Light theme. Browser chrome hidden (Playwright page only). Language picker set per shot.
@@ -80,7 +90,7 @@ Shots S11 and S14 depend on Jerry's PRs (alerts, rules). If they aren't merged w
   2. Scripted typing at speaking pace with the mic shown idle, and an on-screen note "Typed for this recording". Fallback if no speaker is available.
 - **Cursor:** Playwright video has no cursor. Inject a small navy cursor dot (`--cs-ink`) that eases to each click target, so viewers can follow. No click ripples or other effects.
 - **Pacing:** waits are tied to app events (field arrived, fly-to ended, inbox slid in) plus fixed holds from the shot list, never blind sleeps.
-- **Gate before recording:** `gh pr list` shows the redesign PR and PR #8 merged; `main` builds; a full flow run passes; the database has at least one real suit near the demo address with a resolving source link.
+- **Gate before recording:** `gh pr list` shows the redesign PR and PR #8 merged (and Jerry's applicability fix PR, for any shot with applicability text); `main` builds; a full flow run passes; the database has at least one real suit near the demo address with a resolving source link.
 
 ### 3.2 Assembly
 
