@@ -5,7 +5,8 @@ import type { BusinessType, IssueCategory, LawsuitRecord } from "@curbside/share
 import { getJson, type ApiResult } from "@/lib/api";
 import type { PartialProfile } from "@/onboarding/extract";
 
-export type MapRecord = LawsuitRecord & { coords?: [number, number] };
+/** API features may also carry `recency_weight` (0.1..1) and `approximate`; unknown fields come as null. */
+export type MapRecord = LawsuitRecord & { coords?: [number, number]; recency_weight?: number };
 
 type FeatureCollection = {
   type: "FeatureCollection";
@@ -47,7 +48,8 @@ export const ageDays = (r: LawsuitRecord): number | undefined => {
 };
 
 /** Heat weight by recency: 1 for today, fading to 0.15 at 24 months (brief 3.2). */
-export const recencyWeight = (r: LawsuitRecord) => {
+export const recencyWeight = (r: MapRecord) => {
+  if (typeof r.recency_weight === "number") return r.recency_weight;
   const a = ageDays(r);
   return a === undefined ? 0.3 : Math.max(0.15, 1 - a / 730);
 };
