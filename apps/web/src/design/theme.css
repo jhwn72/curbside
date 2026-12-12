@@ -19,10 +19,17 @@
   --color-recent-text: var(--cs-recent-text);
   --color-recent-tint: var(--cs-recent-tint);
   --color-older: var(--cs-older);
+  --color-pill: var(--cs-chip-bg);
+  --color-field: var(--cs-field-bg);
 
   --font-sans: var(--cs-font);
 
   --text-hero: var(--cs-hero);
+  --text-display: var(--cs-display);
+  --text-display-phone: var(--cs-display-phone);
+  --text-title-lg: var(--cs-title-lg);
+  --text-figure: var(--cs-figure);
+  --text-small: var(--cs-small);
   --text-title: var(--cs-title);
   --text-lede: var(--cs-lede);
   --text-body: var(--cs-body);
@@ -41,6 +48,8 @@
   --shadow-raised: var(--cs-shadow-raised);
   --shadow-toast: var(--cs-shadow-toast);
   --shadow-dialog: var(--cs-shadow-dialog);
+  --shadow-panel: var(--cs-shadow-panel);
+  --shadow-chip: var(--cs-shadow-chip);
 
   --ease-calm: var(--cs-ease);
   --ease-spring: var(--cs-spring);

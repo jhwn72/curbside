@@ -2,18 +2,21 @@
 // dashed outlines for city-precision records, the owner's business as a teal pin, and a
 // ~2 s fly-to that lands where their block and the nearest pins are visible.
 //
-// Tiles: OpenFreeMap "positron" (https://openfreemap.org): free, no key, no usage limits,
-// commercial use allowed; attribution "OpenFreeMap © OpenMapTiles Data from OpenStreetMap"
-// is shown by the style's attribution control. See DESIGN.md section 8.
+// Tiles: OpenFreeMap "positron" recolored to the Curbside palette (mapStyle.ts); attribution
+// "OpenFreeMap © OpenMapTiles Data from OpenStreetMap" is shown by the attribution control.
+// Zoom is a Liquid Glass button group over the map (DESIGN.md 5). `decorative` renders the same
+// map as the still, aria-hidden backdrop of onboarding.
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import maplibregl, { type GeoJSONSource, type Map as MLMap } from "maplibre-gl";
 import { useI18n } from "@/i18n";
 import { useReducedMotion } from "@/components/ui";
+import { GlassButtonGroup, GlassButtonGroupItem } from "@/components/liquid-glass";
+import { curbsideStyle, TILE_STYLE } from "./mapStyle";
 import { circlePolygon, isRecent, milesBetween, recencyWeight, type MapRecord } from "./lawsuits";
 import { RecordDetails } from "./RecordDetails";
 
-export const TILE_STYLE = "https://tiles.openfreemap.org/styles/positron";
+export { TILE_STYLE };
 const OC_CENTER: [number, number] = [-117.83, 33.7];
 const OC_ZOOM = 9.4;
 const HEAT_MAX_ZOOM = 12;
@@ -30,6 +33,7 @@ export function MapView({
   ready = true,
   onReady,
   onTilesFailed,
+  decorative = false,
 }: {
   records: MapRecord[];
   you?: [number, number];
@@ -37,6 +41,8 @@ export function MapView({
   ready?: boolean;
   onReady?: (h: MapHandle) => void;
   onTilesFailed?: () => void;
+  /** Still backdrop (onboarding): no gestures, no controls, hidden from assistive tech. */
+  decorative?: boolean;
 }) {
   const { t } = useI18n();
   const reduced = useReducedMotion();
@@ -52,16 +58,31 @@ export function MapView({
 
   // ---------- Create the map once ----------
   useEffect(() => {
-    if (!el.current) return;
-    const m = new maplibregl.Map({
-      container: el.current,
-      style: TILE_STYLE,
-      center: OC_CENTER,
-      zoom: OC_ZOOM,
-      attributionControl: { compact: false },
-      cooperativeGestures: false,
+    let dead = false;
+    let created: MLMap | null = null;
+    void curbsideStyle().then((style) => {
+      if (dead || !el.current) return;
+      created = create(el.current, style);
     });
-    m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+    return () => {
+      dead = true;
+      created?.remove();
+      map.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const create = (container: HTMLDivElement, style: Awaited<ReturnType<typeof curbsideStyle>>) => {
+    const m = new maplibregl.Map({
+      container,
+      style,
+      center: OC_CENTER,
+      zoom: decorative ? OC_ZOOM - 0.2 : OC_ZOOM,
+      attributionControl: { compact: decorative },
+      cooperativeGestures: false,
+      interactive: !decorative,
+      fadeDuration: 0,
+    });
     m.on("error", (e) => {
       // Tile/style failures: the list view keeps working; tell the user.
       const msg = String((e as { error?: Error }).error?.message ?? "");
@@ -164,12 +185,8 @@ export function MapView({
       setLoaded(true);
     });
     map.current = m;
-    return () => {
-      m.remove();
-      map.current = null;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    return m;
+  };
 
   const openPopup = (r: MapRecord) => {
     const m = map.current;
@@ -178,7 +195,7 @@ export function MapView({
     setPopupRecord(r);
     // Leave room above the pin for the popup card.
     m.easeTo({ center: r.coords, offset: [0, Math.min(180, m.getContainer().clientHeight / 3)], duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 400 });
-    popup.current = new maplibregl.Popup({ maxWidth: "360px", focusAfterOpen: true, closeButton: true })
+    popup.current = new maplibregl.Popup({ maxWidth: "400px", focusAfterOpen: true, closeButton: true, className: "cs-popup", offset: 14 })
       .setLngLat(r.coords)
       .setDOMContent(popupNode.current)
       .addTo(m);
@@ -217,9 +234,9 @@ export function MapView({
     if (!m || !loaded) return;
     youMarker.current?.remove();
     youMarker.current = null;
-    if (!you) return;
+    if (!you || decorative) return;
     const node = document.createElement("div");
-    node.className = "cs-you-pin";
+    node.className = "cs-you-pin" + (flownTo.current === you.join(",") || reduced ? "" : " is-arriving");
     node.setAttribute("role", "img");
     node.setAttribute("aria-label", t("map.you"));
     node.innerHTML = `<span aria-hidden="true">${escapeHtml(t("map.you"))}</span>`;
@@ -259,10 +276,26 @@ export function MapView({
 
   return (
     <>
-      <div ref={el} className="h-full w-full" role="region" aria-label={t("map.region")} />
+      <div
+        ref={el}
+        className="h-full w-full"
+        {...(decorative ? { "aria-hidden": true, inert: true } : { role: "region", "aria-label": t("map.region") })}
+      />
+      {!decorative && (
+        <div className="absolute top-4 right-4 z-10 hidden sm:block">
+          <GlassButtonGroup aria-label={t("map.zoom")} orientation="vertical" size="lg" material="clear">
+            <GlassButtonGroupItem aria-label={t("map.zoomIn")} onClick={() => map.current?.zoomIn({ duration: reduced ? 0 : 300 })}>
+              <ZoomIcon plus />
+            </GlassButtonGroupItem>
+            <GlassButtonGroupItem aria-label={t("map.zoomOut")} onClick={() => map.current?.zoomOut({ duration: reduced ? 0 : 300 })}>
+              <ZoomIcon />
+            </GlassButtonGroupItem>
+          </GlassButtonGroup>
+        </div>
+      )}
       {popupRecord &&
         createPortal(
-          <div className="cs-pop max-h-[60vh] overflow-y-auto p-5">
+          <div className="cs-pop max-h-[min(60vh,560px)] overflow-y-auto p-6 pt-5">
             <RecordDetails r={popupRecord} headingLevel={3} />
           </div>,
           popupNode.current,
@@ -276,5 +309,13 @@ const withAlpha = (hex: string, a: number) => {
   const n = parseInt(hex.replace("#", ""), 16);
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 };
+function ZoomIcon({ plus }: { plus?: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <path d="M5 12h14" />
+      {plus && <path d="M12 5v14" />}
+    </svg>
+  );
+}
 const empty = () => ({ type: "FeatureCollection" as const, features: [] });
 const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);

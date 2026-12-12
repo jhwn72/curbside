@@ -261,6 +261,14 @@ export const en = {
   "inbox.retry": "Try again",
   "inbox.close": "Close inbox preview",
   "source": "Source",
+  "card.filling": "Filling in your profile",
+  "card.readIn": "Read in {s}s",
+  "card.notSureGroup": "Not sure yet",
+  "card.notSureCount": "{n} details",
+  "card.notSureHint": "You didn't mention these. Tap one to fill it in, or leave it for later.",
+  "map.zoom": "Zoom",
+  "map.zoomIn": "Zoom in",
+  "map.zoomOut": "Zoom out",
 };
 
 export type MessageKey = keyof typeof en;

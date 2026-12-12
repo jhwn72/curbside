@@ -1,4 +1,4 @@
-/* Curbside design tokens: "Clear Day" re-colored for Curbside (v0.1).
+/* Curbside design tokens: "Clear Day" re-colored for Curbside (v1.0).
    Structure, type scale approach, radii, glass and motion come from the Scout system
    (archive/scout/design). Colors follow brief section 7: warm off-white, deep navy text,
    one teal accent for "you", amber for recent suits. No red anywhere.
@@ -16,7 +16,18 @@
   --cs-hairline: rgba(20, 35, 60, .12);
   --cs-line: rgba(20, 35, 60, .28);              /* input borders: 3:1 non-text contrast */
   --cs-fill-subtle: rgba(20, 35, 60, .06);       /* neutral chips, skeletons */
-  --cs-dim: rgba(48, 36, 24, .40);
+  --cs-dim: rgba(48, 36, 24, .40);            /* Clear Day page dim behind a dialog */
+  --cs-dim-blur: blur(8px) saturate(.9);
+  --cs-chip-bg: rgba(255, 255, 255, .72);      /* Clear Day source chip / pill on glass */
+  --cs-field-bg: rgba(255, 255, 255, .66);     /* inset field on glass */
+
+  /* ---------- Map basemap (placeholder tones derived from the palette; see DESIGN.md 2) ---------- */
+  --cs-map-land: #F3EEE6;            /* ground */
+  --cs-map-land-deep: #EBE4D8;       /* parks, campuses, buildings: deeper paper */
+  --cs-map-water: #D7D8D8;           /* navy 14% on paper */
+  --cs-map-road: #FFFBF5;            /* card */
+  --cs-map-road-casing: #E2D8C8;     /* warm hairline */
+  --cs-map-label: #536178;           /* ink-muted */
 
   /* ---------- Ink: deep navy (contrast on --cs-card / --cs-ground) ---------- */
   --cs-ink: #14233C;                /* 15.3 / 13.6, titles and body */
@@ -36,12 +47,17 @@
   --cs-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
   --cs-text-scale: 1;               /* larger-text setting sets this to 1.25 */
 
-  --cs-hero: calc(44px * var(--cs-text-scale));    /* onboarding headline, 400 */
+  --cs-display: calc(56px * var(--cs-text-scale)); /* onboarding headline, 300 (Clear Day landing hero) */
+  --cs-display-phone: calc(36px * var(--cs-text-scale));
+  --cs-title-lg: calc(32px * var(--cs-text-scale)); /* dialog and card titles, 400 (Clear Day card title) */
+  --cs-figure: calc(44px * var(--cs-text-scale));  /* header stat figures, 300 */
+  --cs-hero: calc(44px * var(--cs-text-scale));    /* kept for v0.1 callers */
   --cs-title: calc(28px * var(--cs-text-scale));   /* card titles, 400 */
   --cs-lede: calc(20px * var(--cs-text-scale));    /* prompt text, 400, line 1.5 */
   --cs-body: calc(17px * var(--cs-text-scale));    /* body, 400, line 1.55. Brief: 17px minimum */
   --cs-button: calc(18px * var(--cs-text-scale));  /* 500 */
-  --cs-chip: calc(17px * var(--cs-text-scale));    /* 500 */
+  --cs-chip: calc(16px * var(--cs-text-scale));    /* 500, Clear Day chips and labels */
+  --cs-small: calc(15px * var(--cs-text-scale));   /* captions, tile labels */
   --cs-eyebrow: 15px;                               /* 600, uppercase, .12em tracking */
 
   /* ---------- Shape (kept from Scout) ---------- */
@@ -69,6 +85,9 @@
   --cs-shadow-raised: inset 0 1px 0 #fff, 0 4px 14px rgba(60, 40, 20, .14);
   --cs-shadow-toast: 0 12px 30px rgba(60, 40, 20, .20);
   --cs-shadow-dialog: inset 0 1px 0 #fff, 0 40px 90px rgba(48, 30, 10, .35);
+  --cs-shadow-panel: inset 0 1px 0 rgba(255,255,255,.9), 0 24px 60px rgba(48, 30, 10, .18);  /* glass panels floating over the map */
+  --cs-shadow-chip: 0 1px 3px rgba(60, 40, 20, .12);   /* Clear Day source chip */
+  --cs-halo-you: rgba(15, 118, 110, .45);
 
   /* ---------- Motion (Scout's curves + patterns from designbookmark.com/motion) ---------- */
   --cs-ease: cubic-bezier(.2, .6, .2, 1);          /* calm easing: fades, rises */

@@ -255,4 +255,12 @@ export const zhHans: Messages = {
   "inbox.error": "第一条提醒没有加载成功。",
   "inbox.retry": "重试",
   "inbox.close": "关闭收件箱预览",
+  "card.filling": "正在填写您的资料",
+  "card.readIn": "用时 {s} 秒读完",
+  "card.notSureGroup": "暂不确定",
+  "card.notSureCount": "{n} 项",
+  "card.notSureHint": "您没有提到这些。点一下即可填写，也可以以后再填。",
+  "map.zoom": "缩放",
+  "map.zoomIn": "放大",
+  "map.zoomOut": "缩小",
 };

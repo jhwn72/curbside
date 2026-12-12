@@ -1,0 +1,170 @@
+/* Curbside surfaces: Clear Day glass, chips, tiles and map pieces. Values come from tokens.css.
+   Every class names the Clear Day board or reference it comes from (see DESIGN.md). */
+
+/* ---------- Glass (Clear Day: card color at 86%, blur 28, saturate 1.8; only over the real map) ---------- */
+.cs-glass-dialog {
+  background: var(--cs-glass);
+  -webkit-backdrop-filter: var(--cs-glass-blur);
+  backdrop-filter: var(--cs-glass-blur);
+  border-radius: var(--cs-r-dialog);
+  box-shadow: var(--cs-shadow-dialog);
+}
+.cs-glass-card {
+  background: var(--cs-glass);
+  -webkit-backdrop-filter: var(--cs-glass-blur);
+  backdrop-filter: var(--cs-glass-blur);
+  border-radius: var(--cs-r-card);
+  box-shadow: var(--cs-shadow-panel);
+}
+.cs-glass-strong-card {
+  background: var(--cs-glass-strong);
+  -webkit-backdrop-filter: var(--cs-glass-blur);
+  backdrop-filter: var(--cs-glass-blur);
+  border-radius: var(--cs-r-card);
+  box-shadow: var(--cs-shadow-panel);
+}
+/* Clear Day page dim behind a dialog: warm brown 40%, 8px blur */
+.cs-dim {
+  background: var(--cs-dim);
+  -webkit-backdrop-filter: var(--cs-dim-blur);
+  backdrop-filter: var(--cs-dim-blur);
+}
+
+/* ---------- Pills on glass (Clear Day source chip: white 72%, raised hairline shadow) ---------- */
+.cs-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: var(--cs-chip-h);
+  border-radius: var(--cs-r-pill);
+  background: var(--cs-chip-bg);
+  box-shadow: var(--cs-shadow-chip);
+  color: var(--cs-ink);
+  font-size: var(--cs-chip); font-weight: 500;
+  text-decoration: none;
+}
+/* The numbered disc inside a source chip (Clear Day: 32px navy disc, card-colored number) */
+.cs-num {
+  display: grid; place-items: center; flex: none;
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--cs-ink); color: var(--cs-card);
+  font-size: 14px; font-weight: 600;
+}
+
+/* ---------- Fact tile (BCheckout: "Website age / 9 days") ---------- */
+.cs-tile {
+  border-radius: var(--cs-r-sheet);
+  background: var(--cs-chip-bg);
+  box-shadow: var(--cs-shadow-chip);
+  padding: 12px 16px;
+}
+
+/* ---------- Inset field on glass (Prompt box) ---------- */
+.cs-inset {
+  border-radius: var(--cs-r-banner);
+  background: var(--cs-field-bg);
+  box-shadow: inset 0 0 0 1px var(--cs-line), inset 0 1px 2px rgba(20, 35, 60, .06);
+  transition: box-shadow var(--cs-fade) var(--cs-ease), background-color var(--cs-fade) var(--cs-ease);
+}
+.cs-inset:focus-within {
+  background: var(--cs-card);
+  box-shadow: inset 0 0 0 2px var(--cs-ink), 0 10px 30px rgba(60, 40, 20, .10);
+}
+
+/* ---------- affectUI Thinking Loader in Clear Day's status pill (40px, 16px, rgba ink .06 fill) ---------- */
+.cs-loader.ui-tl {
+  --aui-ink: var(--cs-ink);
+  --aui-muted: var(--cs-ink-soft);
+  --aui-font: var(--cs-font);
+  --aui-ease: var(--cs-ease);
+  --ui-tl-ray: var(--cs-ink);
+  --ui-tl-done: var(--cs-you);
+  --ui-tl-bg: var(--cs-fill-subtle);
+  --ui-tl-h: 40px;
+  --ui-tl-font: 16px;
+  --ui-tl-icon: 16px;
+  box-shadow: none;
+  font-weight: 500;
+}
+.cs-loader.ui-tl[data-variant="plain"] { --ui-tl-h: 28px; }
+
+/* ---------- Liquid Glass: our focus ring instead of the kit's blue (DESIGN.md 6) ---------- */
+[data-glass-host]:focus-visible,
+[data-glass-host]:has(:focus-visible) {
+  --tw-ring-color: transparent !important;
+  outline: var(--cs-focus);
+  outline-offset: 3px;
+}
+
+/* ---------- Map (DESIGN.md 5, dashboard) ---------- */
+.maplibregl-map { font-family: var(--cs-font); }
+.maplibregl-popup { will-change: transform; }
+.maplibregl-popup-content {
+  border-radius: var(--cs-r-card);
+  background: var(--cs-glass-strong);
+  -webkit-backdrop-filter: var(--cs-glass-blur);
+  backdrop-filter: var(--cs-glass-blur);
+  box-shadow: var(--cs-shadow-dialog);
+  padding: 0;
+  font-family: var(--cs-font);
+}
+.maplibregl-popup-tip { border-top-color: var(--cs-glass-strong) !important; border-bottom-color: var(--cs-glass-strong) !important; }
+.maplibregl-popup-close-button {
+  top: 12px; right: 12px;
+  width: 44px; height: 44px; border-radius: 50%;
+  font-size: 26px; line-height: 1; color: var(--cs-ink-soft);
+  background: var(--cs-chip-bg);
+}
+.maplibregl-popup-close-button:hover { background: var(--cs-card); color: var(--cs-ink); }
+.maplibregl-ctrl-attrib.maplibregl-compact,
+.maplibregl-ctrl-attrib {
+  font-size: 13px;
+  background: var(--cs-glass) !important;
+  -webkit-backdrop-filter: var(--cs-glass-blur-sm);
+  backdrop-filter: var(--cs-glass-blur-sm);
+  border-radius: var(--cs-r-pill) 0 0 0;
+  color: var(--cs-ink-soft);
+}
+.maplibregl-ctrl-attrib a { color: var(--cs-ink); }
+
+/* The owner's business: the one teal element. A pill with a resting ring; one halo pulse on arrival
+   (Clear Day BWarning halo, recolored to "you"). */
+.cs-you-pin {
+  position: relative;
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 36px; padding: 0 14px 0 10px;
+  border-radius: var(--cs-r-pill);
+  background: var(--cs-you); color: #fff;
+  border: 3px solid var(--cs-card);
+  box-shadow: 0 0 0 6px rgba(15, 118, 110, .18), 0 8px 20px rgba(48, 30, 10, .28);
+  font: 600 15px/1 var(--cs-font);
+}
+.cs-you-pin::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%; background: #fff;
+}
+.cs-you-pin::after {
+  content: ""; position: absolute; left: 50%; bottom: -10px; width: 12px; height: 12px;
+  transform: translateX(-50%) rotate(45deg);
+  background: var(--cs-you); border-right: 3px solid var(--cs-card); border-bottom: 3px solid var(--cs-card);
+  border-bottom-right-radius: 3px;
+}
+.cs-you-pin.is-arriving { animation: cs-you-halo 1.6s .4s var(--cs-ease) both; }
+@keyframes cs-you-halo {
+  0% { box-shadow: 0 0 0 0 var(--cs-halo-you), 0 8px 20px rgba(48, 30, 10, .28); }
+  70% { box-shadow: 0 0 0 30px rgba(15, 118, 110, 0), 0 8px 20px rgba(48, 30, 10, .28); }
+  100% { box-shadow: 0 0 0 6px rgba(15, 118, 110, .18), 0 8px 20px rgba(48, 30, 10, .28); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-you-pin.is-arriving { animation: none; }
+}
+
+/* ---------- Liquid Glass controls at Curbside sizes (labels 16-17px, 44px targets, ink text) ---------- */
+.cs-tabs [data-glass-host] > button,
+.cs-tabs [role="radiogroup"] > * { height: 44px; padding-inline: 22px; font-size: var(--cs-chip); }
+.cs-tabs [aria-checked="true"], .cs-tabs [data-checked] { color: var(--cs-ink) !important; }
+.cs-tabs [aria-checked="false"], .cs-tabs [data-unchecked] { color: var(--cs-ink-soft) !important; }
+.cs-tabs [role="radiogroup"], .cs-tabs [data-glass-host] { background: var(--cs-glass) !important; box-shadow: var(--cs-shadow-panel); }
+
+.cs-switch > div { display: flex; width: 100%; justify-content: space-between; gap: 16px; align-items: center; }
+.cs-switch label { min-height: 44px; justify-content: center; }
+.cs-switch label > span:first-child { font-size: var(--cs-body) !important; font-weight: 500 !important; color: var(--cs-ink) !important; }
+.cs-switch label > span + span { font-size: var(--cs-small) !important; line-height: 1.4; color: var(--cs-ink-muted) !important; }

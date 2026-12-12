@@ -255,4 +255,12 @@ export const ko: Messages = {
   "inbox.error": "첫 알림을 불러오지 못했습니다.",
   "inbox.retry": "다시 시도",
   "inbox.close": "받은편지함 미리보기 닫기",
+  "card.filling": "프로필을 채우는 중",
+  "card.readIn": "{s}초 만에 읽음",
+  "card.notSureGroup": "아직 모름",
+  "card.notSureCount": "{n}개 항목",
+  "card.notSureHint": "말씀하지 않은 항목입니다. 눌러서 채우거나 나중에 하셔도 됩니다.",
+  "map.zoom": "확대/축소",
+  "map.zoomIn": "확대",
+  "map.zoomOut": "축소",
 };

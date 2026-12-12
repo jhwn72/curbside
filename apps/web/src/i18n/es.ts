@@ -255,4 +255,12 @@ export const es: Messages = {
   "inbox.error": "Su primera alerta no se cargó.",
   "inbox.retry": "Intentar de nuevo",
   "inbox.close": "Cerrar la vista de la bandeja",
+  "card.filling": "Completando su perfil",
+  "card.readIn": "Leído en {s} s",
+  "card.notSureGroup": "Aún no se sabe",
+  "card.notSureCount": "{n} datos",
+  "card.notSureHint": "No los mencionó. Toque uno para completarlo, o déjelo para después.",
+  "map.zoom": "Zoom",
+  "map.zoomIn": "Acercar",
+  "map.zoomOut": "Alejar",
 };

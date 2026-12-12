@@ -1,26 +1,28 @@
-// Curbside base components. All values come from design tokens (theme.css utilities).
+// Curbside base components, restyled to Clear Day v1.0 (DESIGN.md 6). All values come from design tokens.
+// Switch and Segmented are Liquid Glass controls (Switch, GlassTabs) behind the same props as before.
 import {
   createContext,
   useCallback,
   useContext,
   useEffect,
   useId,
-  useRef,
   useState,
   type ButtonHTMLAttributes,
   type ComponentProps,
   type ReactNode,
 } from "react";
+import { Switch as GlassSwitch } from "@/components/liquid-glass/controls/Switch";
+import { GlassTabs } from "@/components/liquid-glass";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
 // ---------- Button ----------
 type ButtonVariant = "primary" | "secondary" | "quiet";
 const BUTTON: Record<ButtonVariant, string> = {
-  // Primary: ink fill, card-colored text (Scout primary action)
-  primary: "bg-ink text-card shadow-raised hover:bg-ink/90 disabled:bg-ink-muted",
-  // Secondary: card with hairline, ink text
-  secondary: "bg-card text-ink border border-line shadow-raised hover:bg-white",
+  // Primary: ink fill, card-colored text (Clear Day primary action)
+  primary: "bg-ink text-card shadow-[0_10px_24px_rgba(20,35,60,.22)] hover:bg-ink/92 disabled:bg-ink-muted",
+  // Secondary: Clear Day choice button, white glass pill with a raised shadow
+  secondary: "bg-pill text-ink shadow-raised hover:bg-card",
   // Quiet: text-like, still a full tap target
   quiet: "bg-transparent text-ink underline underline-offset-4 hover:bg-fill-subtle",
 };
@@ -88,7 +90,7 @@ export function LoadingButton({
 
 // ---------- Fields ----------
 const FIELD =
-  "w-full rounded-field border border-line bg-card px-4 text-body text-ink placeholder:text-ink-muted shadow-[inset_0_1px_2px_rgba(20,35,60,.06)] focus-visible:border-ink";
+  "w-full rounded-field border border-line bg-field px-4 text-body text-ink placeholder:text-ink-muted shadow-[inset_0_1px_2px_rgba(20,35,60,.06)] transition-colors duration-300 ease-calm focus-visible:border-ink focus-visible:bg-card";
 
 export function Label({ htmlFor, children, className }: { htmlFor: string; children: ReactNode; className?: string }) {
   return (
@@ -148,7 +150,7 @@ const CHIP: Record<ChipTone, string> = {
 };
 export function Chip({ tone = "neutral", children, className }: { tone?: ChipTone; children: ReactNode; className?: string }) {
   return (
-    <span className={cx("inline-flex min-h-9 items-center rounded-full px-3.5 text-chip font-medium", CHIP[tone], className)}>
+    <span className={cx("inline-flex min-h-9 items-center rounded-full px-4 text-chip font-medium", CHIP[tone], className)}>
       {children}
     </span>
   );
@@ -162,14 +164,14 @@ export function Card({
   ...rest
 }: { as?: "section" | "div" | "article" | "aside"; className?: string; children: ReactNode } & Record<string, unknown>) {
   return (
-    <Tag {...rest} className={cx("rounded-card bg-card p-6 shadow-card sm:p-8", className)}>
+    <Tag {...rest} className={cx("cs-glass-card p-6 sm:p-8", className)}>
       {children}
     </Tag>
   );
 }
 
 // ---------- Switch ----------
-/** On/off switch. Knob lands with the gel spring (designbookmark.com/motion/toggle-switch, simplified). */
+/** On/off switch: Liquid Glass Switch ("Flip"), teal track (the "you" accent), Clear Day label sizes. */
 export function Switch({
   checked,
   onChange,
@@ -183,48 +185,15 @@ export function Switch({
   hint?: string;
   disabled?: boolean;
 }) {
-  const id = useId();
   return (
-    <div className="flex items-start justify-between gap-4">
-      <div>
-        <label htmlFor={id} className="block text-body font-medium text-ink">
-          {label}
-        </label>
-        {hint && (
-          <p id={`${id}-hint`} className="text-[15px] leading-snug text-ink-muted">
-            {hint}
-          </p>
-        )}
-      </div>
-      <button
-        id={id}
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        aria-describedby={hint ? `${id}-hint` : undefined}
-        disabled={disabled}
-        onClick={() => onChange(!checked)}
-        className={cx(
-          "relative h-[34px] w-[58px] flex-none rounded-full border transition-colors duration-200 disabled:opacity-50",
-          checked ? "border-you bg-you" : "border-line bg-fill-subtle",
-        )}
-      >
-        <span
-          aria-hidden="true"
-          className="absolute top-[3px] left-[3px] h-[26px] w-[26px] rounded-full bg-white shadow-raised transition-transform duration-[360ms] ease-gel motion-reduce:transition-none"
-          style={{ transform: checked ? "translateX(24px)" : "translateX(0)" }}
-        />
-      </button>
+    <div className="cs-switch">
+      <GlassSwitch label={label} description={hint} checked={checked} onChange={onChange} disabled={disabled} color="#0F766E" size="lg" labelSide="left" />
     </div>
   );
 }
 
 // ---------- Segmented control ----------
-/**
- * Two-to-four option switch whose highlight slides under the chosen option
- * (designbookmark.com/motion/segmented-control, without the squash).
- * Implemented as a radio group so arrow keys work.
- */
+/** Two-to-four option switch: Liquid Glass GlassTabs, its lens travels to the choice (designbookmark Segmented control). */
 export function Segmented<T extends string>({
   label,
   options,
@@ -236,42 +205,16 @@ export function Segmented<T extends string>({
   value: T;
   onChange: (v: T) => void;
 }) {
-  const idx = Math.max(0, options.findIndex((o) => o.value === value));
-  const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  const onKey = (e: React.KeyboardEvent) => {
-    const d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
-    if (!d) return;
-    e.preventDefault();
-    const next = (idx + d + options.length) % options.length;
-    onChange(options[next].value);
-    refs.current[next]?.focus();
-  };
   return (
-    <div role="radiogroup" aria-label={label} onKeyDown={onKey} className="relative inline-flex rounded-[18px] bg-fill-subtle p-1">
-      <span
-        aria-hidden="true"
-        className="absolute top-1 bottom-1 left-1 rounded-[14px] bg-ink shadow-raised transition-transform duration-[420ms] ease-spring motion-reduce:transition-none"
-        style={{ width: `calc((100% - 8px) / ${options.length})`, transform: `translateX(${idx * 100}%)` }}
+    <div className="cs-tabs">
+      <GlassTabs
+        aria-label={label}
+        size="lg"
+        value={value}
+        onValueChange={(v) => v != null && onChange(v as T)}
+        options={options}
+        highlightClassName="bg-card shadow-raised"
       />
-      {options.map((o, i) => (
-        <button
-          key={o.value}
-          ref={(el) => {
-            refs.current[i] = el;
-          }}
-          type="button"
-          role="radio"
-          aria-checked={i === idx}
-          tabIndex={i === idx ? 0 : -1}
-          onClick={() => onChange(o.value)}
-          className={cx(
-            "relative z-10 min-h-[var(--cs-tap)] min-w-24 flex-1 rounded-[14px] px-5 text-chip font-medium transition-colors duration-200",
-            i === idx ? "text-card" : "text-ink-soft",
-          )}
-        >
-          {o.label}
-        </button>
-      ))}
     </div>
   );
 }
@@ -319,11 +262,12 @@ export function Notice({ children, tone = "neutral" }: { children: ReactNode; to
     <div
       role="status"
       className={cx(
-        "cs-rise rounded-banner px-5 py-4 text-body",
-        tone === "you" ? "bg-you-tint text-you-text" : "bg-fill-subtle text-ink-soft",
+        "cs-rise flex items-start gap-3 rounded-banner px-5 py-4 text-body leading-relaxed",
+        tone === "you" ? "bg-you-tint text-you-text" : "cs-tile text-ink-soft",
       )}
     >
-      {children}
+      <span aria-hidden="true" className={cx("mt-2.5 h-2 w-2 flex-none rounded-full", tone === "you" ? "bg-you" : "bg-ink-muted/60")} />
+      <div className="min-w-0 flex-1">{children}</div>
     </div>
   );
 }

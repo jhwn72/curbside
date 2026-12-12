@@ -255,4 +255,12 @@ export const vi: Messages = {
   "inbox.error": "Không tải được thông báo đầu tiên.",
   "inbox.retry": "Thử lại",
   "inbox.close": "Đóng hộp thư xem trước",
+  "card.filling": "Đang điền hồ sơ của bạn",
+  "card.readIn": "Đã đọc trong {s} giây",
+  "card.notSureGroup": "Chưa rõ",
+  "card.notSureCount": "{n} mục",
+  "card.notSureHint": "Bạn chưa nhắc đến những mục này. Chạm vào một mục để điền, hoặc để sau.",
+  "map.zoom": "Thu phóng",
+  "map.zoomIn": "Phóng to",
+  "map.zoomOut": "Thu nhỏ",
 };

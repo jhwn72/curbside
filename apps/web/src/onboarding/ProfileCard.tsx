@@ -2,7 +2,8 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { BusinessType } from "@curbside/shared";
 import { LOCALES, useI18n } from "@/i18n";
 import type { MessageKey } from "@/i18n/en";
-import { Button, Card, Input, Select } from "@/components/ui";
+import { Button, Input, Select } from "@/components/ui";
+import { Eyebrow, GlassPanel, QuoteChip, StatusPill } from "@/components/clearday";
 import type { PartialProfile } from "./extract";
 import { BUSINESS_TYPES, FIELDS, GROUPS, isHidden, quoteFor, readPath, type FieldDef } from "./fields";
 
@@ -24,7 +25,7 @@ export function ProfileCard({
   const { t } = useI18n();
   const titleId = useId();
 
-  // Stagger fields that arrive in the same chunk: each new one gets the next --i.
+  // Stagger fields that arrive in the same chunk: each new one gets the next --i (Streaming reply).
   const seen = useRef(new Set<string>());
   const order = useRef(new Map<string, number>());
   const fresh: string[] = [];
@@ -37,39 +38,47 @@ export function ProfileCard({
     fresh.forEach((p) => seen.current.add(p));
   });
 
-  const visible = (f: FieldDef) =>
-    (phase === "final" || readPath(profile, f.path) !== undefined) && !isHidden(profile, f.path);
-
-  const anyVisible = FIELDS.some(visible);
+  const arrived = (f: FieldDef) => (phase === "final" || readPath(profile, f.path) !== undefined) && !isHidden(profile, f.path);
+  const known = (f: FieldDef) => arrived(f) && !isUnknown(readPath(profile, f.path));
+  const unsure = FIELDS.filter((f) => arrived(f) && isUnknown(readPath(profile, f.path)));
+  const anyKnown = FIELDS.some(known);
 
   return (
-    <Card as="section" aria-labelledby={titleId} className="cs-glass flex flex-col gap-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id={titleId} className="text-title font-normal text-ink">
+    <GlassPanel as="section" aria-labelledby={titleId} className="flex flex-col gap-6 p-6 sm:p-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id={titleId} className="text-title-lg leading-tight font-normal text-ink">
           {t("card.title")}
         </h2>
-        {phase === "streaming" && (
-          <span className="cs-thinking text-chip font-medium" role="status">
-            {t("card.thinking")}
-          </span>
+        {phase !== "empty" && (
+          <StatusPill
+            phases={[t("card.thinking"), t("card.filling")]}
+            done={phase === "final"}
+            doneLabel={(sec) => t("card.readIn", { s: String(sec) })}
+          />
         )}
       </div>
 
-      {!anyVisible && phase !== "streaming" && <p className="text-body text-ink-muted">{t("card.empty")}</p>}
-      {!anyVisible && phase === "streaming" && (
-        <div className="flex flex-col gap-3" aria-hidden="true">
-          <div className="cs-skeleton h-6 w-2/3 rounded-full" />
-          <div className="cs-skeleton h-6 w-1/2 rounded-full" />
+      {phase === "empty" && !anyKnown && <EmptyProfile />}
+      {phase === "streaming" && !anyKnown && (
+        <div className="grid gap-2 sm:grid-cols-2" aria-hidden="true">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="cs-tile flex flex-col gap-2.5 py-4">
+              <span className="cs-skeleton h-3.5 w-1/3 rounded-full" />
+              <span className="cs-skeleton h-5 w-2/3 rounded-full" />
+            </div>
+          ))}
         </div>
       )}
 
       {GROUPS.map((g) => {
-        const rows = FIELDS.filter((f) => f.group === g && visible(f));
+        const rows = FIELDS.filter((f) => f.group === g && known(f));
         if (!rows.length) return null;
         return (
-          <div key={g} className="flex flex-col gap-1">
-            <h3 className="cs-eyebrow cs-fade">{t(g)}</h3>
-            <ul className="flex flex-col divide-y divide-hairline">
+          <div key={g} className="flex flex-col gap-2.5">
+            <Eyebrow as="h3" className="cs-fade">
+              {t(g)}
+            </Eyebrow>
+            <ul className="grid gap-2 sm:grid-cols-2">
               {rows.map((f) => (
                 <FieldRow
                   key={f.path}
@@ -87,8 +96,107 @@ export function ProfileCard({
         );
       })}
 
+      {unsure.length > 0 && <NotSureGroup fields={unsure} profile={profile} onEdit={onEdit} />}
+
       {footer}
-    </Card>
+    </GlassPanel>
+  );
+}
+
+const isUnknown = (v: unknown) => v === undefined || v === null || v === "" || (Array.isArray(v) && v.length === 0);
+const WIDE = new Set(["name", "business_type", "address", "online.website_url", "languages", "facility.entrance.door_type"]);
+
+/** Before anything is written: the four groups the card will fill, as quiet ghost tiles, and one honest line. */
+function EmptyProfile() {
+  const { t } = useI18n();
+  return (
+    <div className="flex flex-col gap-5">
+      <p className="text-body text-ink-soft">{t("card.empty")}</p>
+      <div className="grid gap-x-2 gap-y-4 sm:grid-cols-2" aria-hidden="true">
+        {GROUPS.map((g) => (
+          <div key={g} className="flex flex-col gap-2">
+            <span className="cs-eyebrow opacity-70">{t(g)}</span>
+            <span className="h-14 rounded-sheet border border-dashed border-ink/15" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Unknown fields in one compact group (Clear Day BPage banner: collapsed, it shows the count). Tap one to fill it in. */
+function NotSureGroup({ fields, profile, onEdit }: { fields: FieldDef[]; profile: PartialProfile; onEdit: (path: string, value: unknown) => void }) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<FieldDef | null>(null);
+  const panelId = useId();
+  const chips = useRef(new Map<string, HTMLButtonElement | null>());
+  return (
+    <div className="cs-rise rounded-banner bg-fill-subtle">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((o) => !o)}
+        className="flex min-h-14 w-full items-center gap-3 rounded-banner px-5 text-left"
+      >
+        <span className="flex-1 text-body text-ink">
+          <span className="font-semibold">{t("card.notSureGroup")}</span>
+          <span className="text-ink-soft"> · {t("card.notSureCount", { n: String(fields.length) })}</span>
+        </span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className={"flex-none text-ink-soft transition-transform duration-300 ease-spring " + (open ? "rotate-180" : "")}>
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+      {open && (
+        <div id={panelId} className="cs-rise flex flex-col gap-4 px-5 pb-5">
+          <p className="text-small text-ink-muted">{t("card.notSureHint")}</p>
+          <ul className="flex flex-wrap gap-2">
+            {fields.map((f) => (
+              <li key={f.path}>
+                <button
+                  ref={(el) => {
+                    chips.current.set(f.path, el);
+                  }}
+                  type="button"
+                  aria-pressed={editing?.path === f.path}
+                  onClick={() => setEditing(editing?.path === f.path ? null : f)}
+                  className={
+                    "cs-gel inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-chip font-medium shadow-chip " +
+                    (editing?.path === f.path ? "bg-ink text-card" : "bg-pill text-ink hover:bg-card")
+                  }
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                  {t(f.label)}
+                </button>
+              </li>
+            ))}
+          </ul>
+          {editing && (
+            <div className="cs-tile">
+              <p className="text-small text-ink-muted">{t(editing.label)}</p>
+              <Editor
+                key={editing.path}
+                def={editing}
+                label={t(editing.label)}
+                value={readPath(profile, editing.path)}
+                onCancel={() => {
+                  const p = editing.path;
+                  setEditing(null);
+                  requestAnimationFrame(() => chips.current.get(p)?.focus());
+                }}
+                onSave={(v) => {
+                  onEdit(editing.path, v);
+                  setEditing(null);
+                }}
+              />
+            </div>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -112,9 +220,7 @@ function FieldRow({
   const { t, locale } = useI18n();
   const [editing, setEditing] = useState(false);
   const editBtn = useRef<HTMLButtonElement>(null);
-  const quoteId = useId();
   const label = t(def.label);
-  const unknown = value === undefined || value === null || value === "" || (Array.isArray(value) && value.length === 0);
 
   const close = () => {
     setEditing(false);
@@ -122,43 +228,30 @@ function FieldRow({
   };
 
   return (
-    <li className="group cs-field-in py-3" style={{ ["--i" as string]: index }}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <p className="text-[15px] font-medium text-ink-muted">{label}</p>
-          <p className={unknown ? "text-body text-ink-muted italic" : "text-body break-words text-ink"}>
-            {unknown ? t("card.notSure") : display(def, value, detail, t, locale)}
-            {edited && <span className="ml-2 rounded-full bg-you-tint px-2 py-0.5 text-[15px] font-medium text-you-text not-italic">{t("card.edited")}</span>}
-          </p>
-          {quote && (
-            <p
-              id={quoteId}
-              className={
-                editing
-                  ? "mt-1 text-[15px] leading-snug text-ink-soft"
-                  : "mt-1 hidden text-[15px] leading-snug text-ink-soft group-focus-within:block group-hover:block"
-              }
-            >
-              {t("card.from", { quote })}
-            </p>
-          )}
-        </div>
-        {!editing && (
-          <button
-            ref={editBtn}
-            type="button"
-            onClick={() => setEditing(true)}
-            aria-label={t("card.edit", { field: label })}
-            aria-describedby={quote ? quoteId : undefined}
-            className="cs-gel grid h-11 w-11 flex-none place-items-center rounded-full text-ink-soft hover:bg-fill-subtle hover:text-ink"
-          >
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M4 20h4L19 9l-4-4L4 16v4z" />
-              <path d="M13.5 6.5l4 4" />
-            </svg>
-          </button>
-        )}
-      </div>
+    <li
+      className={"cs-field-in cs-tile relative flex min-w-0 flex-col gap-2 py-3.5 pr-14 " + (WIDE.has(def.path) || editing ? "sm:col-span-2" : "")}
+      style={{ ["--i" as string]: index }}
+    >
+      <p className="text-small text-ink-muted">{label}</p>
+      <p className="text-lede leading-snug font-medium break-words text-ink">
+        {display(def, value, detail, t, locale)}
+        {edited && <span className="ml-2 inline-flex rounded-full bg-you-tint px-2.5 py-0.5 align-middle text-small font-medium text-you-text">{t("card.edited")}</span>}
+      </p>
+      {quote && !editing && <QuoteChip>{t("card.from", { quote })}</QuoteChip>}
+      {!editing && (
+        <button
+          ref={editBtn}
+          type="button"
+          onClick={() => setEditing(true)}
+          aria-label={t("card.edit", { field: label })}
+          className="cs-gel absolute top-2 right-2 grid h-11 w-11 place-items-center rounded-full text-ink-soft hover:bg-card hover:text-ink"
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 20h4L19 9l-4-4L4 16v4z" />
+            <path d="M13.5 6.5l4 4" />
+          </svg>
+        </button>
+      )}
       {editing && (
         <Editor
           def={def}
@@ -256,7 +349,7 @@ function Editor({
 
   return (
     <form
-      className="cs-rise mt-3 flex flex-col gap-3"
+      className="cs-rise mt-1 flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault();
         onSave(parse());

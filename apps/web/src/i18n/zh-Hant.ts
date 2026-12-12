@@ -255,4 +255,12 @@ export const zhHant: Messages = {
   "inbox.error": "第一則提醒沒有載入。",
   "inbox.retry": "重試",
   "inbox.close": "關閉收件匣預覽",
+  "card.filling": "正在填寫您的資料",
+  "card.readIn": "用時 {s} 秒讀完",
+  "card.notSureGroup": "暫不確定",
+  "card.notSureCount": "{n} 項",
+  "card.notSureHint": "您沒有提到這些。點一下即可填寫，也可以之後再填。",
+  "map.zoom": "縮放",
+  "map.zoomIn": "放大",
+  "map.zoomOut": "縮小",
 };
