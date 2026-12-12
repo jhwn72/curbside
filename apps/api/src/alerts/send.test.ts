@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sendMagicLink } from "../onboarding/mailer.js";
-import { insertLawsuit } from "../../test/matching-fixtures.js";
+import { insertLawsuit, insertRule } from "../../test/matching-fixtures.js";
 import { alertOwner, retryUnfinished } from "./dispatch.js";
 import { listUnfinished } from "./outbox.js";
 import { sendAlert } from "./send.js";
 import { sendTestEmail } from "./test-email.js";
-import { alertOf, EMAIL, emails, first, ID, LIVE, setup, suit } from "./test-helpers.js";
+import { alertOf, EMAIL, emails, first, ID, LIVE, rule, setup, suit } from "./test-helpers.js";
 
 beforeEach(() => {
   vi.stubEnv("ALERTS_TEST_TO", EMAIL);
@@ -179,6 +179,28 @@ describe("the test email script", () => {
     expect((await run(s)).ok).toBe(true);
     expect((await run(s)).ok).toBe(true);
     expect(s.calls).toHaveLength(1);
+  });
+
+  it("makes one labeled test shop when asked, never in production or for an address in use", async () => {
+    const shops = (s: ReturnType<typeof setup>) => (s.ctx.db.prepare("SELECT profile FROM businesses").all() as { profile: string }[]).map((b) => JSON.parse(b.profile).name);
+    const withShop = (s: ReturnType<typeof setup>) => sendTestEmail(s.ctx, s.deps, () => {}, "Tustin");
+    const s = setup(LIVE);
+    s.ctx.db.exec("DELETE FROM businesses");
+    insertRule(s.ctx.db, rule("a", { jurisdiction: "california", affects_features: ["parking", "restroom"] }));
+    expect(await withShop(s)).toBe(true);
+    expect(await withShop(s)).toBe(true);
+    expect(shops(s)).toEqual(["Test shop (not a real business)"]);
+    expect(s.calls).toHaveLength(1);
+
+    const prod = setup({ ...LIVE, NODE_ENV: "production", SESSION_SECRET: "test-secret-of-at-least-32-characters" });
+    prod.ctx.db.exec("DELETE FROM businesses");
+    expect(await withShop(prod)).toBe(false);
+    expect(shops(prod)).toEqual([]);
+
+    const left = setup(LIVE);
+    left.ctx.db.exec("UPDATE businesses SET unsubscribed_at = '2026-12-02'");
+    expect(await withShop(left)).toBe(false);
+    expect(shops(left)).toHaveLength(1);
   });
 
   it("sends nothing without a match, an owner, a key or ALERTS_TEST_TO", async () => {

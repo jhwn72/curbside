@@ -75,7 +75,7 @@ describe("POST /v1/alerts/send-first", () => {
   });
 
   it("in production ignores ?business_id= and needs the signed session", async () => {
-    const s = setup({ ...LIVE, NODE_ENV: "production", SESSION_SECRET: "test-secret" });
+    const s = setup({ ...LIVE, NODE_ENV: "production", SESSION_SECRET: "test-secret-of-at-least-32-characters" });
     expect((await s.app.request(`/v1/alerts/send-first?business_id=${ID}`, { method: "POST" })).status).toBe(401);
     expect((await s.app.request(`/v1/alerts/preview?kind=weekly&business_id=${ID}`)).status).toBe(401);
     expect((await sendFirst(s)).body.status).toBe("sent");

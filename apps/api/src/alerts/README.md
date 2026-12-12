@@ -17,6 +17,8 @@ Writes and sends the first alert, instant alerts and the weekly summary. Who own
 
 4. Run it again. It should say the email already went out.
 
+To skip step 2, add `--test-shop Huntington Beach` (or another city) to the command. It makes a clearly labeled test shop for `ALERTS_TEST_TO`. It doesn't work in production.
+
 It sends that business's real first alert, so it needs at least one stored lawsuit or rule that matches. If there is none, it says so and sends nothing.
 
 ## Routes
