@@ -3,13 +3,16 @@ import { INSTANT_ALERT_THRESHOLD, type Applicability } from "@curbside/shared";
 import { createApp } from "../src/app.js";
 import matchingModule from "../src/matching/routes.js";
 import { alertItemsFor, markAlerted } from "../src/matching/alerts.js";
-import { setApplicabilityProvider, type ApplicabilityProvider } from "../src/matching/applicability.js";
+import { setApplicabilityProvider, setSourcesFor, type ApplicabilityProvider } from "../src/matching/applicability.js";
 import { getMatchesFor, matchBusiness, runMatching } from "../src/matching/job.js";
-import { testContext } from "./helpers.js";
+import { testContext, TEST_SECRET } from "./helpers.js";
 import { HOME, MILE, NOW, bearer, daysAgo, insertBusiness, insertLawsuit, insertRule, lawsuit, profile, rule, sessionCookie } from "./matching-fixtures.js";
 import { SESSION_COOKIE, sessionToken } from "../src/onboarding/session.js";
 
-afterEach(() => setApplicabilityProvider(undefined));
+afterEach(() => {
+  setApplicabilityProvider(undefined);
+  setSourcesFor(undefined);
+});
 
 function rows(db: ReturnType<typeof testContext>["db"]) {
   return db
@@ -218,6 +221,35 @@ describe("GET /v1/feed/near-me", () => {
     expect(calls).toEqual([s.id]);
   });
 
+  it("sends check_sources with applicability: the list sourcesFor gives", async () => {
+    const ctx = testContext();
+    insertBusiness(ctx.db, profile());
+    const s = insertLawsuit(ctx.db, lawsuit());
+    insertLawsuit(ctx.db, lawsuit({ filed_date: daysAgo(300) }));
+    const { p } = countingProvider();
+    setApplicabilityProvider(p);
+    type Body = { items: { applicability?: unknown; check_sources?: { url: string }[]; record: { id: string; sources: { url: string }[] } }[] };
+    const get = async () => (await (await app(ctx).request("/v1/feed/near-me", { headers: bearer(ctx) })).json()) as Body;
+    const first = await get();
+    for (const i of first.items) expect(i.check_sources).toEqual(i.record.sources);
+
+    const official = { ...s.sources[0]!, url: "https://rules.example.org/official" };
+    const seen: string[] = [];
+    setSourcesFor((_db, businessId, kind, record) => (seen.push(`${businessId}:${kind}`), [...record.sources, official]));
+    const second = await get();
+    expect(second.items[0]!.check_sources!.at(-1)!.url).toBe(official.url);
+    expect(seen.every((x) => x === `${profile().id}:lawsuit`)).toBe(true);
+  });
+
+  it("leaves check_sources out when there is no applicability", async () => {
+    const ctx = testContext();
+    insertBusiness(ctx.db, profile());
+    insertLawsuit(ctx.db, lawsuit());
+    setApplicabilityProvider(null);
+    const body = (await (await app(ctx).request("/v1/feed/near-me", { headers: bearer(ctx) })).json()) as { items: { check_sources?: unknown }[] };
+    expect(body.items[0]!.check_sources).toBeUndefined();
+  });
+
   it("rejects provider output for the wrong record instead of showing it", async () => {
     const ctx = testContext();
     insertBusiness(ctx.db, profile());
@@ -265,7 +297,7 @@ describe("matching routes trust only the signed onboarding session", () => {
   const json = { "content-type": "application/json" };
 
   it("a bare business id in a cookie, header or query gets 401", async () => {
-    const ctx = testContext({ NODE_ENV: "production", SESSION_SECRET: "test-secret-not-real" });
+    const ctx = testContext({ NODE_ENV: "production", SESSION_SECRET: TEST_SECRET });
     insertBusiness(ctx.db, profile());
     const app = createApp(ctx, [matchingModule]);
     const idOnly: [string, Record<string, string>][] = [

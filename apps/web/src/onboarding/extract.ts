@@ -9,7 +9,7 @@
 // otherwise as a partial profile (either under `profile`/`partial` or bare).
 
 import type { BusinessProfile } from "@curbside/shared";
-import { postStream, readJsonStream, type ApiResult } from "@/lib/api";
+import { postStream, readJsonStream, sendJson, type ApiResult } from "@/lib/api";
 
 export type PartialProfile = Partial<Omit<BusinessProfile, "facility" | "online">> & {
   facility?: Partial<BusinessProfile["facility"]>;
@@ -20,6 +20,10 @@ export type ExtractFinal = {
   profile: BusinessProfile;
   missing_fields: string[];
   followup_question?: string;
+  /** The owner gave a name and city but no street address or website: offer the "Is this you?" lookup. */
+  lookup_available?: boolean;
+  /** Signed session for the saved profile; startSession() turns it into the cookie. */
+  session_token?: string;
 };
 
 export type ExtractEvent =
@@ -38,6 +42,8 @@ export function toEvent(msg: unknown): ExtractEvent | undefined {
         profile: m.profile as BusinessProfile,
         missing_fields: (m.missing_fields as string[]) ?? [],
         followup_question: typeof m.followup_question === "string" ? m.followup_question : undefined,
+        lookup_available: m.lookup_available === true,
+        session_token: typeof m.session_token === "string" ? m.session_token : undefined,
       },
     };
   }
@@ -102,4 +108,16 @@ export function mergePartial(base: PartialProfile, next: PartialProfile): Partia
         : v;
   }
   return out as PartialProfile;
+}
+
+/**
+ * The extract stream never sets a cookie (a failed run must not sign a returning owner out).
+ * After a final event, POST /v1/auth/session sets it for the new profile. One retry; true when set.
+ */
+export async function startSession(token: string): Promise<boolean> {
+  for (let i = 0; i < 2; i++) {
+    const res = await sendJson("/v1/auth/session", "POST", { session_token: token });
+    if (res.state === "ok") return true;
+  }
+  return false;
 }

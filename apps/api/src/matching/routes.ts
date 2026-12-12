@@ -1,5 +1,6 @@
 // Matching routes (brief 3.2, 5.1, 6.3):
-//   GET   /v1/feed/near-me                  top 5 lawsuit matches for the session's business, any score
+//   GET   /v1/feed/near-me                  top 5 lawsuit matches for the session's business, any score;
+//                                           with applicability, check_sources is what its source_index counts into
 //   GET   /v1/stats                         header numbers, each with the map filter that shows them
 //                                           (OC total is public; type and radius need a session)
 //   GET   /v1/checklist                     ranked, sourced checklist
@@ -12,8 +13,10 @@ import { Hono } from "hono";
 import { NEAR_YOU_COUNT, NOT_LEGAL_ADVICE } from "@curbside/shared";
 import type { DB } from "../db/index.js";
 import { requireAdmin, sendJson, validate } from "../lib/http.js";
+import { HOUR, limit } from "../lib/limits.js";
 import { defineModule, type AppContext, type AppEnv } from "../modules.js";
 import { buildChecklist, issueFromKey, setChecked } from "./checklist.js";
+import { checkSourcesFor } from "./applicability.js";
 import { fillApplicability, getMatchesFor, matchBusiness, matchesStale, runMatching } from "./job.js";
 import { loadBusiness } from "./records.js";
 import { ChecklistPatch, ChecklistPatchResponse, ChecklistResponse, NearMeResponse, StatsResponse } from "./schemas.js";
@@ -29,14 +32,21 @@ function sessionProfile(c: Context<AppEnv>) {
   return { profile };
 }
 
+// near-me writes applicability (Claude) for uncached matches; the checklist looks up rule references
+// (Tavily, Claude). Cached after the first time, so these limits only bite on abuse.
+const paidRead = (name: string) =>
+  limit(name, { ip: [{ limit: 120, ms: HOUR }], session: [{ limit: 60, ms: HOUR }], paid: true });
+
 const router = new Hono<AppEnv>()
-  .get("/v1/feed/near-me", async (c) => {
+  .get("/v1/feed/near-me", paidRead("near-me"), async (c) => {
     const s = sessionProfile(c);
     if (s.error) return s.error;
     const ctx = c.get("ctx");
     if (matchesStale(ctx.db, s.profile)) matchBusiness(ctx.db, s.profile.id);
     const top = getMatchesFor(ctx.db, s.profile.id, { kind: "lawsuit", limit: NEAR_YOU_COUNT });
-    const items = await fillApplicability(ctx, s.profile, top);
+    const items = (await fillApplicability(ctx, s.profile, top)).map((m) =>
+      m.applicability ? { ...m, check_sources: checkSourcesFor(ctx.db, s.profile.id, m.kind, m.record) } : m,
+    );
     return sendJson(c, NearMeResponse, { business_id: s.profile.id, items, disclaimer: NOT_LEGAL_ADVICE });
   })
   .get("/v1/stats", (c) => {
@@ -46,7 +56,7 @@ const router = new Hono<AppEnv>()
     const profile = id ? loadBusiness(db, id) : undefined;
     return sendJson(c, StatsResponse, headerStats(db, profile));
   })
-  .get("/v1/checklist", async (c) => {
+  .get("/v1/checklist", paidRead("checklist"), async (c) => {
     const s = sessionProfile(c);
     if (s.error) return s.error;
     const list = await buildChecklist(c.get("ctx"), s.profile);

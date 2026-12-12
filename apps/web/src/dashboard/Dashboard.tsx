@@ -1,49 +1,35 @@
 // Dashboard (brief 3.2): map pane (left, larger) and side pane (right); stacked on phones.
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+// On arrival from the magic link (`welcome`), the map flies to the owner's block and the first
+// alert slides into the inbox preview (brief 3.1, 7).
+// State and data live in ./useDashboard.ts; this file is layout only.
 import { useI18n } from "@/i18n";
 import type { MessageKey } from "@/i18n/en";
 import { Button, Notice, Segmented } from "@/components/ui";
 import type { PartialProfile } from "@/onboarding/extract";
-import { applyFilters, fetchLawsuits, youCoords, type Filters, type MapRecord } from "./lawsuits";
-import { MapView, type MapHandle } from "./MapView";
+import { MapView } from "./MapView";
 import { ListView } from "./ListView";
 import { FiltersPanel } from "./FiltersPanel";
 import { SidePanel } from "./SidePanel";
 import { StatsBar } from "./StatsBar";
+import { InboxPreview } from "./InboxPreview";
+import { useDashboard, type Load } from "./useDashboard";
 
-type Load = "loading" | "ok" | "api_down" | "not_built" | "error";
-
-export function Dashboard({ profile }: { profile: PartialProfile }) {
+export function Dashboard({
+  profile,
+  restored = true,
+  welcome = false,
+  onWelcomed,
+}: {
+  profile: PartialProfile;
+  /** False until the app has asked the API for a saved profile. */
+  restored?: boolean;
+  /** Just confirmed the email: show the first alert. */
+  welcome?: boolean;
+  onWelcomed?: () => void;
+}) {
   const { t } = useI18n();
-  const you = youCoords(profile);
-  const hasProfile = !!profile.business_type;
-  const [view, setView] = useState<"map" | "list">("map");
-  const [records, setRecords] = useState<MapRecord[]>([]);
-  const [load, setLoad] = useState<Load>("loading");
-  const [tilesFailed, setTilesFailed] = useState(false);
-  const [filters, setFilters] = useState<Filters>(() => ({
-    type: profile.business_type ?? "all",
-    issue: "all",
-    sinceDays: 730,
-    radiusMiles: you ? 5 : 0,
-    party: "",
-    similar: false,
-  }));
-  const handle = useRef<MapHandle | null>(null);
-
-  const fetchAll = useCallback(async () => {
-    setLoad("loading");
-    const res = await fetchLawsuits(730);
-    if (res.state === "ok") {
-      setRecords(res.data);
-      setLoad("ok");
-    } else setLoad(res.state);
-  }, []);
-  useEffect(() => {
-    void fetchAll();
-  }, [fetchAll]);
-
-  const shown = useMemo(() => applyFilters(records, filters, profile), [records, filters, profile]);
+  const d = useDashboard(profile, { welcome, onWelcomed });
+  const { you, hasProfile, view, setView, records, shown, load, filters, setFilters, near, stats } = d;
 
   const loadMsg: Record<Exclude<Load, "ok">, MessageKey> = {
     loading: "map.loading",
@@ -56,19 +42,7 @@ export function Dashboard({ profile }: { profile: PartialProfile }) {
     <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-4 px-4 py-5 sm:px-6">
       <div className="flex flex-col gap-1">
         <h1 className="text-[28px] leading-tight font-normal text-ink sm:text-title">{t("map.title")}</h1>
-        <StatsBar
-          businessType={profile.business_type}
-          onPick={(w) =>
-            setFilters((f) => ({
-              ...f,
-              sinceDays: 365,
-              type: w === "type" && profile.business_type ? profile.business_type : "all",
-              radiusMiles: w === "near" && you ? 5 : 0,
-              issue: "all",
-              similar: false,
-            }))
-          }
-        />
+        {restored && <StatsBar res={stats} onPick={d.pickStat} />}
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(340px,1fr)]">
@@ -97,11 +71,12 @@ export function Dashboard({ profile }: { profile: PartialProfile }) {
             />
           </div>
 
+          {hasProfile && !you && <Notice>{t("map.noCoords")}</Notice>}
           {load !== "ok" && (
             <Notice>
               <span className={load === "loading" ? "cs-thinking font-medium" : undefined}>{t(loadMsg[load])}</span>
               {load !== "loading" && (
-                <Button variant="secondary" className="mt-3 ml-0 flex min-h-11 px-5" onClick={fetchAll}>
+                <Button variant="secondary" className="mt-3 ml-0 flex min-h-11 px-5" onClick={d.retryLoad}>
                   {t("map.retry")}
                 </Button>
               )}
@@ -110,7 +85,7 @@ export function Dashboard({ profile }: { profile: PartialProfile }) {
           {load === "ok" && shown.length === 0 && (
             <Notice>{records.length === 0 || filters.similar ? t("map.empty") : t("map.emptyFilters")}</Notice>
           )}
-          {tilesFailed && view === "map" && <Notice>{t("map.tilesFailed")}</Notice>}
+          {d.tilesFailed && view === "map" && <Notice>{t("map.tilesFailed")}</Notice>}
 
           {/* Map stays mounted so switching views keeps its position. */}
           <div
@@ -120,22 +95,35 @@ export function Dashboard({ profile }: { profile: PartialProfile }) {
                 : "invisible h-0 overflow-hidden"
             }
           >
-            <MapView records={shown} you={you} onReady={(h) => (handle.current = h)} onTilesFailed={() => setTilesFailed(true)} />
+            <MapView
+              records={shown}
+              you={you}
+              ready={load !== "loading"}
+              onReady={d.onMapReady}
+              onTilesFailed={d.onTilesFailed}
+            />
           </div>
           {view === "list" && (
             <div className="cs-caption-in">
               <ListView
                 records={shown}
-                onShowOnMap={(r) => {
-                  setView("map");
-                  requestAnimationFrame(() => handle.current?.focus(r));
-                }}
+                onShowOnMap={d.focusOnMap}
               />
             </div>
           )}
         </div>
 
-        <SidePanel hasProfile={hasProfile} />
+        <div className="flex flex-col gap-5">
+          {d.inboxOpen && <InboxPreview near={near} canShow={d.canShow} onShowRecord={d.showRecord} onClose={d.closeInbox} />}
+          <SidePanel
+            signedIn={hasProfile}
+            refreshKey={d.refreshKey}
+            near={near}
+            canShow={d.canShow}
+            onShowRecord={d.showRecord}
+            onFilterIssue={d.filterIssue}
+          />
+        </div>
       </div>
     </div>
   );

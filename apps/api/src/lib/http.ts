@@ -7,6 +7,7 @@ import type { AppEnv } from "../context.js";
 import { ClaudeRefusalError, StructuredOutputError } from "./claude.js";
 import { FixtureMissingError, MissingKeyError } from "./provider.js";
 import { UnknownSourceIndexError } from "./sources.js";
+import { SpendCeilingError } from "./limits.js";
 
 /**
  * Validate a request part with Zod; on failure respond 400 with the issues.
@@ -55,6 +56,9 @@ export function errorResponse(err: unknown, c: Context) {
   }
   if (err instanceof z.ZodError) {
     return c.json({ error: "invalid_request", issues: err.issues }, 400);
+  }
+  if (err instanceof SpendCeilingError) {
+    return c.json({ error: "daily_limit", message: err.message }, 429);
   }
   if (err instanceof MissingKeyError) {
     return c.json({ error: "provider_not_configured", message: err.message }, 503);

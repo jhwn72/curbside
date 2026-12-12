@@ -5,7 +5,7 @@ import { z } from "zod";
 import {
   LawsuitRecordSchema,
   haversineMiles,
-  matchingIssues,
+  scoreLawsuit,
   type BusinessProfile,
   type BusinessType,
   type IssueCategory,
@@ -14,8 +14,8 @@ import {
 import { getJson, type ApiResult } from "@/lib/api";
 import type { PartialProfile } from "@/onboarding/extract";
 
-/** API features may also carry `recency_weight` (0.1..1) and `approximate`; unknown fields come as null. */
-export type MapRecord = LawsuitRecord & { coords?: [number, number]; recency_weight?: number };
+/** A shared LawsuitRecord plus the map-only fields the endpoint adds. */
+export type MapRecord = LawsuitRecord & { coords?: [number, number]; recency_weight?: number; approximate?: boolean };
 
 type FeatureCollection = {
   type: "FeatureCollection";
@@ -23,46 +23,36 @@ type FeatureCollection = {
 };
 
 /**
- * The map endpoint's feature properties: the shared LawsuitRecord schema minus the fields
- * the endpoint doesn't send (issues_quoted, confidence, first/last_seen; lat/lng are the geometry),
- * plus its heat weight. The endpoint sends null for unknown fields; those become undefined first.
+ * Each feature's properties: a full shared LawsuitRecord (the API omits unknown fields, never
+ * sends null) plus `approximate` and `recency_weight`.
  */
-const MapFeatureProps = LawsuitRecordSchema.omit({
-  issues_quoted: true,
-  confidence: true,
-  first_seen: true,
-  last_seen: true,
-  lat: true,
-  lng: true,
-}).extend({ recency_weight: z.number().min(0).max(1).optional() });
+export const MapFeatureProps = LawsuitRecordSchema.extend({
+  approximate: z.boolean().optional(),
+  recency_weight: z.number().min(0).max(1).optional(),
+});
 
-const nullsToUndefined = (v: unknown): unknown =>
-  v === null
-    ? undefined
-    : Array.isArray(v)
-      ? v.map(nullsToUndefined)
-      : v && typeof v === "object"
-        ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, nullsToUndefined(x)]))
-        : v;
+export function parseFeatures(fc: FeatureCollection | undefined): { records: MapRecord[]; rejected: number } {
+  const features = Array.isArray(fc?.features) ? fc.features : [];
+  const records: MapRecord[] = [];
+  let rejected = 0;
+  for (const f of features) {
+    const parsed = MapFeatureProps.safeParse(f?.properties);
+    if (!parsed.success) {
+      rejected++;
+      continue;
+    }
+    records.push({ ...parsed.data, coords: f.geometry?.coordinates });
+  }
+  return { records, rejected };
+}
 
 export async function fetchLawsuits(sinceDays: number): Promise<ApiResult<MapRecord[]>> {
   const since = new Date(Date.now() - sinceDays * 86_400_000).toISOString().slice(0, 10);
   const res = await getJson<FeatureCollection>(`/v1/map/lawsuits?since=${since}`);
   if (res.state !== "ok") return res;
-  const features = Array.isArray(res.data?.features) ? res.data.features : [];
-  const data: MapRecord[] = [];
-  let rejected = 0;
-  for (const f of features) {
-    const parsed = MapFeatureProps.safeParse(nullsToUndefined(f?.properties));
-    if (!parsed.success) {
-      rejected++;
-      continue;
-    }
-    const coords = f.geometry?.coordinates;
-    data.push({ ...parsed.data, issues_quoted: [], confidence: 1, first_seen: "", last_seen: "", coords });
-  }
+  const { records, rejected } = parseFeatures(res.data);
   if (rejected && import.meta.env.DEV) console.warn(`[map] ${rejected} feature(s) failed the shared LawsuitRecord schema`);
-  return { state: "ok", data };
+  return { state: "ok", data: records };
 }
 
 export type Filters = {
@@ -109,18 +99,22 @@ export function youCoords(p: PartialProfile): [number, number] | undefined {
 export function applyFilters(records: MapRecord[], f: Filters, profile: PartialProfile): MapRecord[] {
   const you = youCoords(profile);
   const party = f.party.trim().toLowerCase();
+  const now = new Date();
   return records.filter((r) => {
     if (f.type !== "all" && r.business_type !== f.type) return false;
     if (f.issue !== "all" && !r.issues?.includes(f.issue)) return false;
     const age = ageDays(r);
     if (age !== undefined && age > f.sinceDays) return false;
     if (f.radiusMiles && you) {
-      if (!r.coords || milesBetween(you, r.coords) > f.radiusMiles) return false;
+      // A city-level record sits at the city centroid, so its distance isn't real (same rule as /v1/stats).
+      if (r.location_precision === "city" || !r.coords || milesBetween(you, r.coords) > f.radiusMiles) return false;
     }
     if (party && !`${r.plaintiff ?? ""} ${r.plaintiff_firm ?? ""}`.toLowerCase().includes(party)) return false;
     if (f.similar) {
+      // Brief 3.2: same business type, and at least one cited issue maps to a feature the owner has,
+      // read from the shared relevance score so the map agrees with matching and alerts.
       if (!profile.business_type || r.business_type !== profile.business_type) return false;
-      if (matchingIssues(asProfile(profile), r.issues ?? []).length === 0) return false;
+      if (scoreLawsuit(asProfile(profile), r, { now }).matched_issues.length === 0) return false;
     }
     return true;
   });
