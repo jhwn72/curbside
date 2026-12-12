@@ -48,12 +48,11 @@ export function DocCard({
       onPointerLeave={(e) => e.pointerType === "mouse" && onPoint(false)}
       onFocus={() => onPoint(true)}
       onBlur={() => onPoint(false)}
-      aria-label={`Source ${doc.n}: ${s.title}, ${s.publisher} (opens in a new tab)`}
     >
+      {/* The accessible name is the visible text (WCAG 2.5.3), plus these hidden words. */}
+      <span className="sr-only">Source </span>
       <span className="flex items-center gap-2 pr-6 text-small text-ink-muted">
-        <span className="cs-num" aria-hidden="true">
-          {doc.n}
-        </span>
+        <span className="cs-num">{doc.n}</span>
         <span className="font-semibold tracking-wide uppercase">{KIND_LABEL[kind]}</span>
         {lang && <span>· {lang}</span>}
       </span>
@@ -86,6 +85,7 @@ export function DocCard({
           <path d="M7 17 17 7M9 7h8v8" />
         </svg>
       </span>
+      <span className="sr-only"> (opens in a new tab)</span>
     </a>
   );
 }
