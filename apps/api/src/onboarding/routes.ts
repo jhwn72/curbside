@@ -1,6 +1,8 @@
 // Onboarding and owner auth (brief 3.1, 6.3, 6.4). Wire format: ./README.md.
 //
 //   POST  /v1/onboard/extract              NDJSON stream: start, partial..., final | error
+//                                          (final carries session_token; no cookie is set here)
+//   POST  /v1/auth/session {session_token} sets the session cookie once the profile exists
 //   POST  /v1/onboard/followup             the one follow-up answer → updated profile
 //   POST  /v1/onboard/lookup               "Is this you?" suggestions (Tavily Entity method)
 //   POST  /v1/onboard/confirm-suggestion   owner accepts or rejects one suggestion
@@ -35,7 +37,7 @@ import {
   writePath,
   type FollowupField,
 } from "./schema.js";
-import { MAGIC_LINK_HOURS, requireProfile, setSession, sign, verify } from "./session.js";
+import { MAGIC_LINK_HOURS, requireProfile, sessionToken as signSession, setSession, sign, verify } from "./session.js";
 import {
   addressChanged,
   geocodeProfile,
@@ -78,7 +80,11 @@ const router = new Hono<AppEnv>()
     const ctx = c.get("ctx");
     const { text, language } = c.req.valid("json");
     const id = crypto.randomUUID();
-    const sessionToken = setSession(c, id);
+    // The stream's headers go out before extraction finishes, so no cookie is set here: a failed
+    // extraction must not replace a returning owner's session. The token only travels in the
+    // final event (after the profile is saved); the web app trades it for the cookie with
+    // POST /v1/auth/session.
+    const sessionToken = signSession(ctx.env, id);
     c.header("Content-Type", "application/x-ndjson; charset=UTF-8");
     c.header("Cache-Control", "no-cache");
     c.header("X-Accel-Buffering", "no");
@@ -254,6 +260,15 @@ const router = new Hono<AppEnv>()
       },
       202,
     );
+  })
+
+  .post("/v1/auth/session", validate("json", z.object({ session_token: z.string().min(10) })), (c) => {
+    const ctx = c.get("ctx");
+    const p = verify(ctx.env, c.req.valid("json").session_token, "s");
+    if (!p) return c.json({ error: "session_invalid" }, 401);
+    loadBusiness(ctx.db, p.pid); // 404 unless the extraction that issued it saved the profile
+    setSession(c, p.pid);
+    return c.body(null, 204);
   })
 
   .get("/v1/auth/verify", validate("query", z.object({ token: z.string().min(10) })), (c) => {

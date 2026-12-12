@@ -4,7 +4,7 @@ import { LOCALES, useI18n, type Locale } from "@/i18n";
 import type { MessageKey } from "@/i18n/en";
 import { Button, Field, LoadingButton, Notice, Select, TextArea, useToast } from "@/components/ui";
 import { ProfileCard } from "./ProfileCard";
-import { mergePartial, recordingNames, replayRecording, startExtract, type ExtractEvent, type ExtractFinal, type PartialProfile } from "./extract";
+import { mergePartial, recordingNames, replayRecording, startExtract, startSession, type ExtractEvent, type ExtractFinal, type PartialProfile } from "./extract";
 import { useSpeech } from "./useSpeech";
 import { useProfileEdits } from "./useProfileEdits";
 import { EmailStep, Lookup } from "./Finish";
@@ -59,6 +59,8 @@ export function Onboarding({
         // The API validates with the same shared schema; this catches contract drift in dev.
         const check = BusinessProfileSchema.safeParse(ev.result.profile);
         if (!check.success && import.meta.env.DEV) console.warn("[onboard] final profile failed BusinessProfileSchema", check.error.issues);
+        // Sign in as the new profile only now that it is saved; the next steps need the cookie.
+        if (ev.result.session_token) await startSession(ev.result.session_token);
         setProfile(ev.result.profile);
         setFinal(ev.result);
         setPhase("final");

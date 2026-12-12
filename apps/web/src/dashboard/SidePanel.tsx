@@ -105,6 +105,7 @@ export function NearItem({ item, onShowOnMap }: { item: NearMe["items"][number];
             const src = checkSource(item, c);
             return (
               <li key={c.text}>
+                {c.rule_ref && <span className="font-medium">{c.rule_ref}: </span>}
                 {c.text}
                 {src && (
                   <>

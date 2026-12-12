@@ -156,7 +156,8 @@ async function extract(app: ReturnType<typeof createApp>, text: string, language
   });
   expect(res.status).toBe(200);
   expect(res.headers.get("content-type")).toContain("application/x-ndjson");
-  expect(res.headers.get("set-cookie")).toContain("curbside_session=");
+  // The cookie only comes after success, via POST /v1/auth/session.
+  expect(res.headers.get("set-cookie")).toBeNull();
   const events = (await res.text()).trim().split("\n").map((l) => JSON.parse(l) as Ev);
   const final = events.find((e) => e.type === "final") as Ev & {
     profile: Record<string, any>;
@@ -623,6 +624,33 @@ describe("profile and auth", () => {
     const unknown = await app.request("/v1/auth/magic-link", json({ email: "nobody@example.com" }));
     expect((await unknown.json()) as any).toEqual({ status: "sent_if_registered" });
     expect((ctx.db.prepare("SELECT count(*) AS n FROM emails").get() as any).n).toBe(2);
+  });
+
+  it("a failed extraction keeps a returning owner's session; a good one sets it via /v1/auth/session", async () => {
+    const { app, ctx } = setup([phoExtraction()]);
+    const { final } = await extract(app, PHO);
+    const ok = await app.request("/v1/auth/session", json({ session_token: final.session_token }));
+    expect(ok.status).toBe(204);
+    const cookie = ok.headers.get("set-cookie")!.split(";")[0]!;
+    expect(cookie).toMatch(/^curbside_session=/);
+
+    // "Build my profile" again with a new ramble, and it fails (no Claude reply queued): the old session still works.
+    const failed = await app.request("/v1/onboard/extract", { ...json({ text: "We moved the shop to a new corner, same sandwiches as before." }), headers: { "content-type": "application/json", cookie } });
+    expect(failed.headers.get("set-cookie")).toBeNull();
+    const lines = (await failed.text()).trim().split("\n").map((l) => JSON.parse(l));
+    expect(lines.at(-1)).toMatchObject({ type: "error" });
+    const me = await app.request("/v1/profile", { headers: { cookie } });
+    expect(me.status).toBe(200);
+    expect(((await me.json()) as any).profile.id).toBe(final.profile.id);
+    expect((ctx.db.prepare("SELECT count(*) AS n FROM businesses").get() as any).n).toBe(1);
+  });
+
+  it("/v1/auth/session refuses forged tokens and tokens for a profile that was never saved", async () => {
+    const { app, ctx } = setup([]);
+    expect((await app.request("/v1/auth/session", json({ session_token: "nope.nope.nope" }))).status).toBe(401);
+    const { sessionToken } = await import("../src/onboarding/session.js");
+    const unsaved = sessionToken(ctx.env, "never-saved");
+    expect((await app.request("/v1/auth/session", json({ session_token: unsaved }))).status).toBe(404);
   });
 
   it("verify in a browser sets the session and goes to the map", async () => {
