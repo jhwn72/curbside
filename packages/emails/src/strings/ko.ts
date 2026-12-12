@@ -17,7 +17,7 @@ const BUSINESS: Record<BusinessType, string> = {
   auto_service: "자동차 정비소",
   hotel_motel: "호텔 또는 모텔",
   gym_studio: "헬스장 또는 스튜디오",
-  professional_office: "전문 사무실",
+  professional_office: "사무실",
   gas_station: "주유소",
   other: "사업장",
 };
@@ -44,7 +44,7 @@ const issues = (cited: IssueCategory[]) => list(cited.map((i) => ISSUE[i]));
 const OUTCOME = { settled: "합의", dismissed: "기각", judgment: "판결", pending: "진행 중" };
 
 const suitSubject = ({ count, type, city = "오렌지카운티", issues: shared }: SuitGroup) =>
-  `${city}의 ${BUSINESS[type]} ${count}곳에 대해 ${shared.length ? issues(shared) : "접근성"} 문제로 소송이 제기됐어요`;
+  `${city}의 ${BUSINESS[type]} ${count}곳에 대해 ${shared.length ? issues(shared) : "장애인 접근성"} 문제로 소송이 제기됐어요`;
 
 export const ko: Strings = {
   dates: "ko-KR",
@@ -57,7 +57,7 @@ export const ko: Strings = {
 
   suitSubject,
   suitAndRuleSubject: (suits, rules) => `${suitSubject(suits)} · 규정 변경 ${rules}건`,
-  rulesSubject: (rules) => `사장님 사업장에 해당하는 접근성 규정 변경 ${rules}건`,
+  rulesSubject: (rules) => `사장님 사업장에 해당하는 장애인 접근성 규정 변경 ${rules}건`,
   nothingSubject: "사장님 사업장에 해당하는 새 소식이 없어요",
 
   firstHeading: `${BRAND.name}의 첫 알림이에요`,
@@ -70,10 +70,10 @@ export const ko: Strings = {
   weeklySuits: "비슷한 사업장에 대한 소송",
   weeklyRules: "규정 변경",
 
-  suitLabel: "접근성 소송",
+  suitLabel: "장애인 접근성 소송",
   suit: ({ type, city, miles, cityOnly, filed }) =>
     [
-      `${filed ? `${filed.text}, ` : ""}${miles ? `사장님 사업장에서 약 ${miles}마일 떨어진 ` : ""}${city}의 ${BUSINESS[type]} 1곳에 대해 접근성 문제로 소송이 제기됐어요.`,
+      `${filed ? `${filed.text}, ` : ""}${miles ? `사장님 사업장에서 약 ${miles}마일 떨어진 ` : ""}${city}의 ${BUSINESS[type]} 1곳에 대해 장애인 접근성 문제로 소송이 제기됐어요.`,
       cityOnly && "출처에 정확한 주소가 없어요.",
       !filed && "출처에 접수일이 나와 있지 않아요.",
     ].filter(Boolean).join(" "),
@@ -81,7 +81,7 @@ export const ko: Strings = {
   issue: ISSUE,
   outcome: "결과",
   outcomeStatus: OUTCOME,
-  outcomeUnknown: "보고 없음",
+  outcomeUnknown: "알려진 결과 없음",
   court: "법원",
   caseNumber: "사건 번호",
   effectiveDate: "시행일",
@@ -91,7 +91,7 @@ export const ko: Strings = {
   whatToCheck: "확인해 보실 점",
   openDashboard: "내 대시보드 열기",
 
-  notLegalAdvice: `${BRAND.name}는 공개된 정보를 알려 드리며, 법률 조언이 아닙니다. 정식 점검을 원하시면 Certified Access Specialist (CASp), 즉 공인 접근성 전문가를 찾아보세요.`,
+  notLegalAdvice: `${BRAND.name}는 공개된 정보를 알려 드리는 것이며, 법률 자문이 아닙니다. 정식 점검을 원하시면 Certified Access Specialist (CASp), 즉 공인 접근성 전문가를 찾아보세요.`,
   whyYouGetThis: (name) => `${name ? `${name} 관련 ` : ""}${BRAND.name} 알림을 신청하셔서 이 이메일을 보내 드려요.`,
   unsubscribe: "수신 거부",
   deleteData: "내 프로필과 이메일 삭제",
