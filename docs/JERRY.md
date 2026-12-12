@@ -22,3 +22,7 @@ John's side finds lawsuits, builds the owner's profile and scores each lawsuit a
 - Never invent records, even for testing. Rule changes from your radar are real, so test emails against those first.
 - Never "you are in violation" or "you will be sued". Calm, 6th grade, in the owner's language.
 - Only passed, effective or open-program rule changes trigger instant alerts; proposed ones say "Proposed, not law yet".
+
+## Plugging into the API server (landed Dec 12)
+
+The server is on main (PR #2). Read `apps/api/README.md`. Short version: create `apps/api/src/<your folder>/routes.ts` that default-exports `defineModule({ name, router, start? })`; it is mounted automatically at startup, so you never edit John's files. Write full paths in your router (`/v1/alerts/send-first`, `/v1/rules`, `/dev/outbox`). Your folder can ship its own `migrations/*.sql`. Use the clients in `apps/api/src/lib/` for Claude, Tavily and numbered sources: they give you caching, the usage log and fixture mode for free. Shared schemas and scoring (PR #1) are in `packages/shared`.

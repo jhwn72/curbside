@@ -14,4 +14,17 @@ Helps small businesses in Orange County get accessible before a drive-by accessi
 4. Shared data types: `packages/shared/src/types.ts`.
 5. Keys go in `apps/api/.env` (copy `apps/api/.env.example`). Never commit it.
 
-Setup commands (pnpm install, backfill, fixtures, run) get added here as the app is built.
+## Run it
+
+```bash
+pnpm install
+cp apps/api/.env.example apps/api/.env      # add keys you have; the API starts without any
+pnpm --filter @curbside/api dev             # API on http://localhost:8787 (GET /health)
+pnpm --filter @curbside/api test            # API tests, no keys or network needed
+```
+
+- Offline replay of recorded provider responses: `CURBSIDE_FIXTURES=1 pnpm --filter @curbside/api dev`. Record them with `CURBSIDE_FIXTURES=record` (needs keys).
+- Provider calls so far: http://localhost:8787/dev/usage
+- API details, and how to add route modules: [apps/api/README.md](apps/api/README.md).
+
+Backfill and the web app's run steps get added here as they're built.
