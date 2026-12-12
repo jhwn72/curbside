@@ -9,6 +9,8 @@ References, in order of authority:
 3. **affectUI** Thinking Loader (`src/components/ui/thinking-loader.tsx`, free registry item). Cited Answer / Thinking State / Response Stream are Pro: we copy the patterns (numbered sources, streaming reasons), not code.
 4. **Motion**: [designbookmark.com/motion](https://designbookmark.com/motion). Patterns and timings only, not code.
 
+**Pictures** of all of this live in [`docs/design/`](../../docs/design/README.md), so a session that can't open the boards can still see them: every Clear Day board in `docs/design/boards/` (for example [Handoff](../../docs/design/boards/Handoff.png), [BWarning open](../../docs/design/boards/BWarning-open.png)) and every Curbside screen and state at 1440 and 390 in `docs/design/screens/` (for example [pin card](../../docs/design/screens/07-dashboard-pin-card-1440.png), [first alert](../../docs/design/screens/06-dashboard-arrival-first-alert-1440.png)). The direction is Clear Day light: warm off-white, never dark.
+
 Values: [`src/design/tokens.css`](src/design/tokens.css) (variables), [`src/design/theme.css`](src/design/theme.css) (Tailwind utilities), [`src/design/motion.css`](src/design/motion.css), [`src/design/surfaces.css`](src/design/surfaces.css) (glass, chips, tiles, map). Never hard-code a color, size or timing in a component.
 
 ## 1. Feel

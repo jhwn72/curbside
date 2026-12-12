@@ -79,7 +79,8 @@ export function NearItem({ item, onShowOnMap }: { item: NearMe["items"][number];
   const r = item.record as LawsuitRecord;
   const nf = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
   // Sources are numbered in the order they appear (Clear Day cited answer).
-  const checks = (item.applicability?.checks ?? []).map((c) => ({ c, src: checkSource(item, c) }));
+  // Only advice that carries its own source is shown; unsourced lines are left out until the API guarantees sources.
+  const checks = (item.applicability?.checks ?? []).map((c) => ({ c, src: checkSource(item, c) })).filter((x) => x.src);
   let n = 0;
   const numbered = checks.map((x) => ({ ...x, n: x.src ? ++n : 0 }));
   const recordN = n + 1;
@@ -106,12 +107,6 @@ export function NearItem({ item, onShowOnMap }: { item: NearMe["items"][number];
               </li>
             ))}
           </ul>
-        )}
-        {item.applicability?.why_it_matters && (
-          <p className="text-body leading-relaxed text-ink">
-            <span className="sr-only">{t("near.why")}: </span>
-            {item.applicability.why_it_matters}
-          </p>
         )}
         {numbered.length > 0 && (
           <ul className="flex flex-col gap-3" aria-label={t("near.checks")}>
