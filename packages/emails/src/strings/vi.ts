@@ -75,7 +75,7 @@ export const vi: Strings = {
   weeklyRules: "Thay đổi quy định",
 
   suitLabel: "Vụ kiện về tiếp cận",
-  suit: ({ type, city, miles, cityOnly, filed, issues: cited }) => {
+  suit: ({ type, city, miles, cityOnly, filed }) => {
     const who = `${BUSINESS[type]} ở ${city}`;
     const far = miles ? `, cách quý vị khoảng ${miles} dặm,` : "";
     return [
@@ -84,16 +84,21 @@ export const vi: Strings = {
         : `Một ${who}${far} đã bị kiện về ${ACCESS}.`,
       cityOnly && "Nguồn không có địa chỉ chính xác.",
       !filed && "Nguồn không cho biết ngày nộp đơn kiện.",
-      cited.length > 0 && `Vấn đề được nêu trong vụ kiện: ${issues(cited)}.`,
     ].filter(Boolean).join(" ");
   },
-  outcome: (status, amount) => `Kết quả: ${OUTCOME[status]}${amount ? `, ${amount}` : ""}.`,
-  outcomeUnknown: "Chưa có thông tin kết quả.",
-  effectiveDate: (date) => `Ngày có hiệu lực: ${date}`,
-  plannedDate: (date) => `Ngày dự kiến có hiệu lực: ${date}`,
-  sources: () => "Nguồn: ",
+  issuesCited: "Vấn đề được nêu",
+  issue: ISSUE,
+  outcome: "Kết quả",
+  outcomeStatus: OUTCOME,
+  outcomeUnknown: "Chưa có thông tin",
+  court: "Tòa án",
+  caseNumber: "Số vụ kiện",
+  effectiveDate: "Ngày có hiệu lực",
+  plannedDate: "Ngày dự kiến có hiệu lực",
+  sources: "Nguồn",
   appliesToYou: "Điều này liên quan đến quý vị như thế nào",
   whatToCheck: "Những điều cần kiểm tra",
+  openDashboard: "Mở bảng theo dõi của tôi",
 
   notLegalAdvice: `${BRAND.name} chia sẻ thông tin công khai, không phải lời khuyên pháp lý. Nếu muốn kiểm tra chính thức, hãy tìm một Certified Access Specialist (CASp), tức là Chuyên viên Tiếp cận được Chứng nhận.`,
   whyYouGetThis: (name) => `Quý vị nhận được email này vì đã đăng ký nhận thông báo của ${BRAND.name}${name ? ` cho ${name}` : ""}.`,

@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { BUSINESS_TYPES, ISSUE_CATEGORIES, NOT_LEGAL_ADVICE, type LawsuitRecord } from "@curbside/shared";
 import type * as PublicEntry from "../index.js";
 import { findProblems, placeholderInput, renderAlertEmail, type AlertEmailInput } from "./index";
+import { color } from "./layout";
 import { LOCALES, matchLocale, STRINGS } from "./strings";
 
 // Fails the typecheck if index.d.ts stops matching the real code.
@@ -162,6 +163,27 @@ test("a proposed rule never claims an effective date", async () => {
   );
   assert.ok(items.length);
   const { text } = await renderAlertEmail({ ...input, items });
-  assert.match(text, /Planned to take effect: /);
-  assert.doesNotMatch(text, /^Effective/m);
+  assert.match(text, /Planned to take effect\s+January 2, 2030/);
+  assert.doesNotMatch(text, /Effective date/);
+});
+
+test("the dashboard button appears only when there is a dashboard to open", async () => {
+  const dashboardUrl = "https://placeholder.invalid/dashboard";
+  const input = placeholderInput("first");
+  assert.ok((await renderAlertEmail(input, { dashboardUrl })).html.includes(`href="${dashboardUrl}"`));
+  assert.ok(!(await renderAlertEmail(input)).html.includes(STRINGS.en.openDashboard));
+});
+
+test("amber marks only suits filed in the last 12 months", async () => {
+  const filed = (daysAgo: number) => new Date(Date.now() - daysAgo * 86_400_000).toISOString().slice(0, 10);
+  const html = async (filed_date?: string) => (await renderAlertEmail(withSuits("en", { filed_date }))).html;
+  assert.ok((await html(filed(30))).includes(color.recentTint));
+  assert.ok(!(await html(filed(500))).includes(color.recentTint));
+  assert.ok(!(await html()).includes(color.recentTint));
+});
+
+test("Gmail shows the whole email: a full weekly one stays under its 102 KB limit", async () => {
+  const input = placeholderInput("weekly");
+  input.items = Array.from({ length: 5 }, (_, i) => ({ ...input.items[0], record: { ...input.items[0].record, id: `placeholder-${i}` } }) as (typeof input.items)[number]);
+  assert.ok(Buffer.byteLength((await renderAlertEmail(input)).html) < 90_000);
 });

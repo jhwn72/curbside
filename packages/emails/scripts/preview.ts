@@ -28,11 +28,11 @@ createServer(async (req, res) => {
     const lang = searchParams.get("lang");
     if (lang) input.profile.owner_language = lang;
     const shown = matchLocale(input.profile.owner_language);
-    const email = await renderAlertEmail(input);
+    const email = await renderAlertEmail(input, { dashboardUrl: "https://placeholder.invalid/dashboard" });
     const problems = findProblems(input);
     res.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end(`<!doctype html><html lang="en">
 <meta name="viewport" content="width=device-width"><title>${esc(kind)} alert preview</title>
-<style>:root{color-scheme:light}body{font:16px system-ui;margin:20px;color:#14213D;background:#fff}nav{margin-bottom:8px}a{color:#0F6B63;margin-right:16px}a[aria-current]{font-weight:700}iframe{width:100%;height:1000px;border:1px solid #ccc}pre{white-space:pre-wrap;background:#f4f4f4;padding:16px}</style>
+<style>:root{color-scheme:light}body{font:16px system-ui;margin:20px;color:#14233C;background:#FFFBF5}nav{margin-bottom:8px}a{color:#0B5F59;margin-right:16px}a[aria-current]{font-weight:700}iframe{width:100%;height:1000px;border:1px solid #E3E1DF;border-radius:28px}pre{white-space:pre-wrap;background:#F3EEE6;border-radius:18px;padding:20px}</style>
 <nav aria-label="Email">${kinds.map((k) => `<a href="/${k}?lang=${shown}"${k === kind ? ' aria-current="page"' : ""}>${k}</a>`).join("")}</nav>
 <nav aria-label="Language">${(Object.keys(languages) as Locale[]).map((l) => `<a href="/${kind}?lang=${l}" lang="${l}"${l === shown ? ' aria-current="page"' : ""}>${languages[l]}</a>`).join("")}</nav>
 <p>${file ? `Data: ${esc(file)}` : "Placeholder data, for layout only."} ${problems.length ? `<strong>Would not send:</strong> ${esc(problems.join("; "))}` : ""}</p>

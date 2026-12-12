@@ -71,20 +71,25 @@ export const ko: Strings = {
   weeklyRules: "규정 변경",
 
   suitLabel: "접근성 소송",
-  suit: ({ type, city, miles, cityOnly, filed, issues: cited }) =>
+  suit: ({ type, city, miles, cityOnly, filed }) =>
     [
       `${filed ? `${filed.text}, ` : ""}${miles ? `사장님 사업장에서 약 ${miles}마일 떨어진 ` : ""}${city}의 ${BUSINESS[type]} 1곳에 대해 접근성 문제로 소송이 제기됐어요.`,
       cityOnly && "출처에 정확한 주소가 없어요.",
       !filed && "출처에 접수일이 나와 있지 않아요.",
-      cited.length > 0 && `소송에서 지적된 문제: ${issues(cited)}.`,
     ].filter(Boolean).join(" "),
-  outcome: (status, amount) => `결과: ${OUTCOME[status]}${amount ? `, ${amount}` : ""}.`,
-  outcomeUnknown: "결과 보고 없음.",
-  effectiveDate: (date) => `시행일: ${date}`,
-  plannedDate: (date) => `시행 예정일: ${date}`,
-  sources: () => "출처: ",
+  issuesCited: "지적된 문제",
+  issue: ISSUE,
+  outcome: "결과",
+  outcomeStatus: OUTCOME,
+  outcomeUnknown: "보고 없음",
+  court: "법원",
+  caseNumber: "사건 번호",
+  effectiveDate: "시행일",
+  plannedDate: "시행 예정일",
+  sources: "출처",
   appliesToYou: "사장님 사업장과 어떤 관련이 있나요",
   whatToCheck: "확인해 보실 점",
+  openDashboard: "내 대시보드 열기",
 
   notLegalAdvice: `${BRAND.name}는 공개된 정보를 알려 드리며, 법률 조언이 아닙니다. 정식 점검을 원하시면 Certified Access Specialist (CASp), 즉 공인 접근성 전문가를 찾아보세요.`,
   whyYouGetThis: (name) => `${name ? `${name} 관련 ` : ""}${BRAND.name} 알림을 신청하셔서 이 이메일을 보내 드려요.`,

@@ -70,20 +70,25 @@ export const zhHant: Strings = {
   weeklyRules: "規定變化",
 
   suitLabel: "無障礙訴訟",
-  suit: ({ type, city, miles, cityOnly, filed, issues: cited }) =>
+  suit: ({ type, city, miles, cityOnly, filed }) =>
     [
       `${filed ? `${filed.text}，` : ""}${city} 一家${BUSINESS[type]}${miles ? `（距您約 ${miles} 英里）` : ""}因無障礙問題被起訴。`,
       cityOnly && "來源中沒有確切地址。",
       !filed && "來源中沒有立案日期。",
-      cited.length > 0 && `訴訟中指出的問題：${issues(cited)}。`,
     ].filter(Boolean).join(""),
-  outcome: (status, amount) => `結果：${OUTCOME[status]}${amount ? `，${amount}` : ""}。`,
-  outcomeUnknown: "未報告結果。",
-  effectiveDate: (date) => `生效日期：${date}`,
-  plannedDate: (date) => `預計生效日期：${date}`,
-  sources: () => "來源：",
+  issuesCited: "指出的問題",
+  issue: ISSUE,
+  outcome: "結果",
+  outcomeStatus: OUTCOME,
+  outcomeUnknown: "未報告",
+  court: "法院",
+  caseNumber: "案件編號",
+  effectiveDate: "生效日期",
+  plannedDate: "預計生效日期",
+  sources: "來源",
   appliesToYou: "這與您有什麼關係",
   whatToCheck: "可以檢查的事項",
+  openDashboard: "打開我的主頁",
 
   notLegalAdvice: `${BRAND.name} 提供公開資訊，不是法律建議。如需正式檢查，請找 Certified Access Specialist (CASp)，即認證無障礙專家。`,
   whyYouGetThis: (name) => `您收到這些郵件，是因為您${name ? `為 ${name} ` : ""}訂閱了 ${BRAND.name} 提醒。`,

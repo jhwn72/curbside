@@ -75,22 +75,27 @@ export const es: Strings = {
   weeklyRules: "Cambios de reglas",
 
   suitLabel: "Demanda de accesibilidad",
-  suit: ({ type, city, miles, cityOnly, filed, issues: cited }) => {
+  suit: ({ type, city, miles, cityOnly, filed }) => {
     const what = `por problemas de accesibilidad a ${BUSINESS[type].one} en ${city}${miles ? `, a unas ${miles} millas de usted` : ""}.`;
     return [
       filed ? `${filed.day ? "El" : "En"} ${filed.text} demandaron ${what}` : `Demandaron ${what}`,
       cityOnly && "La dirección exacta no está en la fuente.",
       !filed && "La fuente no indica la fecha de la demanda.",
-      cited.length > 0 && `Problemas citados en la demanda: ${issues(cited)}.`,
     ].filter(Boolean).join(" ");
   },
-  outcome: (status, amount) => `Resultado: ${OUTCOME[status]}${amount ? `, ${amount}` : ""}.`,
-  outcomeUnknown: "Resultado no reportado.",
-  effectiveDate: (date) => `Fecha de entrada en vigor: ${date}`,
-  plannedDate: (date) => `Fecha prevista de entrada en vigor: ${date}`,
-  sources: (count) => (count === 1 ? "Fuente: " : "Fuentes: "),
+  issuesCited: "Problemas citados",
+  issue: ISSUE,
+  outcome: "Resultado",
+  outcomeStatus: OUTCOME,
+  outcomeUnknown: "No reportado",
+  court: "Tribunal",
+  caseNumber: "Número de caso",
+  effectiveDate: "Fecha de entrada en vigor",
+  plannedDate: "Fecha prevista de entrada en vigor",
+  sources: "Fuentes",
   appliesToYou: "Qué tiene que ver esto con usted",
   whatToCheck: "Qué revisar",
+  openDashboard: "Abrir mi panel",
 
   notLegalAdvice: `${BRAND.name} comparte información pública, no consejos legales. Para una inspección formal, busque a un Certified Access Specialist (CASp), es decir, un Especialista Certificado en Accesibilidad.`,
   whyYouGetThis: (name) => `Recibe estos correos porque se inscribió a las alertas de ${BRAND.name}${name ? ` para ${name}` : ""}.`,

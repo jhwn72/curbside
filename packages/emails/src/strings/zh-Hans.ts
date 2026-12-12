@@ -70,20 +70,25 @@ export const zhHans: Strings = {
   weeklyRules: "规定变化",
 
   suitLabel: "无障碍诉讼",
-  suit: ({ type, city, miles, cityOnly, filed, issues: cited }) =>
+  suit: ({ type, city, miles, cityOnly, filed }) =>
     [
       `${filed ? `${filed.text}，` : ""}${city} 一家${BUSINESS[type]}${miles ? `（距您约 ${miles} 英里）` : ""}因无障碍问题被起诉。`,
       cityOnly && "来源中没有确切地址。",
       !filed && "来源中没有立案日期。",
-      cited.length > 0 && `诉讼中指出的问题：${issues(cited)}。`,
     ].filter(Boolean).join(""),
-  outcome: (status, amount) => `结果：${OUTCOME[status]}${amount ? `，${amount}` : ""}。`,
-  outcomeUnknown: "未报告结果。",
-  effectiveDate: (date) => `生效日期：${date}`,
-  plannedDate: (date) => `计划生效日期：${date}`,
-  sources: () => "来源：",
+  issuesCited: "指出的问题",
+  issue: ISSUE,
+  outcome: "结果",
+  outcomeStatus: OUTCOME,
+  outcomeUnknown: "未报告",
+  court: "法院",
+  caseNumber: "案件编号",
+  effectiveDate: "生效日期",
+  plannedDate: "计划生效日期",
+  sources: "来源",
   appliesToYou: "这与您有什么关系",
   whatToCheck: "可以检查的事项",
+  openDashboard: "打开我的主页",
 
   notLegalAdvice: `${BRAND.name} 提供公开信息，不是法律建议。如需正式检查，请找 Certified Access Specialist (CASp)，即认证无障碍专家。`,
   whyYouGetThis: (name) => `您收到这些邮件，是因为您${name ? `为 ${name} ` : ""}订阅了 ${BRAND.name} 提醒。`,

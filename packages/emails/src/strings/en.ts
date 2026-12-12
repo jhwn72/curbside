@@ -73,19 +73,24 @@ export const en: Strings = {
   weeklyRules: "Rule updates",
 
   suitLabel: "Accessibility suit",
-  suit: ({ type, city, miles, cityOnly, filed, issues: cited }) => {
+  suit: ({ type, city, miles, cityOnly, filed }) => {
     const where = miles ? `, about ${miles} miles from you,` : cityOnly ? " (exact address not in source)" : "";
     const when = filed ? ` ${filed.day ? "on" : "in"} ${filed.text}.` : ". The source doesn't give a filing date.";
-    const what = cited.length ? ` The suit cites ${issues(cited)}.` : "";
-    return `${capitalize(BUSINESS[type].one)} in ${city}${where} was sued over accessibility${when}${what}`;
+    return `${capitalize(BUSINESS[type].one)} in ${city}${where} was sued over accessibility${when}`;
   },
-  outcome: (status, amount) => `Outcome: ${OUTCOME[status]}${amount ? `, ${amount}` : ""}.`,
-  outcomeUnknown: "Outcome not reported.",
-  effectiveDate: (date) => `Effective date: ${date}`,
-  plannedDate: (date) => `Planned to take effect: ${date}`,
-  sources: (count) => (count === 1 ? "Source: " : "Sources: "),
+  issuesCited: "Issues cited",
+  issue: ISSUE,
+  outcome: "Outcome",
+  outcomeStatus: OUTCOME,
+  outcomeUnknown: "Not reported",
+  court: "Court",
+  caseNumber: "Case number",
+  effectiveDate: "Effective date",
+  plannedDate: "Planned to take effect",
+  sources: "Sources",
   appliesToYou: "How this applies to you",
   whatToCheck: "What to check",
+  openDashboard: "Open my dashboard",
 
   notLegalAdvice: NOT_LEGAL_ADVICE,
   whyYouGetThis: (name) => `You get these emails because you signed up for ${BRAND.name} alerts${name ? ` for ${name}` : ""}.`,

@@ -22,7 +22,6 @@ export type Suit = {
   /** True when the source names the city but not the address. */
   cityOnly: boolean;
   filed?: WrittenDate;
-  issues: IssueCategory[];
 };
 
 export type OutcomeStatus = "settled" | "dismissed" | "judgment" | "pending";
@@ -54,17 +53,23 @@ export type Strings = {
   weeklyRules: string;
 
   suitLabel: string;
-  /** The paragraph that says what happened: who, where, when and over what. */
+  /** The paragraph that says what happened: who, where and when. */
   suit(suit: Suit): string;
-  outcome(status: OutcomeStatus, amount?: string): string;
+  /** Goes above the issue names. */
+  issuesCited: string;
+  issue: Record<IssueCategory, string>;
+  outcome: string;
+  outcomeStatus: Record<OutcomeStatus, string>;
   outcomeUnknown: string;
-  effectiveDate(date: string): string;
+  court: string;
+  caseNumber: string;
+  effectiveDate: string;
   /** For proposed rules, which have no effective date yet. */
-  plannedDate: (date: string) => string;
-  /** Goes right before the linked sources. */
-  sources(count: number): string;
+  plannedDate: string;
+  sources: string;
   appliesToYou: string;
   whatToCheck: string;
+  openDashboard: string;
 
   notLegalAdvice: string;
   whyYouGetThis(businessName?: string): string;

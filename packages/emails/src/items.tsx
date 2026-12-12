@@ -1,35 +1,75 @@
 import * as React from "react";
-import { Heading, Link, Section, Text } from "react-email";
+import { Column, Heading, Link, Row, Section, Text } from "react-email";
 import type { AlertItem, BusinessProfile, LawsuitRecord, RuleChange } from "@curbside/shared";
 import { milesAway, writeDate } from "./format";
-import { color, link, small, text } from "./layout";
+import { Card, color, small, text, title } from "./layout";
 import { STRINGS, type Locale } from "./strings";
-import type { Strings } from "./strings/types";
+import { capitalize, type Strings } from "./strings/types";
 
-const label = { ...small, fontWeight: 700, margin: "16px 0 4px" };
 type Source = LawsuitRecord["sources"][number];
 
-function Sources({ sources, t }: { sources: Source[]; t: Strings }) {
+const pill = { ...text, display: "inline-block", borderRadius: "999px", fontSize: "15px", fontWeight: 500, lineHeight: "20px" };
+const label = { ...text, fontSize: "15px", fontWeight: 600 };
+const rule = { borderTop: `1px solid ${color.hairline}` };
+
+/** Punctuation only the plain-text version needs. */
+const TextOnly = ({ children }: { children: string }) => <span style={{ display: "none" }}>{children}</span>;
+
+/** A small numbered link next to the sentence its source supports. The same number is in the card's source list. */
+function Cite({ sources, index }: { sources: Source[]; index: number }) {
+  const source = sources[index];
+  if (!source) return null;
   return (
-    <Text style={small}>
-      {t.sources(sources.length)}
-      {sources.map((s, i) => (
-        <React.Fragment key={i}>
-          {i > 0 && "; "}
-          <Link href={s.url} style={link}>{s.title}</Link> ({s.publisher})
-        </React.Fragment>
-      ))}
+    <>
+      {"\u00a0"}
+      <Link
+        href={source.url}
+        aria-label={`${source.title}, ${source.publisher}`}
+        // Inline, so the space before it can hold it on the same line as the sentence.
+        style={{ ...pill, display: "inline", backgroundColor: color.fill, color: color.soft, fontSize: "13px", fontWeight: 600, padding: "3px 9px", textDecoration: "none", whiteSpace: "nowrap" }}
+      >
+        <TextOnly>[</TextOnly>{index + 1}<TextOnly>]</TextOnly>
+      </Link>
+    </>
+  );
+}
+
+/** What kind of item this is. The dot repeats what the words say, so nothing depends on color. */
+function Tag({ children, recent }: { children: string; recent?: boolean }) {
+  return (
+    <Text style={{ ...pill, padding: "6px 14px", backgroundColor: recent ? color.recentTint : color.fill, color: recent ? color.recentText : color.soft }}>
+      {recent && <span aria-hidden style={{ display: "inline-block", width: "8px", height: "8px", borderRadius: "8px", backgroundColor: color.recent, marginRight: "8px", verticalAlign: "1px" }} />}
+      {children}
     </Text>
   );
 }
 
-function Lawsuit({ record, profile, t }: { record: LawsuitRecord; profile: BusinessProfile; t: Strings }) {
+type Level = "h2" | "h3";
+
+const Title = ({ as, children, lang }: { as: Level; children: string; lang?: string }) => (
+  <Heading as={as} lang={lang} style={{ ...title, margin: "16px 0 12px" }}>{children}</Heading>
+);
+
+function Fact({ name, children }: { name: string; children: React.ReactNode }) {
+  return (
+    <Row style={rule}>
+      <Column style={{ ...small, width: "38%", padding: "11px 12px 11px 0", verticalAlign: "top" }}>{name}</Column>
+      <Column style={{ ...text, fontSize: "16px", lineHeight: "1.45", padding: "11px 0", verticalAlign: "top" }}>{children}</Column>
+    </Row>
+  );
+}
+
+// The app's meaning of "recent": filed in the last 12 months.
+const YEAR = 365 * 86_400_000;
+const isRecent = (filed?: string) => filed !== undefined && Date.now() - Date.parse(filed) <= YEAR;
+
+function Lawsuit({ record, profile, level, t }: { record: LawsuitRecord; level: Level; profile: BusinessProfile; t: Strings }) {
   const miles = milesAway(profile, record);
-  const docket = [record.court, record.case_number].filter(Boolean).join(", ");
+  const { outcome } = record;
   return (
     <>
-      <Text style={{ ...small, color: color.amber, fontWeight: 700, margin: "0 0 4px" }}>{t.suitLabel}</Text>
-      <Heading as="h2" style={{ ...text, fontSize: "20px", fontWeight: 700, margin: "0 0 8px" }}>{record.business_name}</Heading>
+      <Tag recent={isRecent(record.filed_date)}>{t.suitLabel}</Tag>
+      <Title as={level}>{record.business_name}</Title>
       <Text style={text}>
         {t.suit({
           type: record.business_type,
@@ -38,53 +78,96 @@ function Lawsuit({ record, profile, t }: { record: LawsuitRecord; profile: Busin
           miles: miles === undefined ? undefined : Math.max(miles, 0.1).toFixed(1),
           cityOnly: record.location_precision === "city",
           filed: writeDate(record.filed_date, t.dates),
-          issues: record.issues,
         })}
+        <Cite sources={record.sources} index={0} />
       </Text>
-      <Text style={small}>
-        {docket && <>{docket}. </>}
-        {record.outcome ? t.outcome(record.outcome.status, record.outcome.amount) : t.outcomeUnknown}
-      </Text>
+      {record.issues.length > 0 && (
+        <>
+          <Text style={{ ...small, marginTop: "18px" }}>{t.issuesCited}</Text>
+          <Text style={{ ...text, marginTop: "8px" }}>
+            {record.issues.map((issue, i) => (
+              <React.Fragment key={issue}>
+                {i > 0 && <><TextOnly>,</TextOnly>{" "}</>}
+                <span style={{ ...pill, backgroundColor: color.fill, fontSize: "16px", padding: "7px 15px", margin: "0 4px 8px 0", verticalAlign: "top" }}>{capitalize(t.issue[issue])}</span>
+              </React.Fragment>
+            ))}
+          </Text>
+        </>
+      )}
+      <Section style={{ marginTop: "14px" }}>
+        <Fact name={t.outcome}>
+          {outcome ? [t.outcomeStatus[outcome.status], outcome.amount].filter(Boolean).join(" · ") : t.outcomeUnknown}
+          {outcome && <Cite sources={record.sources} index={outcome.source_index} />}
+        </Fact>
+        {record.court && <Fact name={t.court}>{record.court}</Fact>}
+        {record.case_number && <Fact name={t.caseNumber}>{record.case_number}</Fact>}
+      </Section>
     </>
   );
 }
 
-function Rule({ record, t }: { record: RuleChange; t: Strings }) {
+function Rule({ record, level, t }: { record: RuleChange; level: Level; t: Strings }) {
   const date = writeDate(record.effective_date, t.dates);
   // Titles and summaries come from the rule radar in English, whatever the email's language.
   return (
     <>
-      <Text style={{ ...small, color: color.teal, fontWeight: 700, margin: "0 0 4px" }}>{t.ruleStatus[record.status]}</Text>
-      <Heading as="h2" lang="en" style={{ ...text, fontSize: "20px", fontWeight: 700, margin: "0 0 8px" }}>{record.title}</Heading>
-      <Text lang="en" style={text}>{record.summary_plain}</Text>
-      {date && <Text style={small}>{record.status === "proposed" ? t.plannedDate(date.text) : t.effectiveDate(date.text)}</Text>}
+      <Tag>{t.ruleStatus[record.status]}</Tag>
+      <Title as={level} lang="en">{record.title}</Title>
+      <Text style={text}>
+        <span lang="en">{record.summary_plain}</span>
+        <Cite sources={record.sources} index={0} />
+      </Text>
+      {date && (
+        <Section style={{ marginTop: "18px" }}>
+          <Fact name={record.status === "proposed" ? t.plannedDate : t.effectiveDate}>{date.text}</Fact>
+        </Section>
+      )}
     </>
   );
 }
 
-export function Item({ item, profile, locale }: { item: AlertItem; profile: BusinessProfile; locale: Locale }) {
+/** One suit or rule as a card. `level` keeps the headings in order under whatever is above the card. */
+export function Item({ item, profile, locale, level }: { item: AlertItem; level: Level; profile: BusinessProfile; locale: Locale }) {
   const t = STRINGS[locale];
   const { applicability, record } = item;
   return (
-    <Section style={{ borderTop: `1px solid ${color.line}`, padding: "20px 0 8px" }}>
-      {item.kind === "lawsuit" ? <Lawsuit record={item.record} profile={profile} t={t} /> : <Rule record={item.record} t={t} />}
-      <Sources sources={record.sources} t={t} />
-      <Section style={{ backgroundColor: color.tealTint, borderLeft: `4px solid ${color.teal}`, padding: "14px 16px" }}>
-        <Text style={{ ...label, color: color.teal, margin: "0 0 4px" }}>{t.appliesToYou}</Text>
-        <Text lang={applicability.language} style={{ ...text, margin: 0 }}>{applicability.why_it_matters}</Text>
+    <Card>
+      {item.kind === "lawsuit" ? <Lawsuit record={item.record} level={level} profile={profile} t={t} /> : <Rule record={item.record} level={level} t={t} />}
+
+      {/* Teal always means "you": why it matters to this owner, and their checklist. */}
+      <Section style={{ backgroundColor: color.youTint, borderRadius: "18px", borderCollapse: "separate", padding: "20px 22px 22px", marginTop: "20px" }}>
+        <Text style={{ ...label, color: color.youText, marginBottom: "6px" }}>{t.appliesToYou}</Text>
+        <Text lang={applicability.language} style={text}>{applicability.why_it_matters}</Text>
       </Section>
-      <Text style={label}>{t.whatToCheck}</Text>
-      {applicability.checks.map((check, i) => {
-        // Counts from 0 into record.sources. An index that leads nowhere shows no link.
-        const source = record.sources[check.source_index];
-        return (
-          <Text key={i} style={{ ...text, margin: "0 0 10px" }}>
-            {i + 1}. <span lang={applicability.language}>{check.text}</span>
-            {check.rule_ref && ` (${check.rule_ref})`}
-            {source && <> <Link href={source.url} style={link}>{source.title}</Link></>}
-          </Text>
-        );
-      })}
-    </Section>
+
+      <Text style={{ ...label, color: color.youText, margin: "28px 0 6px" }}>{t.whatToCheck}</Text>
+      {applicability.checks.map((check, i) => (
+        <Row key={i}>
+          <Column aria-hidden style={{ width: "38px", padding: "10px 0", verticalAlign: "top" }}>
+            <div style={{ width: "20px", height: "20px", border: `2px solid ${color.you}`, borderRadius: "8px", marginTop: "1px" }} />
+          </Column>
+          <Column style={{ ...text, padding: "10px 0", verticalAlign: "top" }}>
+            <span lang={applicability.language}>{check.text}</span>
+            {check.rule_ref && <span style={{ color: color.muted }}> ({check.rule_ref})</span>}
+            {/* Counts from 0 into record.sources. An index that leads nowhere shows no link. */}
+            <Cite sources={record.sources} index={check.source_index} />
+          </Column>
+        </Row>
+      ))}
+
+      <Section style={{ marginTop: "22px" }}>
+        <Text style={{ ...small, ...rule, paddingTop: "18px", marginBottom: "4px" }}>{t.sources}</Text>
+        {record.sources.map((s, i) => (
+          <Row key={i}>
+            <Column style={{ ...small, width: "26px", padding: "7px 0", verticalAlign: "top" }}>{i + 1}</Column>
+            <Column style={{ ...small, padding: "7px 0", verticalAlign: "top" }}>
+              <Link href={s.url} style={{ color: color.ink, textDecoration: "underline" }}>{s.title}</Link>
+              <br />
+              {s.publisher}
+            </Column>
+          </Row>
+        ))}
+      </Section>
+    </Card>
   );
 }
