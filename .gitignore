@@ -14,3 +14,6 @@ dist/
 *.sqlite-wal
 *.sqlite-shm
 apps/api/data/
+
+# demo video renders (sent to John, never committed)
+docs/demo/out/
