@@ -7,6 +7,7 @@ import type { Env } from "./env.js";
 import { ClaudeClient, sdkTransport, type ClaudeTransport } from "./lib/claude.js";
 import { Geocoder, type GeoFetch } from "./lib/geocoder.js";
 import { ProviderRuntime } from "./lib/provider.js";
+import { RateLimiter } from "./lib/limits.js";
 import { TavilyClient, sdkTavilyTransport, type TavilyTransport } from "./lib/tavily.js";
 
 export type AppContext = {
@@ -17,6 +18,8 @@ export type AppContext = {
   claude: ClaudeClient;
   tavily: TavilyClient;
   geocoder: Geocoder;
+  /** In-memory rate-limit counters (src/lib/limits.ts). */
+  limiter: RateLimiter;
 };
 
 /** Hono generics for every router: `new Hono<AppEnv>()`, then `c.get("ctx")`. */
@@ -36,11 +39,13 @@ export function createContext(env: Env, o: ContextOverrides = {}): AppContext {
     fixtures: env.CURBSIDE_FIXTURES,
     fixturesDir: env.FIXTURES_DIR,
     cacheTtlHours: env.CACHE_TTL_HOURS,
+    dailyPaidCalls: env.CURBSIDE_DAILY_PAID_CALLS,
   });
   return {
     env,
     db,
     providers,
+    limiter: new RateLimiter(),
     claude: new ClaudeClient(providers, o.claudeTransport ?? sdkTransport(env.ANTHROPIC_API_KEY), {
       fallbacks: env.CLAUDE_FALLBACKS === "1",
     }),

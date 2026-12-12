@@ -8,14 +8,14 @@ import type { PartialProfile } from "@/onboarding/extract";
 import { Dashboard } from "@/dashboard/Dashboard";
 
 type Route = "profile" | "map";
-/** "#/map", "#/map?confirmed=1" (just opened the magic link), "#/", "#/?link=expired". */
+/** "#/map", "#/map?confirmed=1" (just opened the magic link), "#/", "#/?link=expired", "#/?link=in_use". */
 const parseHash = () => {
   const [path, query = ""] = location.hash.replace(/^#/, "").split("?");
   const q = new URLSearchParams(query);
   return {
     route: (path === "/map" ? "map" : "profile") as Route,
     confirmed: q.get("confirmed") === "1",
-    linkExpired: q.get("link") === "expired",
+    linkIssue: q.get("link") === "expired" ? ("expired" as const) : q.get("link") === "in_use" ? ("in_use" as const) : undefined,
   };
 };
 const routeFromHash = (): Route => parseHash().route;
@@ -26,9 +26,9 @@ export function App() {
   const { t, locale, setLocale } = useI18n();
   const [route, setRoute] = useState<Route>(routeFromHash);
   const [profile, setProfile] = useState<PartialProfile>({});
-  const [{ confirmed, linkExpired }, setFlags] = useState(() => {
-    const { confirmed, linkExpired } = parseHash();
-    return { confirmed, linkExpired };
+  const [{ confirmed, linkIssue }, setFlags] = useState(() => {
+    const { confirmed, linkIssue } = parseHash();
+    return { confirmed, linkIssue };
   });
   const [restored, setRestored] = useState(false);
 
@@ -44,7 +44,7 @@ export function App() {
     const on = () => {
       const h = parseHash();
       setRoute(h.route);
-      setFlags({ confirmed: h.confirmed, linkExpired: h.linkExpired });
+      setFlags({ confirmed: h.confirmed, linkIssue: h.linkIssue });
     };
     addEventListener("hashchange", on);
     return () => removeEventListener("hashchange", on);
@@ -109,7 +109,7 @@ export function App() {
 
       <main id="main" tabIndex={-1} className="outline-none">
         {route === "profile" ? (
-          <Onboarding profile={profile} setProfile={setProfile} onShowMap={() => go("map")} linkExpired={linkExpired} />
+          <Onboarding profile={profile} setProfile={setProfile} onShowMap={() => go("map")} linkIssue={linkIssue} />
         ) : (
           <Dashboard
             profile={profile}

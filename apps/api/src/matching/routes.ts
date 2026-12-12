@@ -13,6 +13,7 @@ import { Hono } from "hono";
 import { NEAR_YOU_COUNT, NOT_LEGAL_ADVICE } from "@curbside/shared";
 import type { DB } from "../db/index.js";
 import { requireAdmin, sendJson, validate } from "../lib/http.js";
+import { HOUR, limit } from "../lib/limits.js";
 import { defineModule, type AppContext, type AppEnv } from "../modules.js";
 import { buildChecklist, issueFromKey, setChecked } from "./checklist.js";
 import { checkSourcesFor } from "./applicability.js";
@@ -31,8 +32,13 @@ function sessionProfile(c: Context<AppEnv>) {
   return { profile };
 }
 
+// near-me writes applicability (Claude) for uncached matches; the checklist looks up rule references
+// (Tavily, Claude). Cached after the first time, so these limits only bite on abuse.
+const paidRead = (name: string) =>
+  limit(name, { ip: [{ limit: 120, ms: HOUR }], session: [{ limit: 60, ms: HOUR }], paid: true });
+
 const router = new Hono<AppEnv>()
-  .get("/v1/feed/near-me", async (c) => {
+  .get("/v1/feed/near-me", paidRead("near-me"), async (c) => {
     const s = sessionProfile(c);
     if (s.error) return s.error;
     const ctx = c.get("ctx");
@@ -50,7 +56,7 @@ const router = new Hono<AppEnv>()
     const profile = id ? loadBusiness(db, id) : undefined;
     return sendJson(c, StatsResponse, headerStats(db, profile));
   })
-  .get("/v1/checklist", async (c) => {
+  .get("/v1/checklist", paidRead("checklist"), async (c) => {
     const s = sessionProfile(c);
     if (s.error) return s.error;
     const list = await buildChecklist(c.get("ctx"), s.profile);

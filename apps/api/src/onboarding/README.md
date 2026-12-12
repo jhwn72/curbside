@@ -80,16 +80,16 @@ How it works (the tavily-entity method):
 
 ## `POST /v1/auth/magic-link`
 
-- `{ "profile_id", "email", "alert_instant"?, "alert_weekly"? }` (needs the session) → `202 { "status": "sent" | "outbox" | "failed" }`. Stores the alert preferences, emails a single-use link valid 24 hours. In development, an `outbox` answer also carries `dev_link`.
+- `{ "profile_id", "email", "alert_instant"?, "alert_weekly"? }` (needs the session) → `202 { "status": "sent" | "outbox" | "failed" }`. Stores the alert preferences, emails a single-use link valid 24 hours. Only with `CURBSIDE_DEV_LINKS=1` (off by default, ignored in production), an `outbox` answer also carries `dev_link`: it skips the inbox, so never turn it on where strangers can reach the server.
 - `{ "email" }` alone, no session: a fresh sign-in link for an email that was already confirmed. Always `202 { "status": "sent_if_registered" }`, so it doesn't reveal who is registered.
 
 Delivery: one row in the core `emails` table, `kind = 'magic_link'`, in the owner's language. Without `RESEND_API_KEY` and `EMAIL_FROM` (or in fixture mode) it stays `status = 'outbox'`, which is where `/dev/outbox` reads it. With both set it is sent through Resend at once.
 
 ## `GET /v1/auth/verify?token=`
 
-The link in the email is `${PUBLIC_WEB_URL}/v1/auth/verify?token=…`. Checks the signature, expiry and that the link is unused; then marks it used, confirms the email on the profile (an email belongs to one profile: a newer onboarding by the same owner takes it over) and sets the session cookie.
+The link in the email is `${PUBLIC_WEB_URL}/v1/auth/verify?token=…`. Checks the signature, expiry and that the link is unused; then marks it used, confirms the email on the profile and sets the session cookie. An address belongs to one profile and verify never moves it: if another profile already has it, the link is used up and nothing changes (`409 email_in_use`, or `/#/?link=in_use` in a browser).
 
-- Browser (`Accept: text/html`): `302` to `${PUBLIC_WEB_URL}/#/map?confirmed=1` (the web app then flies to the business and asks for the first alert), or to `/#/?link=expired` if the link is invalid or used.
+- Browser (`Accept: text/html`): `302` to `${PUBLIC_WEB_URL}/#/map?confirmed=1` (the web app then flies to the business and asks for the first alert), or to `/#/?link=expired` if the link is invalid or used (`/#/?link=in_use` as above).
 - Otherwise: `200 { profile, missing_fields, email, email_confirmed, ramble_text, suggestions, session_token }` or `400 link_invalid_or_used`.
 
 After this the web app can call `POST /v1/alerts/send-first` (Jerry's module).
@@ -111,3 +111,18 @@ After this the web app can call `POST /v1/alerts/send-first` (Jerry's module).
 ```bash
 CURBSIDE_FIXTURES=record pnpm --filter @curbside/api script scripts/record-rambles.ts
 ```
+
+## Limits (src/lib/limits.ts)
+
+Every endpoint that calls Claude or Tavily, or sends email, is rate limited in memory per server process (on serverless hosts, per instance). `429 { error: "rate_limited", message }` with `Retry-After`:
+
+| Endpoint | Per IP | Per session | Other |
+|---|---|---|---|
+| `POST /v1/onboard/extract` | 5 per 10 min, 20 per day | (none yet) | ramble at most 6,000 characters |
+| `POST /v1/onboard/followup` | 20 per hour | 3 per hour | answer at most 2,000 characters |
+| `POST /v1/onboard/lookup` | 10 per hour | 5 per day | one run at a time per profile |
+| `POST /v1/onboard/confirm-suggestion`, `PATCH /v1/profile` | 60 per hour | 30 per hour | |
+| `POST /v1/auth/magic-link` | 10 per hour, 30 per day | 3 per hour, 6 per day | 3 per hour, 6 per day per address (signed out: same `sent_if_registered`, nothing sent) |
+| `GET /v1/feed/near-me`, `GET /v1/checklist` | 120 per hour | 60 per hour | |
+
+The daily ceiling `CURBSIDE_DAILY_PAID_CALLS` counts live Claude and Tavily calls since 00:00 UTC in the `usage` table, background jobs included. Past it, the paid endpoints above answer `429 { error: "daily_limit", message }` before calling anything, and any other live paid call fails with the same error. Off in development unless set; 300 in production unless set.

@@ -108,13 +108,17 @@ export type ExtractEvent = z.infer<typeof ExtractEvent>;
 
 // ---------- Requests and responses ----------
 
+export const MAX_RAMBLE_CHARS = 6_000;
+export const MAX_FOLLOWUP_CHARS = 2_000;
+
 export const ExtractRequest = z.object({
-  text: z.string().trim().min(1).max(20_000),
+  /** A few minutes of talking is 1,000 to 4,000 characters; the cap bounds what one request can spend. */
+  text: z.string().trim().min(1).max(MAX_RAMBLE_CHARS),
   /** Speech-recognition language from the UI, e.g. "vi-VN". A hint only; owner_language is detected from the text. */
   language: z.string().max(35).optional(),
 });
 
-export const FollowupRequest = z.object({ profile_id: z.string(), text: z.string().trim().min(1).max(10_000) });
+export const FollowupRequest = z.object({ profile_id: z.string(), text: z.string().trim().min(1).max(MAX_FOLLOWUP_CHARS) });
 
 export const SUGGESTION_FIELDS = ["address", "online.website_url", "business_type_detail"] as const;
 

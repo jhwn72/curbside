@@ -195,6 +195,7 @@ export const ko: Messages = {
   "toast.saveFailed": "변경 내용이 저장되지 않았습니다. 다시 시도해 주세요.",
   "card.followup.failed": "답변이 전송되지 않았습니다. 카드에서 직접 고칠 수 있습니다.",
   "onb.linkExpired": "링크가 만료되었거나 이미 사용되었습니다. 새 링크를 받으려면 이메일을 다시 입력하세요.",
+  "onb.emailInUse": "이 이메일은 이미 다른 Curbside 프로필에 연결되어 있어 그대로 두었습니다. 이 프로필에는 다른 이메일을 사용하세요.",
   "lookup.title": "이 업체가 맞나요?",
   "lookup.searching": "공개 페이지에서 업체를 찾는 중…",
   "lookup.hint": "공개 페이지에서 찾은 정보입니다. 확인하기 전에는 프로필에 아무것도 추가되지 않습니다.",

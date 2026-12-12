@@ -18,7 +18,7 @@ import { EXTRACT_TOOL } from "../src/onboarding/extract.js";
 import { RESOLVE_TOOL } from "../src/onboarding/lookup.js";
 import onboarding from "../src/onboarding/routes.js";
 import type { Extraction } from "../src/onboarding/schema.js";
-import { testContext, toolReply } from "./helpers.js";
+import { TEST_SECRET, testContext, toolReply } from "./helpers.js";
 
 const ramble = (name: string) => fs.readFileSync(path.join(API_ROOT, "fixtures", "rambles", name), "utf8").trim();
 
@@ -137,10 +137,10 @@ function fakeGeo() {
   return { geoFetch, queries };
 }
 
-function setup(claudeInputs: unknown[], o: { tavily?: TavilyTransport } = {}) {
+function setup(claudeInputs: unknown[], o: { tavily?: TavilyTransport; env?: Record<string, string> } = {}) {
   const claude = streamingClaude(claudeInputs);
   const geo = fakeGeo();
-  const ctx = testContext({}, { claudeTransport: claude.transport, tavilyTransport: o.tavily, geoFetch: geo.geoFetch });
+  const ctx = testContext({ CURBSIDE_DEV_LINKS: "1", ...o.env }, { claudeTransport: claude.transport, tavilyTransport: o.tavily, geoFetch: geo.geoFetch });
   (ctx.geocoder as unknown as { settings: { minIntervalMs: number } }).settings.minIntervalMs = 0;
   const app = createApp(ctx, [onboarding]);
   return { ctx, app, claude, geo };
@@ -676,5 +676,126 @@ describe("geocodeQuery", () => {
     // A street named after the city is not the city.
     expect(geocodeQuery({ address: "5981 Westminster Blvd", city: "Westminster" })).toBe("5981 Westminster Blvd, Westminster, CA");
     expect(geocodeQuery({ address: "100 Main St, Santa Ana, CA", city: "Santa Ana", zip: "92701" })).toBe("100 Main St, Santa Ana, CA, 92701");
+  });
+});
+
+// ---------- Abuse and takeover limits (security review) ----------
+
+describe("security: onboarding and auth", () => {
+  const ip = (addr: string) => ({ "x-forwarded-for": `${addr}, 10.0.0.1` });
+  const linkFor = async (app: ReturnType<typeof createApp>, profileId: string, token: string, email: string) =>
+    (await (await app.request("/v1/auth/magic-link", json({ profile_id: profileId, email }, token))).json()) as {
+      status: string;
+      dev_link?: string;
+    };
+  const open = (app: ReturnType<typeof createApp>, link: string) => {
+    const u = new URL(link);
+    return app.request(`${u.pathname}${u.search}`);
+  };
+
+  it("extract: caps the ramble length and limits each IP", async () => {
+    const { app } = setup([]);
+    const long = await app.request("/v1/onboard/extract", json({ text: "a".repeat(6_001) }));
+    expect(long.status).toBe(400);
+    const send = (addr: string) =>
+      app.request("/v1/onboard/extract", { ...json({ text: "We sell sandwiches." }), headers: { "content-type": "application/json", ...ip(addr) } });
+    for (let i = 0; i < 5; i++) await (await send("203.0.113.7")).text();
+    const sixth = await send("203.0.113.7");
+    expect(sixth.status).toBe(429);
+    expect(sixth.headers.get("retry-after")).toMatch(/^\d+$/);
+    expect(await sixth.json()).toMatchObject({ error: "rate_limited" });
+    expect((await send("203.0.113.8")).status).toBe(200); // another IP is unaffected
+  });
+
+  it("extract answers a friendly 429 once the daily paid-call ceiling is reached, before calling Claude", async () => {
+    const { app, ctx, claude } = setup([phoExtraction()], { env: { CURBSIDE_DAILY_PAID_CALLS: "2" } });
+    const log = ctx.db.prepare("INSERT INTO usage (provider, operation, source, request_hash, duration_ms, ok) VALUES (?, 'x', 'live', 'h', 1, 1)");
+    log.run("claude");
+    log.run("geocoder"); // free providers don't count
+    expect((await app.request("/v1/onboard/extract", json({ text: PHO }))).status).toBe(200);
+    log.run("tavily");
+    const res = await app.request("/v1/onboard/extract", json({ text: PHO }));
+    expect(res.status).toBe(429);
+    expect(await res.json()).toMatchObject({ error: "daily_limit", message: expect.stringContaining("tomorrow") });
+    expect(claude.calls).toHaveLength(1); // only the first request reached Claude
+  });
+
+  it("never returns dev_link unless CURBSIDE_DEV_LINKS=1", async () => {
+    const off = setup([phoExtraction()], { env: { CURBSIDE_DEV_LINKS: "0" } });
+    const { final } = await extract(off.app, PHO);
+    const body = await linkFor(off.app, final.profile.id, final.session_token, "owner@example.com");
+    expect(body.status).toBe("outbox");
+    expect(body).not.toHaveProperty("dev_link");
+  });
+
+  it("verify never takes a confirmed email from another profile", async () => {
+    const { app, ctx } = setup([phoExtraction(), phoExtraction()]);
+    const a = (await extract(app, PHO)).final;
+    expect((await open(app, (await linkFor(app, a.profile.id, a.session_token, "owner@example.com")).dev_link!)).status).toBe(200);
+    // Someone else onboards and gets the owner to click a link for the same address.
+    const b = (await extract(app, PHO)).final;
+    const link = (await linkFor(app, b.profile.id, b.session_token, "owner@example.com")).dev_link!;
+    const res = await open(app, link);
+    expect(res.status).toBe(409);
+    expect(res.headers.get("set-cookie")).toBeNull();
+    const u = new URL(link);
+    // (Single use: the HTML form of an already-used link says expired.)
+    expect((await app.request(`${u.pathname}${u.search}`, { headers: { accept: "text/html" } })).headers.get("location")).toBe(
+      "http://localhost:5173/#/?link=expired",
+    );
+
+    const email = (id: string) => ctx.db.prepare("SELECT email, email_confirmed_at FROM businesses WHERE id = ?").get(id) as any;
+    expect(email(a.profile.id)).toMatchObject({ email: "owner@example.com", email_confirmed_at: expect.any(String) });
+    expect(email(b.profile.id)).toMatchObject({ email: null, email_confirmed_at: null });
+    // Signed-out sign-in still goes to the profile that has the address.
+    await app.request("/v1/auth/magic-link", json({ email: "owner@example.com" }));
+    const last = ctx.db.prepare("SELECT business_id FROM magic_links ORDER BY rowid DESC LIMIT 1").get() as any;
+    expect(last.business_id).toBe(a.profile.id);
+  });
+
+  it("verify in a browser for an address another profile has goes to an honest notice", async () => {
+    const { app } = setup([phoExtraction(), phoExtraction()]);
+    const a = (await extract(app, PHO)).final;
+    await open(app, (await linkFor(app, a.profile.id, a.session_token, "owner@example.com")).dev_link!);
+    const b = (await extract(app, PHO)).final;
+    const u = new URL((await linkFor(app, b.profile.id, b.session_token, "owner@example.com")).dev_link!);
+    const res = await app.request(`${u.pathname}${u.search}`, { headers: { accept: "text/html" } });
+    expect(res.headers.get("location")).toBe("http://localhost:5173/#/?link=in_use");
+  });
+
+  it("magic links: limited per session, per address and per IP", async () => {
+    const { app, ctx } = setup([phoExtraction(), phoExtraction()]);
+    const a = (await extract(app, PHO)).final;
+    const sent = () => (ctx.db.prepare("SELECT count(*) AS n FROM emails").get() as any).n as number;
+    // Per session: 3 an hour, to any addresses.
+    for (let i = 0; i < 3; i++) await linkFor(app, a.profile.id, a.session_token, `owner${i}@example.com`);
+    const fourth = await app.request("/v1/auth/magic-link", json({ profile_id: a.profile.id, email: "owner9@example.com" }, a.session_token));
+    expect(fourth.status).toBe(429);
+    expect(sent()).toBe(3);
+
+    // Per address: 3 an hour whoever asks. Signed out, the answer stays the same and nothing is sent.
+    const b = (await extract(app, PHO)).final;
+    await linkFor(app, b.profile.id, b.session_token, "owner0@example.com");
+    await linkFor(app, b.profile.id, b.session_token, "owner0@example.com");
+    expect(sent()).toBe(5);
+    const signedOut = await app.request("/v1/auth/magic-link", json({ email: "owner0@example.com" }));
+    expect(await signedOut.json()).toEqual({ status: "sent_if_registered" });
+    expect(sent()).toBe(5);
+
+    // Per IP: 10 an hour, signed out or not.
+    const from = (n: number) =>
+      app.request("/v1/auth/magic-link", { ...json({ email: `x${n}@example.com` }), headers: { "content-type": "application/json", ...ip("198.51.100.4") } });
+    for (let i = 0; i < 10; i++) expect((await from(i)).status).toBe(202);
+    expect((await from(10)).status).toBe(429);
+  });
+
+  it("lookup runs once per profile even when asked twice at the same time", async () => {
+    const { app, final, tavily } = await onboardNail(oneMatch);
+    const ask = () => app.request("/v1/onboard/lookup", json({ profile_id: final.profile.id }, final.session_token));
+    const [r1, r2] = await Promise.all([ask(), ask()]);
+    expect(r1.status).toBe(200);
+    expect(r2.status).toBe(200);
+    expect(await r1.json()).toEqual(await r2.json());
+    expect(tavily.calls.filter((c) => c.op === "search")).toHaveLength(1);
   });
 });
