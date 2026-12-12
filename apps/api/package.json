@@ -4,13 +4,25 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
+    "start": "tsx --env-file-if-exists=.env src/index.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "typecheck": "tsc -p .",
     "script": "tsx --env-file-if-exists=.env"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
     "@curbside/shared": "workspace:*",
+    "@hono/node-server": "^2.1.11",
+    "@hono/zod-validator": "^0.9.1",
     "@tavily/core": "^1.1.0",
+    "better-sqlite3": "^13.2.0",
+    "hono": "^5.0.2",
     "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "vitest": "^5.1.2"
   }
 }
