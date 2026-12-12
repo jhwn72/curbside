@@ -1,10 +1,19 @@
 import type { RuleChange } from "@curbside/shared";
 import { collectPages, pageKey, type Log, type Page, type Tavily } from "./collect.js";
-import { extractChanges, type Claude } from "./extract.js";
+import { extractChanges, type Claude, type KnownRule } from "./extract.js";
 import { searches } from "./sources.js";
 import { mergeChanges, toRuleChange } from "./verify.js";
 
-export type RadarDeps = { tavily: Tavily; claude: Claude; fetch?: typeof fetch; now?: Date; monthsBack?: number; log?: Log };
+export type RadarDeps = {
+  tavily: Tavily;
+  claude: Claude;
+  /** Rules already stored, so a rule found again under another name keeps its id. */
+  known?: KnownRule[];
+  fetch?: typeof fetch;
+  now?: Date;
+  monthsBack?: number;
+  log?: Log;
+};
 export type RadarResult = {
   records: RuleChange[];
   dropped: { title: string; reason: string }[];
@@ -24,7 +33,7 @@ async function isDead(url: string, get: typeof fetch): Promise<boolean> {
 
 /** Finds recent and upcoming accessibility rule changes. Throws only if every topic failed. */
 export async function runRuleRadar(deps: RadarDeps): Promise<RadarResult> {
-  const { tavily, claude, fetch: get = fetch, now = new Date(), monthsBack = 24, log = () => {} } = deps;
+  const { tavily, claude, known: stored = [], fetch: get = fetch, now = new Date(), monthsBack = 24, log = () => {} } = deps;
   const dropped: RadarResult["dropped"] = [];
   const plan = searches(now);
 
@@ -34,28 +43,37 @@ export async function runRuleRadar(deps: RadarDeps): Promise<RadarResult> {
   const seen = new Set<string>();
   const isNew = (page: Page) => !seen.has(pageKey(page.url)) && seen.add(pageKey(page.url));
 
-  const results = await Promise.all(
-    plan.map(async ({ topic }, i) => {
-      const search = collected[i];
-      if (search.status === "rejected") return { topic, pages: 0, found: 0, records: [], error: `search failed: ${String(search.reason)}` };
-      const pages = search.value.filter(isNew);
-      if (!pages.length) return { topic, pages: 0, found: 0, records: [] };
-      try {
-        const found = await extractChanges(claude, pages, now);
-        log(`[${topic}] read ${pages.length} pages, found ${found.length}`);
-        const records = found.flatMap((change) => {
-          const result = toRuleChange(change, pages, now, monthsBack);
-          if (!("dropped" in result)) return [result];
-          dropped.push({ title: change.title, reason: result.dropped });
-          return [];
-        });
-        return { topic, pages: pages.length, found: found.length, records };
-      } catch (error) {
-        return { topic, pages: pages.length, found: 0, records: [], error: `reading failed: ${String(error)}` };
+  // One topic at a time, so each can recognize the rules found by those before it.
+  const known = [...stored];
+  const results: (RadarResult["topics"][number] & { records: RuleChange[] })[] = [];
+  for (const [i, { topic }] of plan.entries()) {
+    const result = { topic, pages: 0, found: 0, records: [] as RuleChange[] };
+    const search = collected[i]!;
+    if (search.status === "rejected") {
+      results.push({ ...result, error: `search failed: ${String(search.reason)}` });
+      continue;
+    }
+    const pages = search.value.filter(isNew);
+    result.pages = pages.length;
+    try {
+      const found = pages.length ? await extractChanges(claude, pages, known, now) : [];
+      log(`[${topic}] read ${pages.length} pages, found ${found.length}`);
+      result.found = found.length;
+      for (const change of found) {
+        const record = toRuleChange(change, pages, now, monthsBack, known);
+        if ("dropped" in record) {
+          dropped.push({ title: change.title, reason: record.dropped });
+          continue;
+        }
+        result.records.push(record);
+        if (!known.some((k) => k.id === record.id)) known.push(record);
       }
-    }),
-  );
-  if (results.every((r) => "error" in r)) throw new Error(`Every topic failed. First: ${results[0].error}`);
+      results.push(result);
+    } catch (error) {
+      results.push({ ...result, error: `reading failed: ${String(error)}` });
+    }
+  }
+  if (results.every((r) => "error" in r)) throw new Error(`Every topic failed. First: ${results[0]!.error}`);
 
   const merged = mergeChanges(results.flatMap((r) => r.records));
   const records: RuleChange[] = [];

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { MIN_RECORD_CONFIDENCE, type RuleChange } from "@curbside/shared";
 import type { Page } from "./collect.js";
-import type { FoundChange } from "./extract.js";
+import type { FoundChange, KnownRule } from "./extract.js";
 
 // Markdown marks, curly quotes and spacing differ between a page and a faithful quote of it.
 const normalize = (s: string) =>
@@ -37,8 +37,21 @@ export function statusOn(status: RuleChange["status"], effectiveDate: string | u
   return effectiveDate > dayString(now) ? "passed" : "effective";
 }
 
+/**
+ * The day California's current two-year session began. Sessions end on November 30 of even years
+ * (state constitution, article IV, section 3), and bills that haven't passed by then are dead.
+ */
+export function sessionStart(now: Date): string {
+  const year = now.getUTCFullYear();
+  return `${year % 2 === 0 && now.getUTCMonth() === 11 ? year : year - 2 + (year % 2)}-12-01`;
+}
+
+/** True for a California bill that was still only proposed when its session ended. `lastKnown` is the newest date we have for it. */
+export const isDeadBill = ({ kind, status, jurisdiction }: Pick<RuleChange, "kind" | "status" | "jurisdiction">, lastKnown: string, now: Date): boolean =>
+  kind === "bill" && status === "proposed" && jurisdiction === "california" && lastKnown < sessionStart(now);
+
 /** Checks one finding against the pages it came from. Returns a record, or the reason it was dropped. */
-export function toRuleChange(found: FoundChange, pages: Page[], now: Date, monthsBack: number): RuleChange | { dropped: string } {
+export function toRuleChange(found: FoundChange, pages: Page[], now: Date, monthsBack: number, known: KnownRule[] = []): RuleChange | { dropped: string } {
   const quoted = ({ source, quote }: { source: number; quote: string }) => {
     const page = pages[source - 1];
     return page && hasQuote(page.text, quote) ? page : undefined;
@@ -60,10 +73,11 @@ export function toRuleChange(found: FoundChange, pages: Page[], now: Date, month
   if (found.status !== "program_open") {
     if (!newest) return { dropped: "no date printed in the sources, so it can't be shown as recent" };
     if (newest < dayString(start)) return { dropped: `too old (${newest})` };
+    if (isDeadBill(found, newest, now)) return { dropped: `bill from a session that has ended (last action ${newest})` };
   }
 
   return {
-    id: createHash("sha256").update(`${found.jurisdiction}|${identifier.replace(/[^a-z0-9]/g, "")}`).digest("hex").slice(0, 16),
+    id: known.find((k) => k.id === found.known_id && k.jurisdiction === found.jurisdiction)?.id ?? createHash("sha256").update(`${found.jurisdiction}|${identifier.replace(/[^a-z0-9]/g, "")}`).digest("hex").slice(0, 16),
     title: found.title,
     jurisdiction: found.jurisdiction,
     kind: found.kind,

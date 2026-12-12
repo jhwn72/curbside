@@ -2,6 +2,18 @@
 // ("Test Shop A", example.test URLs, "Testville"): not lawsuits, rules or costs, and never shipped as data.
 import type { BusinessProfile, LawsuitRecord, RuleChange } from "@curbside/shared";
 import type { DB } from "../src/db/index.js";
+import type { AppContext } from "../src/context.js";
+import { SESSION_COOKIE, sessionToken } from "../src/onboarding/session.js";
+
+/** Headers carrying a real signed onboarding session for `profileId`. */
+export function bearer(ctx: AppContext, profileId = "biz-test-1"): Record<string, string> {
+  return { authorization: `Bearer ${sessionToken(ctx.env, profileId)}` };
+}
+
+/** The same session as the HttpOnly cookie the browser sends. */
+export function sessionCookie(ctx: AppContext, profileId = "biz-test-1"): Record<string, string> {
+  return { cookie: `${SESSION_COOKIE}=${sessionToken(ctx.env, profileId)}` };
+}
 
 export const NOW = new Date("2026-12-01T12:00:00Z");
 /** Owner location used by most tests. 0.0145 degrees of latitude is about 1 mile. */

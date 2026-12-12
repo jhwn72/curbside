@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scout shared design rules</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#ffd6ad}a:hover{color:#fff}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;background:rgba(255,255,255,.08);padding:2px 8px;border-radius:8px}
+</style>
+</helmet>
+<div style="width:1440px;height:1380px;box-sizing:border-box;padding:64px 72px;background:#0d0d0d;color:#f4f4f4;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Helvetica Neue','Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;gap:36px">
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <p style="margin:0;font-size:14px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:rgba(244,244,244,.55)">For John (extension + sandbox) and Jerry (landing page)</p>
+    <h1 style="margin:0;font-weight:300;font-size:48px;line-height:1.1">One system, three surfaces</h1>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px">
+    <div style="border-radius:28px;padding:28px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:14px">
+      <h2 style="margin:0;font-weight:300;font-size:26px">1 · Install the same kit</h2>
+      <p style="margin:0;font-size:17px;line-height:1.6;color:rgba(244,244,244,.78)">Both of you need React 19, Tailwind v4 and the <code>@/</code> import alias.</p>
+      <p style="margin:0;font-size:16px;line-height:1.7;color:rgba(244,244,244,.78)">Liquid Glass components (all, pinned version):<br><code>npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/liquid-glass.json</code></p>
+      <p style="margin:0;font-size:16px;line-height:1.7;color:rgba(244,244,244,.78)">Liquid Glass agent skill (so Claude builds with it correctly):<br><code>npx skills add bilalgursen/liquid-glass</code></p>
+      <p style="margin:0;font-size:16px;line-height:1.7;color:rgba(244,244,244,.78)">affectUI, free (MIT) Thinking Loader:<br><code>npx shadcn@latest add https://www.affectui.com/r/thinking-loader.json</code></p>
+      <p style="margin:0;font-size:15px;line-height:1.6;color:rgba(244,244,244,.55)">Cited Answer, Thinking State and Response Stream are affectUI Pro ($249). Use them as inspiration and build our own versions, or buy Pro.</p>
+    </div>
+    <div style="border-radius:28px;padding:28px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:12px">
+      <h2 style="margin:0;font-weight:300;font-size:26px">2 · Which piece does what</h2>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px;font-size:16px;line-height:1.45;color:rgba(244,244,244,.8)">
+        <span style="color:#8fc0ff">GlassDialog</span><span>Click warning, checkout summary</span>
+        <span style="color:#8fc0ff">GlassButton (pill, 64px)</span><span>Go back / Continue anyway, always equal</span>
+        <span style="color:#8fc0ff">GlassCard (28px)</span><span>Claim panel, landing feature cards</span>
+        <span style="color:#8fc0ff">GlassBadge</span><span>"Worth a closer look" on feed posts</span>
+        <span style="color:#8fc0ff">GlassToast</span><span>"Scout let Sarah know"</span>
+        <span style="color:#8fc0ff">GlassSwitch, Select</span><span>Options page, onboarding text size</span>
+        <span style="color:#8fc0ff">Accordion</span><span>Page-scan summary banner, landing FAQ</span>
+        <span style="color:#d6b8ff">Thinking Loader</span><span>"Still checking 1 more thing…"</span>
+        <span style="color:#d6b8ff">Cited Answer pattern</span><span>Reasons with numbered source chips</span>
+        <span style="color:#d6b8ff">Read-aloud equalizer</span><span>"Read this to me" while speaking</span>
+        <span style="color:#ffb27a">Q glass ring</span><span>Scout mark, badge icon, toolbar dot</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px">
+    <div style="border-radius:28px;padding:28px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:10px">
+      <h2 style="margin:0;font-weight:300;font-size:24px">Type</h2>
+      <p style="margin:0;font-size:16px;line-height:1.6;color:rgba(244,244,244,.78)">Apple system font only, 300 and 400 (500 for small labels). Extension: card title 30, body 19, chips 15, buttons 20. Larger-text setting adds 25%. Landing: hero 72 light, section titles 44, body 20.</p>
+    </div>
+    <div style="border-radius:28px;padding:28px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:10px">
+      <h2 style="margin:0;font-weight:300;font-size:24px">Motion</h2>
+      <p style="margin:0;font-size:16px;line-height:1.6;color:rgba(244,244,244,.78)">Liquid Glass springs for buttons, dialogs and menus (they grow out of what you tapped). Q's calm easing <code>cubic-bezier(.2,.6,.2,1)</code> for fades. Ring lap 6.5s at constant speed. Turn all of it off under reduced motion.</p>
+    </div>
+    <div style="border-radius:28px;padding:28px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:10px">
+      <h2 style="margin:0;font-weight:300;font-size:24px">Severity</h2>
+      <p style="margin:0;font-size:16px;line-height:1.6;color:rgba(244,244,244,.78)">Amber #F5A524 means worth a look, deep orange #D9480F means serious, muted red #B42318 is only for gift cards, remote access or an SSN. On light surfaces, colored text uses #8A5300 / #B8400D for contrast.</p>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px">
+    <div style="border-radius:28px;padding:28px;background:rgba(155,226,168,.07);border:1px solid rgba(155,226,168,.2);display:flex;flex-direction:column;gap:8px">
+      <h2 style="margin:0;font-weight:300;font-size:24px;color:#9be2a8">Do</h2>
+      <ul style="margin:0;padding-left:20px;font-size:17px;line-height:1.6;color:rgba(244,244,244,.8)"><li>Pull every color and size from one shared tokens file</li><li>Show the glass over a real page; glass needs something behind it</li><li>Use real screenshots of Scout on the sandbox for the landing page</li><li>Keep one card style per surface</li></ul>
+    </div>
+    <div style="border-radius:28px;padding:28px;background:rgba(255,123,114,.07);border:1px solid rgba(255,123,114,.2);display:flex;flex-direction:column;gap:8px">
+      <h2 style="margin:0;font-weight:300;font-size:24px;color:#ff9b93">Don't</h2>
+      <ul style="margin:0;padding-left:20px;font-size:17px;line-height:1.6;color:rgba(244,244,244,.8)"><li>Add fonts, emoji, gradient washes or extra accent colors</li><li>Use "SCAM", "FAKE" or big red alerts anywhere</li><li>Make one button bigger or brighter than the other in a choice</li><li>Use flat rainbow rings: color appears only at the edge of the light</li></ul>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1380}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

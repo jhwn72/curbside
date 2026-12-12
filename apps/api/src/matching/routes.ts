@@ -1,9 +1,12 @@
 // Matching routes (brief 3.2, 5.1, 6.3):
 //   GET   /v1/feed/near-me                  top 5 lawsuit matches for the session's business, any score
 //   GET   /v1/stats                         header numbers, each with the map filter that shows them
+//                                           (OC total is public; type and radius need a session)
 //   GET   /v1/checklist                     ranked, sourced checklist
 //   PATCH /v1/checklist {item_key, checked} "I checked this"
 //   POST  /v1/admin/refresh?job=matching    rerun the matching job (admin token)
+// The caller's business is always the signed onboarding session (src/onboarding/session.ts:
+// `curbside_session` cookie or `Authorization: Bearer <token>`). A bare business id is never trusted.
 // start(): reruns matching whenever lawsuits, rule changes or profiles change (polled each minute).
 import { Hono } from "hono";
 import { NEAR_YOU_COUNT, NOT_LEGAL_ADVICE } from "@curbside/shared";
@@ -14,13 +17,13 @@ import { buildChecklist, issueFromKey, setChecked } from "./checklist.js";
 import { fillApplicability, getMatchesFor, matchBusiness, matchesStale, runMatching } from "./job.js";
 import { loadBusiness } from "./records.js";
 import { ChecklistPatch, ChecklistPatchResponse, ChecklistResponse, NearMeResponse, StatsResponse } from "./schemas.js";
-import { sessionBusinessId } from "./session.js";
+import { requireProfile, sessionProfileId } from "../onboarding/session.js";
 import { headerStats } from "./stats.js";
 import type { Context } from "hono";
 
+/** The signed-in owner's profile. 401 without a valid session (thrown by requireProfile). */
 function sessionProfile(c: Context<AppEnv>) {
-  const id = sessionBusinessId(c);
-  if (!id) return { error: c.json({ error: "no_business", message: "No business profile for this session." }, 401) };
+  const id = requireProfile(c);
   const profile = loadBusiness(c.get("ctx").db, id);
   if (!profile) return { error: c.json({ error: "business_not_found" }, 404) };
   return { profile };
@@ -37,9 +40,11 @@ const router = new Hono<AppEnv>()
     return sendJson(c, NearMeResponse, { business_id: s.profile.id, items, disclaimer: NOT_LEGAL_ADVICE });
   })
   .get("/v1/stats", (c) => {
-    const s = sessionProfile(c);
-    if (s.error) return s.error;
-    return sendJson(c, StatsResponse, headerStats(c.get("ctx").db, s.profile));
+    const { db } = c.get("ctx");
+    // Signed out (or a session for a deleted profile): only the public OC total.
+    const id = sessionProfileId(c);
+    const profile = id ? loadBusiness(db, id) : undefined;
+    return sendJson(c, StatsResponse, headerStats(db, profile));
   })
   .get("/v1/checklist", async (c) => {
     const s = sessionProfile(c);

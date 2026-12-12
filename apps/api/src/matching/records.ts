@@ -130,6 +130,19 @@ export function profileHash(p: BusinessProfile): string {
   return createHash("sha256").update(stableJson(p)).digest("hex").slice(0, 16);
 }
 
+/** Fields that change on routine radar runs without changing what a record says. */
+const VOLATILE_RECORD_FIELDS = ["first_seen", "last_seen", "confidence", "sources"] as const;
+
+/**
+ * Stable hash of what a lawsuit or rule change says, ignoring first_seen, last_seen, confidence
+ * and sources. A change means cached Applicability text may be out of date (brief 5.2).
+ */
+export function recordHash(record: LawsuitRecord | RuleChange): string {
+  const rest: Record<string, unknown> = { ...record };
+  for (const k of VOLATILE_RECORD_FIELDS) delete rest[k];
+  return createHash("sha256").update(stableJson(rest)).digest("hex").slice(0, 16);
+}
+
 function stableJson(v: unknown): string {
   if (Array.isArray(v)) return `[${v.map(stableJson).join(",")}]`;
   if (v && typeof v === "object") {
