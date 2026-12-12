@@ -45,6 +45,7 @@ export const vi: Messages = {
   "card.followup.label": "Một câu hỏi nhanh",
   "card.followup.send": "Gửi câu trả lời",
   "card.toMap": "Xem các vụ kiện gần tôi",
+  "onb.skipToMap": "Bỏ qua lúc này, xem bản đồ của tôi",
   "toast.saved": "Đã lưu vào hồ sơ của bạn.",
   "toast.close": "Đóng thông báo",
 
@@ -227,6 +228,8 @@ export const vi: Messages = {
   "email.dev.hint": "Chưa có dịch vụ gửi email, nên link vẫn nằm trong hộp thư đi của máy chủ. Đây chính là link email sẽ gửi.",
   "email.dev.open": "Mở link xác nhận",
   "map.noCoords": "Chưa đặt được địa chỉ của bạn lên bản đồ. Hãy kiểm tra địa chỉ trong hồ sơ.",
+  "map.confirmEmail": "Thông báo đang tắt cho đến khi bạn xác nhận email.",
+  "map.confirmEmailLink": "Thêm email của tôi",
   "filters.radiusApprox": "Các vụ kiện mà nguồn chỉ ghi tên thành phố không được tính ở đây, vì không biết vị trí chính xác.",
   "checklist.suits": "Được nêu trong {n} vụ kiện nhắm vào cơ sở giống bạn",
   "checklist.quote": "Một vụ kiện ghi: “{quote}”",

@@ -48,6 +48,7 @@ export const en = {
   "card.followup.label": "One quick question",
   "card.followup.send": "Send answer",
   "card.toMap": "See lawsuits near me",
+  "onb.skipToMap": "Skip for now, show my map",
   "toast.saved": "Saved to your profile.",
   "toast.saveFailed": "That change didn't save. Please try again.",
   "card.followup.failed": "That answer didn't go through. You can fix fields on the card instead.",
@@ -165,6 +166,8 @@ export const en = {
   "map.retry": "Try again",
   "map.you": "You",
   "map.noCoords": "We couldn't place your address on the map yet. Check the address on your profile.",
+  "map.confirmEmail": "Alerts are off until you confirm your email.",
+  "map.confirmEmailLink": "Add my email",
   "map.tilesFailed": "The background map didn't load. The list view still works.",
 
   "filters.title": "Filters",

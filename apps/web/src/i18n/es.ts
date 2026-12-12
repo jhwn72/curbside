@@ -45,6 +45,7 @@ export const es: Messages = {
   "card.followup.label": "Una pregunta rápida",
   "card.followup.send": "Enviar respuesta",
   "card.toMap": "Ver demandas cerca de mí",
+  "onb.skipToMap": "Omitir por ahora, ver mi mapa",
   "toast.saved": "Guardado en su perfil.",
   "toast.close": "Cerrar mensaje",
 
@@ -227,6 +228,8 @@ export const es: Messages = {
   "email.dev.hint": "No hay un proveedor de correo configurado, así que el enlace quedó en la bandeja de salida del servidor. Es el mismo enlace que llevaría el correo.",
   "email.dev.open": "Abrir enlace de confirmación",
   "map.noCoords": "Todavía no pudimos ubicar su dirección en el mapa. Revise la dirección en su perfil.",
+  "map.confirmEmail": "Las alertas están apagadas hasta que confirme su correo.",
+  "map.confirmEmailLink": "Agregar mi correo",
   "filters.radiusApprox": "Aquí no se cuentan las demandas cuya fuente solo nombra la ciudad, porque no se sabe el lugar exacto.",
   "checklist.suits": "Citado en {n} demandas contra negocios como el suyo",
   "checklist.quote": "Una demanda dijo: “{quote}”",
