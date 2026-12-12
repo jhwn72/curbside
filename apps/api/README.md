@@ -32,6 +32,7 @@ src/
     http.ts         validate(), sendJson(), requireAdmin, error mapping
   dev/routes.ts     GET /dev/usage
   map/routes.ts     GET /v1/map/lawsuits
+  onboarding/       extract (NDJSON stream), follow-up, business lookup, profile, magic links (see its README)
 test/               vitest, mocked transports
 fixtures/           recorded provider responses (CURBSIDE_FIXTURES)
 ```
@@ -137,6 +138,11 @@ const sources = numbered.resolve(data.source_indexes);   // [{ title, url, publi
 |---|---|
 | `GET /health` | ok, fixture mode, missing key names, mounted modules |
 | `GET /v1/map/lawsuits?bbox=minLng,minLat,maxLng,maxLat&type=a,b&issue=x,y&since=YYYY-MM-DD` | GeoJSON FeatureCollection of lawsuits with coordinates and at least one live source; `approximate: true` for city-level records; `recency_weight` for the heat layer |
+| `POST /v1/onboard/extract` | NDJSON stream of field-level BusinessProfile partials, then `final` ([wire format](src/onboarding/README.md)) |
+| `POST /v1/onboard/followup` | the single follow-up answer → updated profile |
+| `POST /v1/onboard/lookup`, `POST /v1/onboard/confirm-suggestion` | "Is this you?" suggestions from Tavily (name + city only), applied only when the owner confirms |
+| `GET/PATCH /v1/profile` | the signed-in owner's profile; corrections |
+| `POST /v1/auth/magic-link`, `GET /v1/auth/verify?token=` | single-use email link; outbox without Resend |
 | `GET /dev/usage[?since=ISO]` | provider calls by provider and source (off when `NODE_ENV=production`) |
 
 Admin routes: put `requireAdmin` in front (`Authorization: Bearer $ADMIN_TOKEN`; closed when unset).
