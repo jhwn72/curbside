@@ -7,7 +7,7 @@ import { ProfileCard } from "./ProfileCard";
 import { mergePartial, recordingNames, replayRecording, startExtract, startSession, type ExtractEvent, type ExtractFinal, type PartialProfile } from "./extract";
 import { useSpeech } from "./useSpeech";
 import { useProfileEdits } from "./useProfileEdits";
-import { EmailStep, Lookup } from "./Finish";
+import { EmailStep, Lookup, type LinkIssue } from "./Finish";
 
 type Status = "idle" | "busy" | "done" | "api_down" | "not_built" | "error";
 
@@ -15,13 +15,13 @@ export function Onboarding({
   profile,
   setProfile,
   onShowMap,
-  linkExpired,
+  linkIssue,
 }: {
   profile: PartialProfile;
   setProfile: (p: PartialProfile | ((p: PartialProfile) => PartialProfile)) => void;
   onShowMap: () => void;
   /** The owner opened an expired or used magic link. */
-  linkExpired?: boolean;
+  linkIssue?: LinkIssue;
 }) {
   const { t, locale } = useI18n();
   const toast = useToast();
@@ -227,11 +227,11 @@ export function Onboarding({
           edited={edited}
           onEdit={(path, v) => void saveEdit(path, v)}
           footer={
-            (phase === "final" || linkExpired) && (
+            (phase === "final" || linkIssue) && (
               <>
                 {final?.followup_question && <Followup question={final.followup_question} onSend={sendFollowup} />}
                 {final?.lookup_available && profile.id && <Lookup profileId={profile.id} onProfile={setProfile} />}
-                <EmailStep profileId={profile.business_type ? profile.id : undefined} linkExpired={linkExpired} />
+                <EmailStep profileId={profile.business_type ? profile.id : undefined} linkIssue={linkIssue} />
                 <Button variant="secondary" onClick={onShowMap} className="cs-rise self-start">
                   {t("card.toMap")}
                 </Button>

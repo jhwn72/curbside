@@ -95,7 +95,10 @@ function SuggestionRow({ s, onDecide }: { s: Suggestion; onDecide: (accept: bool
 
 // ---------- Email + alert frequency ----------
 
-export function EmailStep({ profileId, linkExpired }: { profileId?: string; linkExpired?: boolean }) {
+/** Why the owner is back here from a magic link: it expired or was used, or its address is on another profile. */
+export type LinkIssue = "expired" | "in_use";
+
+export function EmailStep({ profileId, linkIssue }: { profileId?: string; linkIssue?: LinkIssue }) {
   const { t } = useI18n();
   const titleId = useId();
   const hintId = useId();
@@ -117,7 +120,7 @@ export function EmailStep({ profileId, linkExpired }: { profileId?: string; link
       <h3 id={titleId} className="text-[20px] font-semibold text-ink">
         {t("email.title")}
       </h3>
-      {linkExpired && <Notice>{t("onb.linkExpired")}</Notice>}
+      {linkIssue && <Notice>{t(linkIssue === "in_use" ? "onb.emailInUse" : "onb.linkExpired")}</Notice>}
       <p id={hintId} className="text-[15px] leading-snug text-ink-soft">
         {profileId ? t("email.hint") : t("email.needsProfile")}
       </p>

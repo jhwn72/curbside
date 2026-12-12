@@ -195,6 +195,7 @@ export const es: Messages = {
   "toast.saveFailed": "Ese cambio no se guardó. Inténtelo de nuevo.",
   "card.followup.failed": "Esa respuesta no se envió. Puede corregir los datos en la tarjeta.",
   "onb.linkExpired": "Ese enlace venció o ya se usó. Escriba su correo otra vez para recibir uno nuevo.",
+  "onb.emailInUse": "Ese correo ya está vinculado a otro perfil de Curbside, así que lo dejamos ahí. Use otro correo para este perfil.",
   "lookup.title": "¿Es su negocio?",
   "lookup.searching": "Buscando su negocio en páginas públicas…",
   "lookup.hint": "Encontramos esto en páginas públicas. No se agrega nada a su perfil hasta que usted lo confirme.",

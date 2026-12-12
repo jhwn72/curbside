@@ -195,6 +195,7 @@ export const zhHans: Messages = {
   "toast.saveFailed": "更改没有保存。请重试。",
   "card.followup.failed": "回答没有发送成功。您可以直接在资料卡上修改。",
   "onb.linkExpired": "该链接已过期或已被使用。请重新输入电子邮件以获取新链接。",
+  "onb.emailInUse": "该电子邮件已关联到另一个 Curbside 资料，因此我们没有更改。请为此资料使用其他电子邮件。",
   "lookup.title": "这是您的店吗？",
   "lookup.searching": "正在公开网页上查找您的店…",
   "lookup.hint": "这些信息来自公开网页。只有您确认后才会加入您的资料。",

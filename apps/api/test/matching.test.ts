@@ -5,7 +5,7 @@ import matchingModule from "../src/matching/routes.js";
 import { alertItemsFor, markAlerted } from "../src/matching/alerts.js";
 import { setApplicabilityProvider, setSourcesFor, type ApplicabilityProvider } from "../src/matching/applicability.js";
 import { getMatchesFor, matchBusiness, runMatching } from "../src/matching/job.js";
-import { testContext } from "./helpers.js";
+import { testContext, TEST_SECRET } from "./helpers.js";
 import { HOME, MILE, NOW, bearer, daysAgo, insertBusiness, insertLawsuit, insertRule, lawsuit, profile, rule, sessionCookie } from "./matching-fixtures.js";
 import { SESSION_COOKIE, sessionToken } from "../src/onboarding/session.js";
 
@@ -297,7 +297,7 @@ describe("matching routes trust only the signed onboarding session", () => {
   const json = { "content-type": "application/json" };
 
   it("a bare business id in a cookie, header or query gets 401", async () => {
-    const ctx = testContext({ NODE_ENV: "production", SESSION_SECRET: "test-secret-not-real" });
+    const ctx = testContext({ NODE_ENV: "production", SESSION_SECRET: TEST_SECRET });
     insertBusiness(ctx.db, profile());
     const app = createApp(ctx, [matchingModule]);
     const idOnly: [string, Record<string, string>][] = [
