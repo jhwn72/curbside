@@ -1,0 +1,76 @@
+/* Curbside motion. Every pattern here has a job; see DESIGN.md section 7 for sources.
+   With prefers-reduced-motion, everything becomes a plain fade (or nothing). */
+
+/* Base: Scout fades and rises */
+.cs-fade { animation: cs-fade var(--cs-fade) var(--cs-ease) both; }
+.cs-rise { animation: cs-rise var(--cs-rise) var(--cs-ease) both; }
+
+/* Profile field arrives: "rise and sharpen" (designbookmark Streaming reply).
+   Set --i on each field to stagger fields that complete in the same chunk. */
+.cs-field-in {
+  animation: cs-sharpen var(--cs-field-in) var(--cs-spring) both;
+  animation-delay: calc(var(--i, 0) * var(--cs-stagger));
+}
+
+/* Thinking pill text shimmer (designbookmark Streaming reply / Scout skeleton) */
+.cs-thinking {
+  background: linear-gradient(90deg, var(--cs-ink-muted) 20%, var(--cs-ink) 50%, var(--cs-ink-muted) 80%) 0 0 / 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: cs-sheen 1.4s linear infinite;
+}
+.cs-skeleton {
+  background: linear-gradient(90deg, rgba(20,35,60,.06) 0%, rgba(20,35,60,.13) 40%, rgba(20,35,60,.06) 80%);
+  background-size: 200% 100%; animation: cs-sheen 1.4s linear infinite;
+}
+
+/* Inbox preview / side sheet slides in from the right edge (brief 7), landing on a spring */
+.cs-slide-in { animation: cs-slide-in var(--cs-open) var(--cs-spring) both; }
+
+/* Popups and toasts grow from where they were opened (Scout dialog pop, smaller) */
+.cs-pop { animation: cs-pop var(--cs-open) var(--cs-spring) both; }
+
+/* Buttons: Scout gel swell and squash */
+.cs-gel { transition: transform .35s var(--cs-gel), background-color .2s, color .2s, box-shadow .2s; }
+.cs-gel:hover:not(:disabled) { transform: scale(1.03); }
+.cs-gel:active:not(:disabled) { transform: scale(.96, .92); transition-duration: .12s; }
+
+/* Spinner used inside the Loading-to-success button */
+.cs-spinner {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 10%, currentColor 85%, transparent 85%);
+  -webkit-mask: radial-gradient(circle closest-side, transparent 68%, #000 72%);
+  mask: radial-gradient(circle closest-side, transparent 68%, #000 72%);
+  animation: cs-spin .8s linear infinite;
+}
+/* Check that draws itself (designbookmark Loading to success / Checkbox list) */
+.cs-draw { stroke-dasharray: 24; stroke-dashoffset: 24; animation: cs-draw 360ms 120ms var(--cs-ease) forwards; }
+
+/* Caption swap: blur out, rise in (designbookmark Segmented control) */
+.cs-caption-in { animation: cs-sharpen var(--cs-rise) var(--cs-ease) both; }
+
+/* Mic listening: a soft pulse ring, the only looping motion besides loaders */
+.cs-listening { animation: cs-listen 1.6s var(--cs-ease) infinite; }
+
+@keyframes cs-fade { from { opacity: 0; } }
+@keyframes cs-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes cs-sharpen { from { opacity: 0; transform: translateY(10px); filter: blur(6px); } }
+@keyframes cs-sheen { to { background-position: -200% 0; } }
+@keyframes cs-slide-in { from { opacity: 0; transform: translateX(48px); } }
+@keyframes cs-pop { from { opacity: 0; transform: scale(.92) translateY(8px); } }
+@keyframes cs-spin { to { transform: rotate(360deg); } }
+@keyframes cs-draw { to { stroke-dashoffset: 0; } }
+@keyframes cs-listen {
+  0% { box-shadow: 0 0 0 0 rgba(15, 118, 110, .45); }
+  100% { box-shadow: 0 0 0 18px rgba(15, 118, 110, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-field-in, .cs-rise, .cs-slide-in, .cs-pop, .cs-caption-in {
+    animation: cs-fade var(--cs-fade) both; animation-delay: 0s;
+  }
+  .cs-thinking, .cs-skeleton, .cs-listening { animation: none; }
+  .cs-thinking { color: var(--cs-ink-soft); background: none; }
+  .cs-spinner { animation-duration: 2.4s; }
+  .cs-draw { animation: none; stroke-dashoffset: 0; }
+  .cs-gel, .cs-gel:hover, .cs-gel:active { transform: none !important; }
+}

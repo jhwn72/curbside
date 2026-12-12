@@ -1,0 +1,331 @@
+// Onboarding and owner auth (brief 3.1, 6.3, 6.4). Wire format: ./README.md.
+//
+//   POST  /v1/onboard/extract              NDJSON stream: start, partial..., final | error
+//   POST  /v1/onboard/followup             the one follow-up answer → updated profile
+//   POST  /v1/onboard/lookup               "Is this you?" suggestions (Tavily Entity method)
+//   POST  /v1/onboard/confirm-suggestion   owner accepts or rejects one suggestion
+//   GET   /v1/profile                      the signed-in owner's profile
+//   PATCH /v1/profile                      owner corrections
+//   POST  /v1/auth/magic-link              email a single-use sign-in link
+//   GET   /v1/auth/verify?token=           confirm email, start a session
+import crypto from "node:crypto";
+import { Hono, type Context } from "hono";
+import { HTTPException } from "hono/http-exception";
+import { stream } from "hono/streaming";
+import { z } from "zod";
+import { ClaudeRefusalError, StructuredOutputError } from "../lib/claude.js";
+import { FixtureMissingError, MissingKeyError } from "../lib/provider.js";
+import { sendJson, validate } from "../lib/http.js";
+import { nowIso } from "../db/index.js";
+import { defineModule, type AppEnv } from "../modules.js";
+import { missingFields, runExtraction } from "./extract.js";
+import { extractFollowup, mergeAnswer } from "./followup.js";
+import { lookupApplies, runLookup, savedLookup } from "./lookup.js";
+import { sendMagicLink } from "./mailer.js";
+import {
+  ConfirmSuggestionRequest,
+  ExtractEvent,
+  ExtractRequest,
+  FollowupRequest,
+  LookupResponse,
+  MagicLinkRequest,
+  ProfileResponse,
+  SuggestionSchema,
+  toBusinessProfile,
+  writePath,
+  type FollowupField,
+} from "./schema.js";
+import { MAGIC_LINK_HOURS, requireProfile, setSession, sign, verify } from "./session.js";
+import {
+  addressChanged,
+  geocodeProfile,
+  getSuggestion,
+  insertBusiness,
+  listSuggestions,
+  loadBusiness,
+  saveProfile,
+} from "./store.js";
+import { BusinessProfileSchema, type BusinessProfile } from "@curbside/shared";
+
+const ProfileOut = z.object({ profile: BusinessProfileSchema, missing_fields: z.array(z.string()) });
+
+/** Calm error codes for the stream, matching lib/http.ts errorResponse. */
+function streamError(err: unknown): z.infer<typeof ExtractEvent> {
+  const e = (error: string, message: string) => ({ type: "error" as const, error, message });
+  if (err instanceof MissingKeyError) return e("provider_not_configured", err.message);
+  if (err instanceof FixtureMissingError) return e("fixture_missing", err.message);
+  if (err instanceof StructuredOutputError) return e("model_output_invalid", "We couldn't read that clearly. Please try again.");
+  if (err instanceof ClaudeRefusalError) return e("model_declined", err.message);
+  console.error(err);
+  return e("internal_error", "Something went wrong. Please try again.");
+}
+
+function profileView(c: Context<AppEnv>, id: string) {
+  const { db } = c.get("ctx");
+  const row = loadBusiness(db, id);
+  return {
+    profile: row.profile,
+    missing_fields: missingFields(row.profile as unknown as Record<string, unknown>, row.onboarding.no_website ? false : null),
+    email: row.email,
+    email_confirmed: Boolean(row.email_confirmed_at),
+    ramble_text: row.ramble_text,
+    suggestions: listSuggestions(db, id),
+  };
+}
+
+const router = new Hono<AppEnv>()
+  .post("/v1/onboard/extract", validate("json", ExtractRequest), (c) => {
+    const ctx = c.get("ctx");
+    const { text, language } = c.req.valid("json");
+    const id = crypto.randomUUID();
+    const sessionToken = setSession(c, id);
+    c.header("Content-Type", "application/x-ndjson; charset=UTF-8");
+    c.header("Cache-Control", "no-cache");
+    c.header("X-Accel-Buffering", "no");
+
+    return stream(c, async (s) => {
+      const send = (ev: z.input<typeof ExtractEvent>) => s.write(`${JSON.stringify(ExtractEvent.parse(ev))}\n`);
+      try {
+        await send({ type: "start", profile_id: id });
+        // Writes are queued so partials keep their order while Claude streams.
+        let chain = Promise.resolve();
+        const outcome = await runExtraction(ctx, text, language, (partial) => {
+          chain = chain.then(async () => { await send({ type: "partial", profile: partial }); }).catch(() => {});
+        });
+        await chain;
+
+        let profile = toBusinessProfile(id, outcome.shaped);
+        profile = await geocodeProfile(ctx, profile);
+        const noWebsite = outcome.extraction.online.has_website === false;
+        insertBusiness(ctx.db, profile, text, {
+          missing_fields: outcome.missing,
+          followup_question: outcome.followupQuestion,
+          no_website: noWebsite,
+        });
+        await send({
+          type: "final",
+          profile,
+          missing_fields: outcome.missing,
+          ...(outcome.followupQuestion ? { followup_question: outcome.followupQuestion } : {}),
+          lookup_available: lookupApplies(profile, noWebsite),
+          session_token: sessionToken,
+        });
+      } catch (err) {
+        await send(streamError(err));
+      }
+    });
+  })
+
+  .post("/v1/onboard/followup", validate("json", FollowupRequest), async (c) => {
+    const ctx = c.get("ctx");
+    const { profile_id, text } = c.req.valid("json");
+    requireProfile(c, profile_id);
+    const row = loadBusiness(ctx.db, profile_id);
+    if (row.onboarding.followup_answered_at) {
+      return c.json({ error: "followup_already_answered", message: "Edit fields on the profile card instead." }, 409);
+    }
+    const outcome = await extractFollowup(ctx, row.profile, row.onboarding.followup_question, text);
+    let profile = mergeAnswer(row.profile, outcome.shaped);
+    if (addressChanged(row.profile, profile)) profile = await geocodeProfile(ctx, profile);
+    const noWebsite = row.onboarding.no_website || outcome.extraction.online.has_website === false;
+    const missing = missingFields(profile as unknown as Record<string, unknown>, noWebsite ? false : null);
+    saveProfile(
+      ctx.db,
+      profile,
+      { ...row.onboarding, no_website: noWebsite, missing_fields: missing, followup_answered_at: nowIso() },
+      text,
+    );
+    // Never a second question: whatever is still missing stays "Not sure".
+    return sendJson(c, ProfileOut, { profile, missing_fields: missing });
+  })
+
+  .post("/v1/onboard/lookup", validate("json", z.object({ profile_id: z.string() })), async (c) => {
+    const ctx = c.get("ctx");
+    const { profile_id } = c.req.valid("json");
+    requireProfile(c, profile_id);
+    const saved = savedLookup(ctx.db, profile_id);
+    if (saved) return sendJson(c, LookupResponse, saved);
+    const row = loadBusiness(ctx.db, profile_id);
+    if (!lookupApplies(row.profile, row.onboarding.no_website)) {
+      return sendJson(c, LookupResponse, { status: "not_needed", suggestions: [], candidates: [] });
+    }
+    return sendJson(c, LookupResponse, await runLookup(ctx, profile_id, row.profile, row.onboarding.no_website));
+  })
+
+  .post("/v1/onboard/confirm-suggestion", validate("json", ConfirmSuggestionRequest), async (c) => {
+    const ctx = c.get("ctx");
+    const { profile_id, suggestion_id, accept } = c.req.valid("json");
+    requireProfile(c, profile_id);
+    const row = loadBusiness(ctx.db, profile_id);
+    const sug = getSuggestion(ctx.db, profile_id, suggestion_id);
+    if (sug.status !== "pending") return c.json({ error: "suggestion_already_decided", status: sug.status }, 409);
+
+    let profile = row.profile;
+    if (accept) {
+      let shaped = writePath(profile as unknown as Record<string, unknown>, sug.field, sug.value);
+      if (sug.field === "address") {
+        const zip = sug.value.match(/\b(9\d{4})(?:-\d{4})?\b/)?.[1];
+        if (zip && !profile.zip) shaped = writePath(shaped, "zip", zip);
+      }
+      // Owner confirmed it: full confidence, and no ramble quote (it came from the lookup).
+      const quotes = { ...profile.source_quotes };
+      delete quotes[sug.field];
+      profile = toBusinessProfile(profile.id, { ...shaped, source_quotes: quotes, confidence: { ...profile.confidence, [sug.field]: 1 } });
+      if (addressChanged(row.profile, profile)) profile = await geocodeProfile(ctx, profile);
+    }
+    const missing = missingFields(profile as unknown as Record<string, unknown>, row.onboarding.no_website ? false : null);
+    ctx.db.transaction(() => {
+      const now = nowIso();
+      ctx.db.prepare("UPDATE onboarding_suggestions SET status = ?, decided_at = ? WHERE id = ?").run(accept ? "confirmed" : "rejected", now, sug.id);
+      if (accept) {
+        // One value per field: the other pending options for it are set aside.
+        ctx.db
+          .prepare("UPDATE onboarding_suggestions SET status = 'rejected', decided_at = ? WHERE business_id = ? AND field = ? AND status = 'pending'")
+          .run(now, profile_id, sug.field);
+        saveProfile(ctx.db, profile, { ...row.onboarding, missing_fields: missing });
+      }
+    })();
+    return sendJson(c, z.object({ profile: BusinessProfileSchema, suggestion: SuggestionSchema, missing_fields: z.array(z.string()) }), {
+      profile,
+      suggestion: getSuggestion(ctx.db, profile_id, sug.id),
+      missing_fields: missing,
+    });
+  })
+
+  .get("/v1/profile", (c) => {
+    const id = requireProfile(c);
+    return sendJson(c, ProfileResponse, profileView(c, id));
+  })
+
+  .patch("/v1/profile", validate("json", z.record(z.string(), z.unknown())), async (c) => {
+    const ctx = c.get("ctx");
+    const id = requireProfile(c);
+    const row = loadBusiness(ctx.db, id);
+    const patch = c.req.valid("json");
+    const { profile, edited } = applyPatch(row.profile, patch);
+    let next = profile;
+    if (addressChanged(row.profile, next)) next = await geocodeProfile(ctx, next);
+    const noWebsite = row.onboarding.no_website && !edited.includes("online.website_url");
+    saveProfile(ctx.db, next, {
+      ...row.onboarding,
+      no_website: noWebsite,
+      missing_fields: missingFields(next as unknown as Record<string, unknown>, noWebsite ? false : null) as FollowupField[],
+    });
+    return sendJson(c, ProfileResponse, profileView(c, id));
+  })
+
+  .post("/v1/auth/magic-link", validate("json", MagicLinkRequest), async (c) => {
+    const ctx = c.get("ctx");
+    const body = c.req.valid("json");
+    const email = body.email.trim().toLowerCase();
+
+    let businessId: string;
+    if (body.profile_id) {
+      businessId = requireProfile(c, body.profile_id);
+      const prefs: string[] = [];
+      const vals: number[] = [];
+      if (body.alert_instant !== undefined) (prefs.push("alert_instant = ?"), vals.push(body.alert_instant ? 1 : 0));
+      if (body.alert_weekly !== undefined) (prefs.push("alert_weekly = ?"), vals.push(body.alert_weekly ? 1 : 0));
+      if (prefs.length) ctx.db.prepare(`UPDATE businesses SET ${prefs.join(", ")} WHERE id = ?`).run(...vals, businessId);
+    } else {
+      // Sign-in again later: only for an email that was already confirmed. Same answer either way.
+      const found = ctx.db.prepare("SELECT id FROM businesses WHERE email = ? AND email_confirmed_at IS NOT NULL").get(email) as
+        | { id: string }
+        | undefined;
+      if (!found) return c.json({ status: "sent_if_registered" }, 202);
+      businessId = found.id;
+    }
+
+    const jti = crypto.randomUUID();
+    const exp = Date.now() + MAGIC_LINK_HOURS * 3_600_000;
+    ctx.db
+      .prepare("INSERT INTO magic_links (id, business_id, email, expires_at) VALUES (?, ?, ?, ?)")
+      .run(jti, businessId, email, new Date(exp).toISOString());
+    const token = sign(ctx.env, { k: "m", pid: businessId, jti, exp });
+    const link = `${ctx.env.PUBLIC_WEB_URL.replace(/\/$/, "")}/v1/auth/verify?token=${encodeURIComponent(token)}`;
+    const lang = loadBusiness(ctx.db, businessId).profile.owner_language;
+    const mail = await sendMagicLink(ctx, { businessId, to: email, link, lang });
+
+    if (!body.profile_id) return c.json({ status: "sent_if_registered" }, 202);
+    return c.json(
+      {
+        status: mail.status, // sent | outbox | failed
+        ...(mail.status === "outbox" && ctx.env.NODE_ENV !== "production" ? { dev_link: link } : {}),
+      },
+      202,
+    );
+  })
+
+  .get("/v1/auth/verify", validate("query", z.object({ token: z.string().min(10) })), (c) => {
+    const ctx = c.get("ctx");
+    const wantsHtml = (c.req.header("accept") ?? "").includes("text/html");
+    const web = ctx.env.PUBLIC_WEB_URL.replace(/\/$/, "");
+    const fail = () =>
+      wantsHtml ? c.redirect(`${web}/#/?link=expired`, 302) : c.json({ error: "link_invalid_or_used" }, 400);
+
+    const p = verify(ctx.env, c.req.valid("query").token, "m");
+    if (!p?.jti) return fail();
+    const now = nowIso();
+    const used = ctx.db.transaction(() => {
+      const link = ctx.db
+        .prepare("SELECT business_id, email FROM magic_links WHERE id = ? AND used_at IS NULL AND expires_at > ?")
+        .get(p.jti, now) as { business_id: string; email: string } | undefined;
+      if (!link || link.business_id !== p.pid) return null;
+      ctx.db.prepare("UPDATE magic_links SET used_at = ? WHERE id = ?").run(now, p.jti);
+      // An email belongs to one profile: a newer onboarding by the same owner takes it over.
+      ctx.db.prepare("UPDATE businesses SET email = NULL, email_confirmed_at = NULL WHERE email = ? AND id <> ?").run(link.email, link.business_id);
+      ctx.db
+        .prepare("UPDATE businesses SET email = ?, email_confirmed_at = COALESCE(email_confirmed_at, ?), updated_at = ? WHERE id = ?")
+        .run(link.email, now, now, link.business_id);
+      return link;
+    })();
+    if (!used) return fail();
+
+    const token = setSession(c, used.business_id);
+    if (wantsHtml) return c.redirect(`${web}/#/map`, 302);
+    return c.json({ ...profileView(c, used.business_id), session_token: token });
+  });
+
+/** Fields the owner may not set directly. */
+const READ_ONLY = new Set(["id", "lat", "lng", "source_quotes", "confidence"]);
+
+/** Apply an owner's correction. `null` clears a field. Edited fields get confidence 1 and lose their ramble quote. */
+export function applyPatch(profile: BusinessProfile, patch: Record<string, unknown>) {
+  const edited: string[] = [];
+  let shaped = structuredClone(profile) as unknown as Record<string, unknown>;
+  const isObj = (v: unknown): v is Record<string, unknown> => Boolean(v) && typeof v === "object" && !Array.isArray(v);
+  const walk = (obj: Record<string, unknown>, prefix: string) => {
+    for (const [k, v] of Object.entries(obj)) {
+      const path = prefix ? `${prefix}.${k}` : k;
+      if (!prefix && READ_ONLY.has(k)) throw new HTTPException(400, { message: `${k} can't be edited` });
+      if (isObj(v)) {
+        const current = path.split(".").reduce<unknown>((o, p) => (isObj(o) ? o[p] : undefined), shaped);
+        if (!isObj(current)) shaped = writePath(shaped, path, {});
+        walk(v, path);
+      } else {
+        shaped = writePath(shaped, path, v);
+        edited.push(path);
+      }
+    }
+  };
+  walk(patch, "");
+  const quotes = { ...profile.source_quotes };
+  const confidence = { ...profile.confidence };
+  for (const p of edited) {
+    for (const q of Object.keys(quotes)) if (q === p || q.startsWith(`${p}.`)) delete quotes[q];
+    confidence[p] = 1;
+  }
+  const parsed = BusinessProfileSchema.safeParse(normalizeForSchema(profile.id, { ...shaped, source_quotes: quotes, confidence }));
+  if (!parsed.success) throw new HTTPException(400, { message: `invalid_profile: ${z.prettifyError(parsed.error)}` });
+  return { profile: parsed.data, edited };
+}
+
+function normalizeForSchema(id: string, shaped: Record<string, unknown>): unknown {
+  try {
+    return toBusinessProfile(id, shaped);
+  } catch {
+    return shaped; // let safeParse report the problem
+  }
+}
+
+export default defineModule({ name: "onboarding", router });

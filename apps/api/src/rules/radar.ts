@@ -1,15 +1,14 @@
 import type { RuleChange } from "@curbside/shared";
-import { collectPages, pageKey, type Log, type Page, type Tavily } from "./collect";
-import { extractChanges, type Claude, type Usage } from "./extract";
-import { searches } from "./sources";
-import { mergeChanges, toRuleChange } from "./verify";
+import { collectPages, pageKey, type Log, type Page, type Tavily } from "./collect.js";
+import { extractChanges, type Claude } from "./extract.js";
+import { searches } from "./sources.js";
+import { mergeChanges, toRuleChange } from "./verify.js";
 
 export type RadarDeps = { tavily: Tavily; claude: Claude; fetch?: typeof fetch; now?: Date; monthsBack?: number; log?: Log };
 export type RadarResult = {
   records: RuleChange[];
   dropped: { title: string; reason: string }[];
   topics: { topic: string; pages: number; found: number; error?: string }[];
-  usage: Usage;
 };
 
 /** True only when the site says the page is gone. Government sites often block scripts, which is not the same. */
@@ -26,7 +25,6 @@ async function isDead(url: string, get: typeof fetch): Promise<boolean> {
 /** Finds recent and upcoming accessibility rule changes. Throws only if every topic failed. */
 export async function runRuleRadar(deps: RadarDeps): Promise<RadarResult> {
   const { tavily, claude, fetch: get = fetch, now = new Date(), monthsBack = 24, log = () => {} } = deps;
-  const usage: Usage = { input: 0, output: 0 };
   const dropped: RadarResult["dropped"] = [];
   const plan = searches(now);
 
@@ -43,7 +41,7 @@ export async function runRuleRadar(deps: RadarDeps): Promise<RadarResult> {
       const pages = search.value.filter(isNew);
       if (!pages.length) return { topic, pages: 0, found: 0, records: [] };
       try {
-        const found = await extractChanges(claude, pages, now, usage);
+        const found = await extractChanges(claude, pages, now);
         log(`[${topic}] read ${pages.length} pages, found ${found.length}`);
         const records = found.flatMap((change) => {
           const result = toRuleChange(change, pages, now, monthsBack);
@@ -68,5 +66,5 @@ export async function runRuleRadar(deps: RadarDeps): Promise<RadarResult> {
     else dropped.push({ title: record.title, reason: "every source link is dead" });
   }
   records.sort((a, b) => (b.effective_date ?? "").localeCompare(a.effective_date ?? ""));
-  return { records, dropped, topics: results.map(({ records: _, ...topic }) => topic), usage };
+  return { records, dropped, topics: results.map(({ records: _, ...topic }) => topic) };
 }

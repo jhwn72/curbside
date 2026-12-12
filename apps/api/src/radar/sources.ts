@@ -1,0 +1,310 @@
+// Source adapters. Each turns one provider into Candidates (for extraction) or ContextStats (CCDA).
+// Query lists come from the live checks in SOURCES.md.
+import { createHash } from "node:crypto";
+import { BudgetExhausted, CourtListenerClient, docketFacts } from "./courtlistener.js";
+import { CACD_SOUTHERN_PREFIX, OC_CITIES } from "./oc.js";
+import type { SearchHit, WebSearch } from "./providers.js";
+import type { Candidate, ContextStat, SourceCursor, SourceDoc } from "./schema.js";
+
+export type AdapterResult = {
+  candidates: Candidate[];
+  stats?: ContextStat[];
+  /** Per-query or per-step counts for the run report. */
+  counts: Record<string, number>;
+  /** Newest date seen, becomes cursor.last_seen. */
+  newest?: string;
+  /** Adapter stopped early (budget, missing key); the cursor still advances only for what was read. */
+  stopped?: string;
+  pending?: SourceCursor["pending"];
+};
+
+export type AdapterCtx = { from: string; to: string; cursor: SourceCursor; log: (msg: string) => void };
+
+// ---------------- shared helpers ----------------
+
+const BLOCKED_HOSTS = [
+  "facebook.com", "instagram.com", "youtube.com", "tiktok.com", "x.com", "twitter.com",
+  "web.archive.org", "archive.ph", "tavily.com", "reddit.com", "apple.news", "pinterest.com",
+];
+
+const PUBLISHERS: Record<string, string> = {
+  "latimes.com": "Los Angeles Times", "ocregister.com": "Orange County Register", "voiceofoc.org": "Voice of OC",
+  "dailypilot.com": "Daily Pilot", "koreadaily.com": "Korea Daily", "koreatimes.com": "Korea Times",
+  "knewsla.com": "KNEWS LA", "nguoi-viet.com": "Người Việt", "vietbao.com": "Việt Báo",
+  "saigonnhonews.com": "Saigon Nhỏ", "viendongdaily.com": "Viễn Đông", "laopinion.com": "La Opinión",
+  "univision.com": "Univision", "telemundo52.com": "Telemundo 52", "patch.com": "Patch",
+  "courthousenews.com": "Courthouse News Service", "dailyjournal.com": "Daily Journal",
+  "adatitleiii.com": "Seyfarth Shaw ADA Title III blog", "jdsupra.com": "JD Supra", "law360.com": "Law360",
+  "natlawreview.com": "National Law Review", "dgs.ca.gov": "California Department of General Services (CCDA)",
+  "courtlistener.com": "CourtListener", "disabilityscoop.com": "Disability Scoop", "lbpost.com": "Long Beach Post",
+};
+
+export function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "").replace(/^mobile\./, "");
+  } catch {
+    return "";
+  }
+}
+
+export function publisherFor(url: string): string {
+  const h = hostOf(url);
+  const key = Object.keys(PUBLISHERS).find((d) => h === d || h.endsWith(`.${d}`));
+  return key ? PUBLISHERS[key]! : h;
+}
+
+/** Cheap pre-filter before triage: the page must mention disability access in some language. */
+const ACCESS_TERMS = /\bADA\b|disab|accessib|Unruh|wheelchair|장애인|discapacidad|accesibilidad|khuyết tật|người tàn tật/i;
+export function mentionsAccess(text: string): boolean {
+  return ACCESS_TERMS.test(text);
+}
+
+export function isUsableUrl(url: string): boolean {
+  const h = hostOf(url);
+  if (!h || !/^https?:\/\//.test(url)) return false;
+  return !BLOCKED_HOSTS.some((b) => h === b || h.endsWith(`.${b}`));
+}
+
+/** Canonical URL for dedupe: no hash, no tracking params, no trailing slash. */
+export function canonicalUrl(url: string): string {
+  try {
+    const u = new URL(url);
+    u.hash = "";
+    for (const k of [...u.searchParams.keys()]) if (/^(utm_|fbclid|gclid|amp$|hl$)/.test(k)) u.searchParams.delete(k);
+    u.hostname = u.hostname.replace(/^www\./, "");
+    return u.toString().replace(/\/$/, "");
+  } catch {
+    return url;
+  }
+}
+
+function hitToDoc(h: SearchHit): SourceDoc {
+  return {
+    url: h.url,
+    title: h.title,
+    publisher: publisherFor(h.url),
+    published_at: h.publishedDate ? toIsoDate(h.publishedDate) : undefined,
+    text: (h.rawContent && h.rawContent.length > h.content.length ? h.rawContent : h.content).slice(0, 24_000),
+  };
+}
+
+export function toIsoDate(s: string): string | undefined {
+  const d = new Date(s);
+  return Number.isNaN(d.getTime()) ? undefined : d.toISOString().slice(0, 10);
+}
+
+async function runQueries(
+  search: WebSearch,
+  queries: { q: string; opts: Parameters<WebSearch["search"]>[1] }[],
+  ctx: AdapterCtx,
+  source: Candidate["source"],
+): Promise<AdapterResult> {
+  const counts: Record<string, number> = {};
+  const byUrl = new Map<string, Candidate>();
+  let newest: string | undefined;
+  for (const { q, opts } of queries) {
+    let hits: SearchHit[] = [];
+    try {
+      hits = await search.search(q, opts);
+    } catch (e: any) {
+      ctx.log(`  query failed (${q}): ${e.message}`);
+      counts[`error: ${q}`] = 1;
+      continue;
+    }
+    let kept = 0;
+    for (const h of hits) {
+      if (!isUsableUrl(h.url)) continue;
+      const key = canonicalUrl(h.url);
+      if (byUrl.has(key) || ctx.cursor.seen_keys.includes(key)) continue;
+      const doc = hitToDoc(h);
+      if (!mentionsAccess(`${doc.title}\n${doc.text}`)) continue;
+      if (doc.published_at && doc.published_at < ctx.from) continue;
+      if (doc.published_at && (!newest || doc.published_at > newest)) newest = doc.published_at;
+      byUrl.set(key, { source, key, docs: [doc] });
+      kept++;
+    }
+    counts[q] = kept;
+  }
+  return { candidates: [...byUrl.values()], counts, newest };
+}
+
+// ---------------- CourtListener ----------------
+
+export async function collectCourtListener(
+  cl: CourtListenerClient,
+  ctx: AdapterCtx,
+  opts: { maxPages?: number } = {},
+): Promise<AdapterResult> {
+  const counts: Record<string, number> = { dockets_found: 0, southern_division: 0, with_complaint: 0, pending_no_city_source: 0 };
+  const candidates: Candidate[] = [];
+  const pending: NonNullable<SourceCursor["pending"]> = { ...(ctx.cursor.pending ?? {}) };
+  let newest: string | undefined;
+  let stopped: string | undefined;
+  // Resume from the newest filed date we already processed (minus a 7-day overlap for late RECAP uploads).
+  const from = ctx.cursor.last_seen && ctx.cursor.last_seen > ctx.from ? shiftDays(ctx.cursor.last_seen, -7) : ctx.from;
+  let next: string | undefined;
+  const maxPages = opts.maxPages ?? 50;
+  try {
+    for (let page = 0; page < maxPages; page++) {
+      const res = await cl.searchAdaDockets({ from, to: ctx.to, next });
+      for (const hit of res.hits) {
+        counts.dockets_found!++;
+        if (!hit.docket_number.startsWith(CACD_SOUTHERN_PREFIX)) continue;
+        counts.southern_division!++;
+        const key = `cl:${hit.docket_id}`;
+        // Already handled (record made, or parked as pending). Pending dockets are not re-fetched here, to
+        // save the 125/day budget; they become records when news names the case (see run.ts).
+        if (ctx.cursor.seen_keys.includes(key)) continue;
+        if (hit.date_filed && (!newest || hit.date_filed > newest)) newest = hit.date_filed;
+        const facts = docketFacts(hit);
+        const docketDoc: SourceDoc = {
+          url: hit.url,
+          title: `${hit.case_name}, ${hit.docket_number} (C.D. Cal.)`,
+          publisher: "CourtListener",
+          published_at: hit.date_filed,
+          text: [
+            `Case: ${hit.case_name}`, `Docket number: ${hit.docket_number}`, `Court: U.S. District Court, Central District of California`,
+            hit.date_filed && `Date filed: ${hit.date_filed}`, hit.suit_nature && `Nature of suit: ${hit.suit_nature}`,
+            hit.cause && `Cause: ${hit.cause}`, hit.parties.length && `Parties: ${hit.parties.join("; ")}`,
+            hit.attorneys.length && `Attorneys: ${hit.attorneys.join("; ")}`, hit.firms.length && `Firms: ${hit.firms.join("; ")}`,
+          ].filter(Boolean).join("\n"),
+        };
+        const complaint = await cl.complaintText(hit.docket_id);
+        if (!complaint) {
+          counts.pending_no_city_source!++;
+          ctx.cursor.seen_keys.push(key);
+          pending[key] ??= { reason: "no complaint text in RECAP; city not sourced yet", first_seen: new Date().toISOString(), docket: facts, docket_url: hit.url };
+          continue;
+        }
+        counts.with_complaint!++;
+        delete pending[key];
+        candidates.push({
+          source: "courtlistener",
+          key,
+          docket: facts,
+          pretriaged: true,
+          docs: [
+            docketDoc,
+            {
+              url: complaint.url || hit.url,
+              title: `Complaint, ${hit.case_name}, ${hit.docket_number}`,
+              publisher: "CourtListener (RECAP)",
+              published_at: hit.date_filed,
+              text: complaint.text.slice(0, 30_000),
+            },
+          ],
+        });
+      }
+      if (!res.next) break;
+      next = res.next;
+    }
+  } catch (e) {
+    if (e instanceof BudgetExhausted) stopped = e.message;
+    else throw e;
+  }
+  return { candidates, counts, newest, stopped, pending };
+}
+
+function shiftDays(iso: string, days: number): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+// ---------------- Tavily news ----------------
+
+const NEWS_DOMAINS_EN = ["latimes.com", "ocregister.com", "voiceofoc.org", "dailypilot.com", "patch.com", "abc7.com", "ktla.com", "nbclosangeles.com", "foxla.com", "disabilityscoop.com"];
+
+export function newsQueries(ctx: AdapterCtx, cities: readonly string[] = OC_CITIES) {
+  const base = { startDate: ctx.from, endDate: ctx.to, includeRawContent: "markdown" as const, maxResults: 8 };
+  const news = { ...base, topic: "news" as const };
+  const general = { ...base, topic: "general" as const };
+  return [
+    { q: "ADA lawsuit Orange County restaurant", opts: news },
+    { q: "ADA accessibility lawsuit Orange County small business sued", opts: news },
+    { q: "Unruh Act disability access lawsuit Orange County", opts: news },
+    { q: "disability access lawsuit Orange County business", opts: { ...general, includeDomains: NEWS_DOMAINS_EN } },
+    ...cities.map((c) => ({ q: `ADA lawsuit ${c} business`, opts: { ...news, maxResults: 5 } })),
+    // Korean media had the best non-English coverage (SOURCES.md section 2).
+    { q: "장애인 소송 오렌지카운티 업소 ADA", opts: { ...general, includeDomains: ["koreadaily.com", "koreatimes.com", "knewsla.com"] } },
+    { q: "장애인 공익소송 한인 업주 피소 어바인 가든그로브 부에나팍", opts: { ...general, includeDomains: ["koreadaily.com", "koreatimes.com", "knewsla.com"] } },
+    { q: "demanda ADA discapacidad negocio Orange County Santa Ana", opts: { ...general, includeDomains: ["laopinion.com", "univision.com", "telemundo52.com"] } },
+    { q: "kiện ADA người khuyết tật tiệm Little Saigon", opts: { ...general, maxResults: 5, includeDomains: ["nguoi-viet.com", "vietbao.com", "saigonnhonews.com", "viendongdaily.com"] } },
+    { q: "vụ kiện ADA Westminster Garden Grove cơ sở kinh doanh", opts: { ...general, maxResults: 5, includeDomains: ["nguoi-viet.com", "vietbao.com", "saigonnhonews.com", "viendongdaily.com"] } },
+  ];
+}
+
+export function collectTavilyNews(search: WebSearch, ctx: AdapterCtx, cities?: readonly string[]) {
+  return runQueries(search, newsQueries(ctx, cities), ctx, "tavily_news");
+}
+
+// ---------------- Tavily tracking sites and firm blogs ----------------
+
+export const TRACKING_DOMAINS = [
+  "adatitleiii.com", "jdsupra.com", "courthousenews.com", "dailyjournal.com", "natlawreview.com",
+  "nklegal.com", "scottwu.com", "skylinebusinesslaw.com", "feherlawfirm.com", "karlinlaw.com", "ada.jeffer.com",
+];
+
+export function trackingQueries(ctx: AdapterCtx) {
+  const opts = { topic: "general" as const, startDate: ctx.from, endDate: ctx.to, includeRawContent: "markdown" as const, maxResults: 10, includeDomains: TRACKING_DOMAINS };
+  return [
+    { q: "ADA lawsuit Orange County business Central District of California", opts },
+    { q: "Santa Ana federal court ADA accessibility lawsuit filed against restaurant", opts },
+    { q: "Unruh Act construction-related accessibility claim Orange County", opts },
+    { q: "ADA Title III lawsuit filings California", opts },
+  ];
+}
+
+export function collectTavilyTracking(search: WebSearch, ctx: AdapterCtx) {
+  return runQueries(search, trackingQueries(ctx), ctx, "tavily_tracking");
+}
+
+// ---------------- CCDA (context only) ----------------
+
+export async function collectCcda(search: WebSearch, ctx: AdapterCtx): Promise<AdapterResult> {
+  const counts: Record<string, number> = {};
+  const urls = new Set<string>();
+  for (const q of ["Top Ten Alleged Construction-Related Disability Access Violations", "State and Federal Complaints and Demand Letters Report"]) {
+    const hits = await search.search(q, { includeDomains: ["dgs.ca.gov"], maxResults: 10 });
+    for (const h of hits) if (/\/CCDA\/Resources\/Page-Content\//i.test(h.url) && /Top-Ten|Complaints-and-Demand-Letters/i.test(h.url)) urls.add(h.url);
+    counts[`found: ${q}`] = hits.length;
+  }
+  const pages = await search.extract([...urls].slice(0, 20));
+  const now = new Date().toISOString();
+  const stats = pages.flatMap((p) => parseCcdaPage(p.url, p.title ?? "", p.rawContent, now));
+  counts.pages = pages.length;
+  counts.stats = stats.length;
+  return { candidates: [], stats, counts };
+}
+
+const clean = (s: string) => s.replace(/\*+/g, "").replace(/\s+/g, " ").trim();
+
+/** Deterministic parse of CCDA markdown tables. No model involved. */
+export function parseCcdaPage(url: string, title: string, md: string, fetchedAt: string): ContextStat[] {
+  const heading = clean(md.match(/^#\s+(.+)$/m)?.[1] ?? title);
+  const out: ContextStat[] = [];
+  let section = heading;
+  const source = { title: heading, url, publisher: "California Commission on Disability Access (dgs.ca.gov)" };
+  const isTopTen = /top ten/i.test(heading);
+  for (const line of md.split("\n")) {
+    const t = line.trim();
+    if (!t.startsWith("|") && /^\*\*.+\*\*$/.test(t) && !/^\*\*\s*\*\*$/.test(t)) section = clean(t);
+    if (!t.startsWith("|")) continue;
+    const cells = t.split("|").slice(1, -1).map(clean);
+    if (cells.length < 3 || cells.every((c) => /^-*$/.test(c))) continue;
+    const id = (s: string) => createHash("sha1").update(`${url}|${s}`).digest("hex").slice(0, 16);
+    if (isTopTen) {
+      const rank = Number(cells[0]);
+      const count = Number(cells[2]!.replace(/,/g, ""));
+      if (Number.isInteger(rank) && Number.isFinite(count)) {
+        out.push({ id: id(`rank${rank}`), kind: "top_violation", period: heading.replace(/^Top Ten Alleged Construction-Related (Disability Access )?Violations\s*/i, ""), label: cells[1]!, rank, count, source, fetched_at: fetchedAt });
+      }
+    } else {
+      const count = Number(cells[1]!.replace(/,/g, ""));
+      if (cells[0] && !/type of submission/i.test(cells[0]) && Number.isFinite(count)) {
+        out.push({ id: id(`${section}|${cells[0]}`), kind: "complaint_count", period: section, label: cells[0], count, percent: cells[2], source, fetched_at: fetchedAt });
+      }
+    }
+  }
+  return out;
+}
