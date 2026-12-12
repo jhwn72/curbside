@@ -143,6 +143,7 @@ const sources = numbered.resolve(data.source_indexes);   // [{ title, url, publi
 | `POST /v1/onboard/lookup`, `POST /v1/onboard/confirm-suggestion` | "Is this you?" suggestions from Tavily (name + city only), applied only when the owner confirms |
 | `GET/PATCH /v1/profile` | the signed-in owner's profile; corrections |
 | `POST /v1/auth/magic-link`, `GET /v1/auth/verify?token=` | single-use email link; outbox without Resend |
+| `GET /v1/feed/near-me`, `GET /v1/stats`, `GET/PATCH /v1/checklist`, `POST /v1/admin/refresh?job=matching` | matching, header stats and checklist; see [src/matching/README.md](src/matching/README.md) |
 | `GET /dev/usage[?since=ISO]` | provider calls by provider and source (off when `NODE_ENV=production`) |
 
 Admin routes: put `requireAdmin` in front (`Authorization: Bearer $ADMIN_TOKEN`; closed when unset).
