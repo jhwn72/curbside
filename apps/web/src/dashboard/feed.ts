@@ -48,6 +48,7 @@ export type Stat = { count: number; filter: MapFilter };
 export type Stats = {
   window: { since: string; until: string; days: number };
   oc_last_12_months: Stat;
-  same_type: Stat & { business_type: BusinessType };
+  /** Absent when the API leaves it out (see apps/api/src/matching/stats.ts). */
+  same_type?: Stat & { business_type: BusinessType };
   within_radius?: Stat & { miles: number };
 };

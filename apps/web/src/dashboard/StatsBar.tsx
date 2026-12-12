@@ -19,7 +19,7 @@ export function StatsBar({ res, onPick }: { res: Loadable<Stats>; onPick: (f: Ma
   const s = res.data;
   const days = s.window.days;
   const btn = "inline-flex min-h-11 items-center rounded-full px-3 text-left underline-offset-4 hover:bg-fill-subtle hover:underline";
-  const typeLabel = t(`bt.${s.same_type.business_type as BusinessType}` as MessageKey).toLowerCase();
+  const sameType = s.same_type;
   return (
     <ul aria-label={t("stats.label")} className="cs-fade flex flex-wrap items-center gap-x-1 text-body text-ink">
       <li>
@@ -27,12 +27,14 @@ export function StatsBar({ res, onPick }: { res: Loadable<Stats>; onPick: (f: Ma
           {t("stats.total", { n: n(s.oc_last_12_months.count) })}
         </button>
       </li>
-      <li>
-        <span aria-hidden="true">·</span>
-        <button type="button" className={btn} onClick={() => onPick(s.same_type.filter, days)}>
-          {t("stats.type", { n: n(s.same_type.count), type: typeLabel })}
-        </button>
-      </li>
+      {sameType && (
+        <li>
+          <span aria-hidden="true">·</span>
+          <button type="button" className={btn} onClick={() => onPick(sameType.filter, days)}>
+            {t("stats.type", { n: n(sameType.count), type: t(`bt.${sameType.business_type as BusinessType}` as MessageKey).toLowerCase() })}
+          </button>
+        </li>
+      )}
       {s.within_radius && (
         <li>
           <span aria-hidden="true">·</span>
