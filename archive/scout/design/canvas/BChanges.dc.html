@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clear Day refined</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#9a4a0e}a:hover{color:#1f2933}
+.ring{position:relative;border-radius:50%;box-shadow:inset 0 0 0 3px rgba(31,41,51,.1)}
+.ring::before,.ring::after{content:"";position:absolute;inset:0;border-radius:50%;padding:3px;background:conic-gradient(from 0deg,transparent 0 58%,rgba(255,45,35,.6) 66%,#f5a524 71%,#ffd08a 79%,rgba(45,90,255,.55) 84%,transparent 90%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 6.5s linear infinite}
+.ring::after{filter:blur(8px);opacity:.75;background:conic-gradient(from 0deg,transparent 0 60%,rgba(255,170,95,.95) 74%,transparent 88%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.ring::before,.ring::after{animation:none}}
+</style>
+</helmet>
+<div style="width:2960px;height:1060px;box-sizing:border-box;padding:72px 80px;background:#F3EEE6;color:#1F2933;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Helvetica Neue','Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;display:flex;gap:56px">
+
+  <div style="width:1500px;flex:none;display:flex;flex-direction:column;gap:36px">
+    <div style="display:flex;align-items:center;gap:32px">
+      <div class="ring" style="width:96px;height:96px;flex:none" aria-hidden="true"></div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <p style="margin:0;font-size:15px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#5B6670">Chosen direction · v0.2</p>
+        <h1 style="margin:0;font-weight:400;font-size:60px;line-height:1.05;letter-spacing:-.01em">Clear Day, refined</h1>
+        <p style="margin:0;font-size:21px;line-height:1.5;color:#46515B;max-width:1100px">Same warm glass and amber ring. Now easier to read, harder to miss on white pages, and it moves in a way that shows Scout working. Play boards 1 to 4 below.</p>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px">
+      <div style="border-radius:28px;padding:30px;background:rgba(255,251,245,.85);box-shadow:inset 0 1px 0 #fff,0 10px 30px rgba(60,40,20,.08);display:flex;flex-direction:column;gap:14px">
+        <h2 style="margin:0;font-weight:500;font-size:26px">Easier to read</h2>
+        <ul style="margin:0;padding-left:22px;font-size:18px;line-height:1.6;color:#2D3842">
+          <li>Body text goes from 19 to 20px with 1.55 line height, and lines stay under about 60 characters</li>
+          <li>Titles move from weight 300 to 400, since thin text on light glass looks faint</li>
+          <li>The key fact in each reason is bold: "created <b>9 days ago</b>"</li>
+          <li>Severity shows as an icon plus a word, never color alone</li>
+          <li>Source chips become 44px tap targets with the publisher's full name</li>
+          <li>Read aloud lights up the sentence it's reading, like karaoke</li>
+          <li>A 3px amber focus ring for keyboard users</li>
+        </ul>
+      </div>
+      <div style="border-radius:28px;padding:30px;background:rgba(255,251,245,.85);box-shadow:inset 0 1px 0 #fff,0 10px 30px rgba(60,40,20,.08);display:flex;flex-direction:column;gap:14px">
+        <h2 style="margin:0;font-weight:500;font-size:26px">Motion that explains</h2>
+        <ul style="margin:0;padding-left:22px;font-size:18px;line-height:1.6;color:#2D3842">
+          <li>The warning grows out of the link you clicked, on a soft spring (Liquid Glass popover)</li>
+          <li>Reasons arrive one by one as each check finishes, so you can see Scout researching</li>
+          <li>The loader turns into "Checked 4 sources in 3 seconds" with a check mark</li>
+          <li>The ring glows brighter while checking, at a constant speed (the Q lesson: changing speed made it jump)</li>
+          <li>The feed outline draws itself around the ad once, then rests</li>
+          <li>Buttons swell on hover and squash like gel when pressed</li>
+          <li>Reduced motion: everything becomes a simple fade</li>
+        </ul>
+      </div>
+      <div style="border-radius:28px;padding:30px;background:rgba(255,251,245,.85);box-shadow:inset 0 1px 0 #fff,0 10px 30px rgba(60,40,20,.08);display:flex;flex-direction:column;gap:14px">
+        <h2 style="margin:0;font-weight:500;font-size:26px">Fixes and new pieces</h2>
+        <ul style="margin:0;padding-left:22px;font-size:18px;line-height:1.6;color:#2D3842">
+          <li>Fix for B's weak spot: a warmer, darker page dim plus an amber halo, so the card can't blend into white pages</li>
+          <li>Pointing at a source chip lights up the reason it backs (Cited Answer)</li>
+          <li>The feed badge morphs into a mini card when tapped</li>
+          <li>The page-scan banner works like an accordion, with counts</li>
+          <li>Person check chip next to a "doctor's" name</li>
+          <li>Subscription timeline at checkout: today, day 14, every 30 days</li>
+          <li>Glass toast: "Scout let Sarah know"</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div style="flex:1;min-width:0;border-radius:38px;padding:40px;background:rgba(255,251,245,.9);box-shadow:inset 0 1px 0 #fff,0 20px 50px rgba(60,40,20,.1);display:flex;flex-direction:column;gap:28px">
+    <h2 style="margin:0;font-weight:500;font-size:28px">Tokens</h2>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;font-size:16px;color:#46515B">
+      <div style="display:flex;flex-direction:column;gap:8px"><span style="height:64px;border-radius:18px;background:#FFFBF5;box-shadow:inset 0 0 0 1px #e5ddd0"></span><b style="color:#1F2933;font-weight:600">Card #FFFBF5</b><span>glass 82%, blur 28</span></div>
+      <div style="display:flex;flex-direction:column;gap:8px"><span style="height:64px;border-radius:18px;background:#F3EEE6;box-shadow:inset 0 0 0 1px #e0d8cb"></span><b style="color:#1F2933;font-weight:600">Ground #F3EEE6</b><span>landing background</span></div>
+      <div style="display:flex;flex-direction:column;gap:8px"><span style="height:64px;border-radius:18px;background:#1F2933"></span><b style="color:#1F2933;font-weight:600">Ink #1F2933</b><span>14.3:1 on card</span></div>
+      <div style="display:flex;flex-direction:column;gap:8px"><span style="height:64px;border-radius:18px;background:#46515B"></span><b style="color:#1F2933;font-weight:600">Soft ink #46515B</b><span>7.9:1 on card</span></div>
+      <div style="display:flex;flex-direction:column;gap:8px"><span style="height:64px;border-radius:18px;background:#F5A524"></span><b style="color:#1F2933;font-weight:600">Look #F5A524</b><span>fills only · text #8A5300 (6.1:1)</span></div>
+      <div style="display:flex;flex-direction:column;gap:8px"><span style="height:64px;border-radius:18px;background:#D9480F"></span><b style="color:#1F2933;font-weight:600">Serious #D9480F</b><span>fills only · text #B8400D (5.4:1)</span></div>
+      <div style="display:flex;flex-direction:column;gap:8px"><span style="height:64px;border-radius:18px;background:#B42318"></span><b style="color:#1F2933;font-weight:600">Stop #B42318</b><span>6.4:1 · gift cards, remote access, SSN</span></div>
+      <div style="display:flex;flex-direction:column;gap:8px"><span style="height:64px;border-radius:18px;background:conic-gradient(#ffd08a,#f5a524,#ffd08a)"></span><b style="color:#1F2933;font-weight:600">Ring light</b><span>amber, prism only at edges</span></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;border-top:1px solid #e8e0d4;padding-top:22px">
+      <span style="font-size:32px;font-weight:400">Card title 32 / 400</span>
+      <span style="font-size:20px;line-height:1.55">Body 20 / 400, key facts <b style="font-weight:600">600</b></span>
+      <span style="font-size:16px;font-weight:500;color:#46515B">Chip and label 16 / 500 · Button 20 / 500, 60px tall</span>
+      <span style="font-size:16px;color:#46515B">Larger text setting: everything × 1.25</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px;border-top:1px solid #e8e0d4;padding-top:22px;font-size:16px;line-height:1.5;color:#2D3842">
+      <span>Warning opens</span><span>520ms spring, grows from the link</span>
+      <span>Reasons stagger</span><span>each as its check lands, 360ms rise</span>
+      <span>Fades</span><span>cubic-bezier(.2,.6,.2,1), 300ms</span>
+      <span>Ring</span><span>6.5s lap, constant speed</span>
+      <span>Radii</span><span>dialog 38 · card 28 · toast 22 · sheet 18 · pill</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2960,"height":1060}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

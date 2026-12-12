@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scout design overview</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#ffd6ad}a:hover{color:#fff}
+.ring{position:relative;border-radius:50%;box-shadow:inset 0 0 0 3px rgba(255,255,255,.07)}
+.ring::before,.ring::after{content:"";position:absolute;inset:0;border-radius:50%;padding:3px;background:conic-gradient(from 0deg,transparent 0 58%,rgba(255,45,35,.75) 66%,#fff 71%,#fff 79%,rgba(45,90,255,.75) 84%,transparent 90%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 6.5s linear infinite}
+.ring::after{filter:blur(9px);opacity:.75;background:conic-gradient(from 0deg,transparent 0 60%,rgba(255,170,95,.9) 74%,transparent 88%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.ring::before,.ring::after{animation:none}}
+</style>
+</helmet>
+<div style="width:1440px;height:1180px;box-sizing:border-box;padding:72px 80px;background:radial-gradient(90% 70% at 50% 20%,#2c2c2c,#0b0b0b 75%);color:#f4f4f4;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Helvetica Neue','Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;gap:48px">
+  <div style="display:flex;align-items:center;gap:40px">
+    <div class="ring" style="width:120px;height:120px;flex:none" aria-hidden="true"></div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <p style="margin:0;font-size:14px;font-weight:500;line-height:1;letter-spacing:.14em;text-transform:uppercase;color:rgba(244,244,244,.55)">Scout · design consensus v0.1 · for John + Jerry</p>
+      <h1 style="margin:0;font-weight:300;font-size:60px;line-height:1.05;letter-spacing:-.01em">A second look, made of glass.</h1>
+      <p style="margin:0;font-size:20px;line-height:1.5;color:rgba(244,244,244,.7);max-width:880px">Three looks for Scout that mix Q's dark glass and ring with Apple-style liquid glass and affectUI's AI states, all tuned so older adults can read them easily. Pick one below. The winner becomes the spec for the extension overlays, the sandbox demo and Jerry's landing page.</p>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px">
+    <div style="border-radius:28px;padding:28px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);display:flex;flex-direction:column;gap:14px">
+      <p style="margin:0;font-size:13px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:#ffb27a">From Q</p>
+      <h2 style="margin:0;font-weight:300;font-size:28px">Identity and calm</h2>
+      <ul style="margin:0;padding-left:20px;font-size:17px;line-height:1.6;color:rgba(244,244,244,.78)">
+        <li>The glass ring becomes Scout's mark: white light circling a dark track, with color only at its edges</li>
+        <li>A warm amber glow is the "worth a closer look" signal</li>
+        <li>Apple system font in light (300) and regular (400) weights only</li>
+        <li>Calm motion: things ease out and nothing snaps</li>
+      </ul>
+    </div>
+    <div style="border-radius:28px;padding:28px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);display:flex;flex-direction:column;gap:14px">
+      <p style="margin:0;font-size:13px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:#8fc0ff">From Liquid Glass UI</p>
+      <h2 style="margin:0;font-weight:300;font-size:28px">Material and motion</h2>
+      <ul style="margin:0;padding-left:20px;font-size:17px;line-height:1.6;color:rgba(244,244,244,.78)">
+        <li>Real refracting glass (WebGL), with a plain CSS look as the fallback</li>
+        <li>Buttons swell on hover, stretch like gel when pulled and swing back</li>
+        <li>Menus and cards grow out of the thing you tapped; touching panes melt together</li>
+        <li>Card radius 28, dialog 38, toast 22; tint 0.6 to 0.85</li>
+      </ul>
+    </div>
+    <div style="border-radius:28px;padding:28px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);display:flex;flex-direction:column;gap:14px">
+      <p style="margin:0;font-size:13px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:#d6b8ff">From affectUI</p>
+      <h2 style="margin:0;font-weight:300;font-size:28px">How the AI shows its work</h2>
+      <ul style="margin:0;padding-left:20px;font-size:17px;line-height:1.6;color:rgba(244,244,244,.78)">
+        <li>Thinking Loader: a pill with a shimmering label that cycles through phases ("Checking the website…"), then shows "Checked in 3s"</li>
+        <li>Cited Answer: numbered source chips; pointing at a reason lights up its source</li>
+        <li>Message Actions: read-aloud turns into a small equalizer</li>
+        <li>Shimmer placeholders while research loads</li>
+      </ul>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px">
+    <a href="OptionA.dc.html" style="text-decoration:none;color:inherit;border-radius:22px;padding:22px 24px;background:#151515;border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:6px">
+      <span style="font-size:22px;font-weight:300">A · Night Ring</span>
+      <span style="font-size:16px;line-height:1.5;color:rgba(244,244,244,.65)">Closest to Q. Dark glass cards over any website, so Scout always stands out on the page.</span>
+    </a>
+    <a href="OptionB.dc.html" style="text-decoration:none;color:inherit;border-radius:22px;padding:22px 24px;background:#151515;border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:6px">
+      <span style="font-size:22px;font-weight:300">B · Clear Day</span>
+      <span style="font-size:16px;line-height:1.5;color:rgba(244,244,244,.65)">Closest to Apple's liquid glass and the brief's warm off-white. Bright, gentle and very readable.</span>
+    </a>
+    <a href="OptionC.dc.html" style="text-decoration:none;color:inherit;border-radius:22px;padding:22px 24px;background:#151515;border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:6px">
+      <span style="font-size:22px;font-weight:300">C · Dusk Lens</span>
+      <span style="font-size:16px;line-height:1.5;color:rgba(244,244,244,.65)">A hybrid: a dark glass frame with the ring, holding a light reading sheet so the text stays easy on older eyes.</span>
+    </a>
+  </div>
+
+  <p style="margin:0;font-size:15px;line-height:1.6;color:rgba(244,244,244,.5)">Glass on this canvas is a CSS approximation (blur, tint and a hairline rim). The real build uses the Liquid Glass components, which refract the page for real. Every option follows the brief's rules: body text 18px or larger, tap targets 48px or taller, equal "Go back" and "Continue anyway" buttons, amber → orange → muted red for severity, and "Read this to me" on every card.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
