@@ -270,6 +270,16 @@ export const en = {
   "map.zoomIn": "Zoom in",
   "map.zoomOut": "Zoom out",
   "card.fromLabel": "From what you said:",
+  // Voice into profile (john/voice-profile)
+  "onb.skipToMap": "Skip for now, show my map",
+  "onb.step.sending": "Sending your words",
+  "onb.step.reading": "Reading what you wrote",
+  "onb.step.found": "Found: {field}",
+  "onb.lang.detected": "Looks like {lang}",
+  "onb.landed": "{field}: {value}",
+  "onb.source.label": "What you wrote",
+  "onb.source.edit": "Edit what I wrote",
+  "onb.fieldsFound": "{n} details found",
 };
 
 export type MessageKey = keyof typeof en;

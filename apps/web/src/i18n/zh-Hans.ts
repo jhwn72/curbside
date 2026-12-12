@@ -264,4 +264,13 @@ export const zhHans: Messages = {
   "map.zoomIn": "放大",
   "map.zoomOut": "缩小",
   "card.fromLabel": "来自您说的话：",
+  "onb.skipToMap": "暂时跳过，查看我的地图",
+  "onb.step.sending": "正在发送",
+  "onb.step.reading": "正在阅读您写的内容",
+  "onb.step.found": "已找到：{field}",
+  "onb.lang.detected": "看起来是{lang}",
+  "onb.landed": "{field}：{value}",
+  "onb.source.label": "您写的内容",
+  "onb.source.edit": "修改我写的内容",
+  "onb.fieldsFound": "找到 {n} 项信息",
 };

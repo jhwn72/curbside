@@ -83,3 +83,17 @@ export function isHidden(p: PartialProfile, path: string): boolean {
   }
   return false;
 }
+
+/** The source_quotes key a field's phrase is stored under (the field itself or a parent). */
+export function quoteKeyFor(p: PartialProfile, path: string): string | undefined {
+  const q = p.source_quotes ?? {};
+  const parts = path.split(".");
+  for (let n = parts.length; n > 0; n--) {
+    const key = parts.slice(0, n).join(".");
+    if (q[key]) return key;
+  }
+  return undefined;
+}
+
+/** Arrived but unknown: shown in the "Not sure yet" group, never guessed. */
+export const isUnknownValue = (v: unknown) => v === undefined || v === null || v === "" || (Array.isArray(v) && v.length === 0);

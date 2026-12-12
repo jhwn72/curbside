@@ -264,4 +264,13 @@ export const es: Messages = {
   "map.zoomIn": "Acercar",
   "map.zoomOut": "Alejar",
   "card.fromLabel": "De lo que usted dijo:",
+  "onb.skipToMap": "Omitir por ahora, ver mi mapa",
+  "onb.step.sending": "Enviando sus palabras",
+  "onb.step.reading": "Leyendo lo que escribió",
+  "onb.step.found": "Encontrado: {field}",
+  "onb.lang.detected": "Parece {lang}",
+  "onb.landed": "{field}: {value}",
+  "onb.source.label": "Lo que usted escribió",
+  "onb.source.edit": "Editar lo que escribí",
+  "onb.fieldsFound": "{n} datos encontrados",
 };

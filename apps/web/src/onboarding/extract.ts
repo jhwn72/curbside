@@ -27,6 +27,7 @@ export type ExtractFinal = {
 };
 
 export type ExtractEvent =
+  | { kind: "start" }
   | { kind: "partial"; profile: PartialProfile }
   | { kind: "final"; result: ExtractFinal }
   | { kind: "error"; message?: string };
@@ -34,6 +35,8 @@ export type ExtractEvent =
 export function toEvent(msg: unknown): ExtractEvent | undefined {
   if (!msg || typeof msg !== "object") return undefined;
   const m = msg as Record<string, unknown>;
+  // The server opened the stream and Claude is reading (used for the honest status steps).
+  if (m.type === "start") return { kind: "start" };
   if (m.type === "error") return { kind: "error", message: typeof m.message === "string" ? m.message : undefined };
   if (m.type === "final" || (m.type === undefined && Array.isArray(m.missing_fields))) {
     return {

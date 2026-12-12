@@ -1,4 +1,7 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { motion } from "motion/react";
+import { variants } from "@/design/motion";
+import { ThinkingLoader } from "@/components/ui/thinking-loader";
 import { BusinessProfileSchema } from "@curbside/shared";
 import { LOCALES, useI18n, type Locale } from "@/i18n";
 import type { MessageKey } from "@/i18n/en";
@@ -7,7 +10,15 @@ import { Button, Field, LoadingButton, Notice, Select, useToast } from "@/compon
 import { Eyebrow, GlassPanel } from "@/components/clearday";
 import { GlassButton } from "@/components/liquid-glass";
 import { Backdrop } from "./Backdrop";
-import { ProfileCard } from "./ProfileCard";
+import { ProfileCard, fieldText, type Reveal } from "./ProfileCard";
+import { FIELDS, quoteKeyFor } from "./fields";
+import { SourceText, type Quote } from "./SourceText";
+import { Thread } from "./Thread";
+import { Waveform } from "./Waveform";
+import { useArrivals } from "./useArrivals";
+import { useVoiceLevel } from "./useVoiceLevel";
+import { detectLanguage, languageName } from "./detectLanguage";
+import "./voice.css";
 import { mergePartial, recordingNames, replayRecording, startExtract, startSession, type ExtractEvent, type ExtractFinal, type PartialProfile } from "./extract";
 import { useSpeech } from "./useSpeech";
 import { useProfileEdits } from "./useProfileEdits";
@@ -31,6 +42,7 @@ export function Onboarding({
   const toast = useToast();
   const titleId = useId();
   const hintId = useId();
+  const sourceLabelId = useId();
   const [text, setText] = useState("");
   const [status, setStatus] = useState<Status>(profile.business_type ? "done" : "idle");
   const [phase, setPhase] = useState<"empty" | "streaming" | "final">(profile.business_type ? "final" : "empty");
@@ -38,6 +50,17 @@ export function Onboarding({
   const { edited, clearEdited, sendFollowup: saveFollowup, saveEdit: saveField } = useProfileEdits(profile, setProfile);
   const [tooShort, setTooShort] = useState(false);
   const abort = useRef<AbortController | null>(null);
+  // Voice into profile: the words read in this visit stay on screen as the source of each field.
+  const [submitted, setSubmitted] = useState<string | null>(null);
+  const [view, setView] = useState<"edit" | "source">("edit");
+  const [reads, setReads] = useState(0);
+  const [streamOpen, setStreamOpen] = useState(false);
+  const [active, setActive] = useState<string | null>(null);
+  const [liveMsg, setLiveMsg] = useState("");
+  const sourceRef = useRef<HTMLDivElement>(null);
+  // How long Claude's read really took (request to final event), not how long the animation ran.
+  const readStart = useRef(0);
+  const [readSecs, setReadSecs] = useState<number | null>(null);
 
   // A saved profile restored from the session (after a reload or the magic link) shows as finished.
   useEffect(() => {
@@ -52,11 +75,56 @@ export function Onboarding({
   const [speechLang, setSpeechLang] = useState<string>(navigator.language || defaultSpeech);
   const speech = useSpeech(speechLang, setText);
   const listening = speech.status === "listening";
+  const level = useVoiceLevel(listening);
+  // Speech fills the box without key presses: let the line follow it too.
+  useEffect(() => {
+    if (listening) level.bump();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [text]);
+  const detected = useMemo(() => detectLanguage(text), [text]);
+
+  const readThisVisit = reads > 0;
+  const onLand = useCallback(
+    (path: string) => {
+      const def = FIELDS.find((f) => f.path === path);
+      if (!def) return;
+      setLiveMsg(t("onb.landed", { field: t(def.label), value: fieldText(def, profileRef.current, t, locale) }));
+    },
+    [t, locale],
+  );
+  const profileRef = useRef(profile);
+  profileRef.current = profile;
+  const arrivals = useArrivals({ profile, phase, enabled: readThisVisit, source: sourceRef, onLand });
+  const heroDone = phase === "final" && arrivals.idle;
+  useEffect(() => {
+    if (readThisVisit && heroDone && arrivals.landed.length) setLiveMsg(t("onb.fieldsFound", { n: arrivals.landed.length }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [heroDone]);
+  const reveal: Reveal | undefined = readThisVisit
+    ? { shown: arrivals.shown, landing: arrivals.landing, idle: arrivals.idle, register: arrivals.register, active, onActive: setActive }
+    : undefined;
+  const quotes: Quote[] = useMemo(
+    () => Object.entries(profile.source_quotes ?? {}).map(([path, quote]) => ({ path, quote })),
+    [profile.source_quotes],
+  );
+  const showSource = view === "source" && submitted !== null && phase !== "empty";
+  const activeKey = active ? quoteKeyFor(profile, active) : undefined;
+
+  // Honest reading steps: each one is something that really happened in the stream.
+  const steps = [t("onb.step.sending")];
+  if (streamOpen) steps.push(t("onb.step.reading"));
+  for (const p of arrivals.landed) {
+    const def = FIELDS.find((f) => f.path === p);
+    if (def) steps.push(t("onb.step.found", { field: t(def.label) }));
+  }
 
   const consume = async (events: AsyncIterable<ExtractEvent>) => {
     let acc: PartialProfile = {};
     for await (const ev of events) {
-      if (ev.kind === "partial") {
+      if (ev.kind === "start") {
+        setStreamOpen(true);
+      } else if (ev.kind === "partial") {
+        setStreamOpen(true);
         acc = mergePartial(acc, ev.profile);
         setProfile(acc);
       } else if (ev.kind === "final") {
@@ -66,6 +134,7 @@ export function Onboarding({
         // Sign in as the new profile only now that it is saved; the next steps need the cookie.
         if (ev.result.session_token) await startSession(ev.result.session_token);
         setProfile(ev.result.profile);
+        setReadSecs(Math.max(1, Math.round((performance.now() - readStart.current) / 1000)));
         setFinal(ev.result);
         setPhase("final");
         setStatus("done");
@@ -89,6 +158,11 @@ export function Onboarding({
     setFinal(null);
     setPhase("streaming");
     setStatus("busy");
+    setStreamOpen(false);
+    setActive(null);
+    readStart.current = performance.now();
+    setReadSecs(null);
+    setReads((n) => n + 1);
     return abort.current.signal;
   };
 
@@ -99,6 +173,8 @@ export function Onboarding({
       return;
     }
     setTooShort(false);
+    setSubmitted(text.trim());
+    setView("source");
     const signal = begin();
     try {
       const res = await startExtract(text.trim(), speechLang, signal);
@@ -117,6 +193,8 @@ export function Onboarding({
   };
 
   const replay = async (name: string) => {
+    setSubmitted(null);
+    setView("edit");
     const signal = begin();
     await consume(replayRecording(name, signal));
   };
@@ -162,19 +240,54 @@ export function Onboarding({
               void submit();
             }}
           >
-            {/* Prompt box (designbookmark): one inset field with its toolbar inside; it lifts when focused. */}
-            <div className={"cs-inset flex flex-col " + (listening ? "!shadow-[inset_0_0_0_2px_var(--cs-you)]" : "")}>
-              <textarea
-                aria-labelledby={titleId}
-                aria-describedby={hintId + (tooShort ? " onb-short" : "")}
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                rows={5}
-                lang={speechLang}
-                className="min-h-36 w-full resize-y rounded-t-banner bg-transparent px-5 pt-5 pb-2 text-lede leading-relaxed text-ink placeholder:text-ink-muted focus-visible:outline-none sm:min-h-52"
-              />
+            {/* Prompt box (designbookmark) in Liquid Glass: the owner's words, a live line that answers their voice or typing,
+                and, once read, the same words kept as the source each profile field lifts out of. */}
+            <div className={"cs-inset cs-voice-box flex flex-col " + (listening ? "is-listening" : "")}>
+              {showSource ? (
+                <SourceText
+                  ref={sourceRef}
+                  text={submitted!}
+                  quotes={quotes}
+                  lit={arrivals.lit}
+                  active={activeKey ?? null}
+                  lang={detectLanguage(submitted!) ?? speechLang}
+                  labelledBy={sourceLabelId}
+                />
+              ) : (
+                <textarea
+                  aria-labelledby={titleId}
+                  aria-describedby={hintId + (tooShort ? " onb-short" : "")}
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                  onKeyDown={level.bump}
+                  rows={5}
+                  lang={detected ?? speechLang}
+                  className="cs-voice-field min-h-36 w-full resize-y rounded-t-banner bg-transparent px-5 pt-5 pb-2 text-lede leading-relaxed text-ink placeholder:text-ink-muted focus-visible:outline-none sm:min-h-52"
+                />
+              )}
+              <div className="flex items-center gap-3 px-5">
+                <span id={sourceLabelId} className={showSource ? "cs-eyebrow flex-none" : "sr-only"}>
+                  {t("onb.source.label")}
+                </span>
+                <Waveform level={level} listening={listening} className={"cs-wave min-w-0 flex-1 " + (showSource ? "opacity-40" : "")} />
+                {!showSource && detected && (
+                  <span key={detected} className="cs-lang-hint flex-none text-small text-ink-muted">
+                    {t("onb.lang.detected", { lang: languageName(detected) })}
+                  </span>
+                )}
+              </div>
               <div className="flex flex-wrap items-center gap-2 px-3 pt-1 pb-3">
-                {speech.supported && (
+                {showSource && (
+                  <Button
+                    variant="secondary"
+                    onClick={() => setView("edit")}
+                    disabled={status === "busy"}
+                    className="!min-h-12 px-5"
+                  >
+                    {t("onb.source.edit")}
+                  </Button>
+                )}
+                {speech.supported && !showSource && (
                   <>
                     <GlassButton
                       size="lg"
@@ -214,7 +327,7 @@ export function Onboarding({
                 )}
                 <LoadingButton
                   type="submit"
-                  state={status === "busy" ? "busy" : status === "done" ? "done" : "idle"}
+                  state={status === "busy" || (readThisVisit && status === "done" && !heroDone) ? "busy" : status === "done" ? "done" : "idle"}
                   idleLabel={t("onb.submit")}
                   busyLabel={t("onb.submitting")}
                   doneLabel={t("onb.done")}
@@ -241,6 +354,10 @@ export function Onboarding({
           </form>
 
           {statusMsg[status] && <Notice>{t(statusMsg[status]!)}</Notice>}
+          {/* Each field as it lands, then a count: read out politely, never interrupting. */}
+          <p aria-live="polite" className="sr-only">
+            {liveMsg}
+          </p>
 
           {import.meta.env.DEV && recordingNames.length > 0 && <DevReplay onReplay={replay} />}
         </GlassPanel>
@@ -251,36 +368,52 @@ export function Onboarding({
             phase={phase}
             edited={edited}
             onEdit={(path, v) => void saveEdit(path, v)}
+            reveal={reveal}
+            status={
+              readThisVisit && phase !== "empty" && status !== "error" ? (
+                <span role="status" className="flex">
+                  <ThinkingLoader key={reads} phases={steps} phase={steps.length - 1} done={heroDone} doneLabel={(sec) => t("card.readIn", { s: String(readSecs ?? sec) })} />
+                </span>
+              ) : undefined
+            }
             footer={
-              (phase === "final" || linkIssue) && (
+              ((phase === "final" && (!readThisVisit || arrivals.idle)) || linkIssue) && (
                 <>
-                  {final?.followup_question && <Followup question={final.followup_question} onSend={sendFollowup} />}
+                  {final?.followup_question && <Followup question={final.followup_question} lang={profile.owner_language} onSend={sendFollowup} />}
                   {final?.lookup_available && profile.id && <Lookup profileId={profile.id} onProfile={setProfile} />}
                   <EmailStep profileId={profile.business_type ? profile.id : undefined} linkIssue={linkIssue} />
-                  <Button variant="secondary" onClick={onShowMap} className="cs-rise self-start">
-                    {t("card.toMap")}
+                  <button
+                    type="button"
+                    onClick={onShowMap}
+                    className="cs-rise cs-focus-glow inline-flex min-h-11 items-center gap-2 self-start rounded-full px-1 text-body font-medium text-ink-soft underline decoration-ink/30 underline-offset-4 hover:text-ink hover:decoration-ink"
+                  >
+                    {t("onb.skipToMap")}
                     <ArrowIcon />
-                  </Button>
+                  </button>
                 </>
               )
             }
           />
         </div>
       </div>
+      {showSource && active && activeKey && <Thread source={sourceRef.current} quoteKey={activeKey} tile={arrivals.tileFor(active)} />}
     </div>
   );
 }
 
 /** The one follow-up question as a conversational moment: Curbside's line in a bubble, the owner's answer in a small prompt box. */
-function Followup({ question, onSend }: { question: string; onSend: (a: string) => Promise<boolean> }) {
+function Followup({ question, lang, onSend }: { question: string; lang?: string; onSend: (a: string) => Promise<boolean> }) {
   const { t } = useI18n();
   const [answer, setAnswer] = useState("");
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const id = useId();
   return (
-    <form
-      className="cs-rise flex flex-col gap-3"
+    <motion.form
+      variants={variants.rise}
+      initial="hidden"
+      animate="show"
+      className="flex flex-col gap-3"
       onSubmit={async (e) => {
         e.preventDefault();
         if (!answer.trim()) return;
@@ -294,13 +427,19 @@ function Followup({ question, onSend }: { question: string; onSend: (a: string) 
         <span aria-hidden="true" className="grid h-10 w-10 flex-none place-items-center rounded-full bg-ink text-[15px] font-semibold text-card">
           {BRAND.name.charAt(0)}
         </span>
-        <label htmlFor={id} className="cs-tile max-w-[34rem] rounded-[22px] rounded-bl-md px-5 py-4 text-lede leading-snug text-ink">
+        <motion.label
+          htmlFor={id}
+          lang={lang}
+          variants={variants.pop}
+          className="cs-tile cs-glow-edge cs-source max-w-[34rem] origin-bottom-left rounded-[22px] rounded-bl-md px-5 py-4 text-lede text-ink"
+        >
           {question}
-        </label>
+        </motion.label>
       </div>
-      <div className="cs-inset flex items-end gap-2 p-2 pl-4 sm:ml-[52px]">
+      <div className="cs-inset cs-voice-box flex items-end gap-2 p-2 pl-4 sm:ml-[52px]">
         <textarea
           id={id}
+          lang={lang}
           rows={2}
           value={answer}
           onChange={(e) => setAnswer(e.target.value)}
@@ -312,7 +451,7 @@ function Followup({ question, onSend }: { question: string; onSend: (a: string) 
         </Button>
       </div>
       <div aria-live="polite">{failed && <p className="text-body text-ink sm:ml-[52px]">{t("card.followup.failed")}</p>}</div>
-    </form>
+    </motion.form>
   );
 }
 

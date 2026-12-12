@@ -9,18 +9,33 @@ import { BUSINESS_TYPES, FIELDS, GROUPS, isHidden, quoteFor, readPath, type Fiel
 
 type Phase = "empty" | "streaming" | "final";
 
+/** The voice-to-profile hero: which tiles have landed, and the hooks for flights and threads. Absent = show everything. */
+export type Reveal = {
+  shown: Set<string>;
+  landing: Set<string>;
+  idle: boolean;
+  register: (path: string, el: HTMLElement | null) => void;
+  active: string | null;
+  onActive: (path: string | null) => void;
+};
+
 export function ProfileCard({
   profile,
   phase,
   edited,
   onEdit,
   footer,
+  reveal,
+  status,
 }: {
   profile: PartialProfile;
   phase: Phase;
   edited: Set<string>;
   onEdit: (path: string, value: unknown) => void;
   footer?: ReactNode;
+  reveal?: Reveal;
+  /** Replaces the default status pill (the honest reading steps). */
+  status?: ReactNode;
 }) {
   const { t } = useI18n();
   const titleId = useId();
@@ -39,8 +54,9 @@ export function ProfileCard({
   });
 
   const arrived = (f: FieldDef) => (phase === "final" || readPath(profile, f.path) !== undefined) && !isHidden(profile, f.path);
-  const known = (f: FieldDef) => arrived(f) && !isUnknown(readPath(profile, f.path));
-  const unsure = FIELDS.filter((f) => arrived(f) && isUnknown(readPath(profile, f.path)));
+  const known = (f: FieldDef) => arrived(f) && !isUnknown(readPath(profile, f.path)) && (!reveal || reveal.shown.has(f.path));
+  // Unknowns gather once every found field has landed, so they never jump ahead of the hero.
+  const unsure = !reveal || (phase === "final" && reveal.idle) ? FIELDS.filter((f) => arrived(f) && isUnknown(readPath(profile, f.path))) : [];
   const anyKnown = FIELDS.some(known);
   // The "Read in Ns" pill only tells the truth after a read this visit, not for a profile restored from the server.
   const read = useRef(false);
@@ -52,13 +68,14 @@ export function ProfileCard({
         <h2 id={titleId} className="text-title-lg leading-tight font-normal text-ink">
           {t("card.title")}
         </h2>
-        {(phase === "streaming" || (phase === "final" && read.current)) && (
+        {status ??
+          ((phase === "streaming" || (phase === "final" && read.current)) && (
           <StatusPill
             phases={[t("card.thinking"), t("card.filling")]}
             done={phase === "final"}
             doneLabel={(sec) => t("card.readIn", { s: String(sec) })}
           />
-        )}
+        ))}
       </div>
 
       {phase === "empty" && !anyKnown && <EmptyProfile />}
@@ -92,6 +109,7 @@ export function ProfileCard({
                   edited={edited.has(f.path)}
                   index={order.current.get(f.path) ?? 0}
                   onSave={(v) => onEdit(f.path, v)}
+                  reveal={reveal}
                 />
               ))}
             </ul>
@@ -217,6 +235,7 @@ function FieldRow({
   edited,
   index,
   onSave,
+  reveal,
 }: {
   def: FieldDef;
   value: unknown;
@@ -225,6 +244,7 @@ function FieldRow({
   edited: boolean;
   index: number;
   onSave: (v: unknown) => void;
+  reveal?: Reveal;
 }) {
   const { t, locale } = useI18n();
   const [editing, setEditing] = useState(false);
@@ -238,7 +258,18 @@ function FieldRow({
 
   return (
     <li
-      className={"cs-field-in cs-tile relative flex min-w-0 flex-col gap-2 py-3.5 pr-14 " + (WIDE.has(def.path) || editing ? "sm:col-span-2" : "")}
+      ref={(el) => reveal?.register(def.path, el)}
+      data-path={def.path}
+      onMouseEnter={quote ? () => reveal?.onActive(def.path) : undefined}
+      onMouseLeave={quote ? () => reveal?.onActive(null) : undefined}
+      onFocus={quote ? () => reveal?.onActive(def.path) : undefined}
+      onBlur={quote ? () => reveal?.onActive(null) : undefined}
+      className={
+        "cs-tile relative flex min-w-0 flex-col gap-2 py-3.5 pr-14 transition-shadow duration-300 " +
+        (!reveal ? "cs-field-in " : reveal.landing.has(def.path) ? "invisible " : "cs-land ") +
+        (reveal?.active === def.path ? "cs-tile-on " : "") +
+        (WIDE.has(def.path) || editing ? "sm:col-span-2" : "")
+      }
       style={{ ["--i" as string]: index }}
     >
       <p className="text-small text-ink-muted">{label}</p>
@@ -277,6 +308,11 @@ function FieldRow({
       )}
     </li>
   );
+}
+
+/** A field's value as the card shows it (also read out as each field lands). */
+export function fieldText(def: FieldDef, p: PartialProfile, t: (k: MessageKey) => string, locale: string): string {
+  return display(def, readPath(p, def.path), def.path === "business_type" ? p.business_type_detail : undefined, t, locale);
 }
 
 function display(
