@@ -102,4 +102,4 @@ vercel deploy                                     # preview; add --prod for the 
 - `scripts/vercel-build.mjs` (the Vercel build command) writes `.vercel/output`: the web app as static files and the API as one Node function (`src/vercel.ts`) behind `/v1/*` and `/health`. `/dev/*` is 404.
 - Each function instance copies the seed to `/tmp` and writes there. The owner's profile also travels in a signed cookie (`src/onboarding/snapshot.ts`), so a new instance can pick up where another left off. Checklist ticks and the outbox stay per instance.
 - No background jobs run on Vercel. To refresh data, run the radar locally, then seed and deploy again.
-- Routes that spend Claude or Tavily credits are rate limited per IP and per day (`src/lib/ratelimit.ts`). Also set a spend limit on the Anthropic workspace.
+- Set a monthly spend limit on the Anthropic workspace whose key the deployment uses.

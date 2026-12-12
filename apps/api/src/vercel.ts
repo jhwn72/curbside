@@ -14,7 +14,6 @@ import { Hono } from "hono";
 import { createApp } from "./app.js";
 import { createContext } from "./context.js";
 import { loadEnv } from "./env.js";
-import { PAID_ROUTE_LIMITS, rateLimit } from "./lib/ratelimit.js";
 import { profileSnapshot } from "./onboarding/snapshot.js";
 import type { AppEnv } from "./context.js";
 import type { RouteModule } from "./modules.js";
@@ -51,7 +50,6 @@ export function createVercelApp(modules: RouteModule[], opts: VercelOptions) {
     c.header("X-Content-Type-Options", "nosniff");
     c.header("Referrer-Policy", "strict-origin-when-cross-origin");
   });
-  app.use("*", rateLimit(PAID_ROUTE_LIMITS));
   // Each instance has its own /tmp database: carry the owner's profile in a signed cookie.
   app.use("/v1/*", profileSnapshot());
   app.all("*", (c) => inner.fetch(c.req.raw));

@@ -1,9 +1,7 @@
-// The public deployment wrapper: paid-route limits and the profile snapshot that
+// The public deployment wrapper: the profile snapshot that
 // lets a second function instance (own /tmp database) serve the same owner.
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { Hono } from "hono";
-import { rateLimit } from "../src/lib/ratelimit.js";
 import { SNAPSHOT_COOKIE } from "../src/onboarding/snapshot.js";
 import { sessionToken, SESSION_COOKIE } from "../src/onboarding/session.js";
 import { createVercelApp } from "../src/vercel.js";
@@ -79,26 +77,5 @@ describe("profile snapshot across instances", () => {
     const res = await a.app.request("/dev/usage");
     expect(res.status).toBe(404);
     expect(a.ctx.env.NODE_ENV).toBe("production");
-  });
-});
-
-describe("paid route limits", () => {
-  it("answers 429 after the per-IP limit and counts IPs separately", async () => {
-    let t = 0;
-    const app = new Hono()
-      .use("*", rateLimit([{ match: /^POST \/x$/, perIp: 2, windowMs: 1000, perDay: 5 }], () => t))
-      .post("/x", (c) => c.text("ok"))
-      .get("/x", (c) => c.text("free"));
-    const hit = (ip: string, method = "POST") => app.request("/x", { method, headers: { "x-real-ip": ip } });
-
-    expect((await hit("1.1.1.1")).status).toBe(200);
-    expect((await hit("1.1.1.1")).status).toBe(200);
-    expect((await hit("1.1.1.1")).status).toBe(429);
-    expect((await hit("1.1.1.1", "GET")).status).toBe(200);
-    expect((await hit("2.2.2.2")).status).toBe(200);
-    t = 1500;
-    expect((await hit("1.1.1.1")).status).toBe(200);
-    expect((await hit("3.3.3.3")).status).toBe(200); // 5th of the day
-    expect((await hit("4.4.4.4")).status).toBe(429); // daily cap
   });
 });
