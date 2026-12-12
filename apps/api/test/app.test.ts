@@ -5,7 +5,7 @@ import { createApp } from "../src/app.js";
 import { listMigrations, migrate, openDb } from "../src/db/index.js";
 import { discoverModules } from "../src/modules.js";
 import { recencyWeight } from "../src/map/routes.js";
-import { tempDir, testContext } from "./helpers.js";
+import { tempDir, testContext, TEST_SECRET } from "./helpers.js";
 import { insertLawsuit, lawsuit } from "./matching-fixtures.js";
 import { LawsuitRecordSchema } from "@curbside/shared";
 
@@ -113,7 +113,7 @@ describe("routes", () => {
   it("GET /dev/usage reports provider calls, and is off in production", async () => {
     const { app: a } = await app();
     expect(await (await a.request("/dev/usage")).json()).toMatchObject({ provider_calls: 0, totals: [] });
-    const { app: prod } = await app({ NODE_ENV: "production" });
+    const { app: prod } = await app({ NODE_ENV: "production", SESSION_SECRET: TEST_SECRET });
     expect((await prod.request("/dev/usage")).status).toBe(404);
   });
 

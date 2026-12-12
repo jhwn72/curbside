@@ -18,6 +18,7 @@ import { z } from "zod";
 import { ClaudeRefusalError, StructuredOutputError } from "../lib/claude.js";
 import { FixtureMissingError, MissingKeyError } from "../lib/provider.js";
 import { sendJson, validate } from "../lib/http.js";
+import { DAY, HOUR, limit, MINUTE, SpendCeilingError, tooMany } from "../lib/limits.js";
 import { nowIso } from "../db/index.js";
 import { defineModule, type AppEnv } from "../modules.js";
 import { missingFields, runExtraction } from "./extract.js";
@@ -54,6 +55,7 @@ const ProfileOut = z.object({ profile: BusinessProfileSchema, missing_fields: z.
 /** Calm error codes for the stream, matching lib/http.ts errorResponse. */
 function streamError(err: unknown): z.infer<typeof ExtractEvent> {
   const e = (error: string, message: string) => ({ type: "error" as const, error, message });
+  if (err instanceof SpendCeilingError) return e("daily_limit", err.message);
   if (err instanceof MissingKeyError) return e("provider_not_configured", err.message);
   if (err instanceof FixtureMissingError) return e("fixture_missing", err.message);
   if (err instanceof StructuredOutputError) return e("model_output_invalid", "We couldn't read that clearly. Please try again.");
@@ -75,8 +77,24 @@ function profileView(c: Context<AppEnv>, id: string) {
   };
 }
 
+// Limits on endpoints that call Claude or Tavily, or send email (src/lib/limits.ts). In memory per
+// process; the daily paid-call ceiling (CURBSIDE_DAILY_PAID_CALLS) is shared through the database.
+const LIMITS = {
+  extract: limit("extract", { ip: [{ limit: 5, ms: 10 * MINUTE }, { limit: 20, ms: DAY }], paid: true }),
+  followup: limit("followup", { ip: [{ limit: 20, ms: HOUR }], session: [{ limit: 3, ms: HOUR }], paid: true }),
+  lookup: limit("lookup", { ip: [{ limit: 10, ms: HOUR }], session: [{ limit: 5, ms: DAY }], paid: true }),
+  // Geocoding only (free Nominatim by default), but still a per-request outbound call.
+  geocode: limit("geocode", { ip: [{ limit: 60, ms: HOUR }], session: [{ limit: 30, ms: HOUR }] }),
+  magicLink: limit("magic-link", { ip: [{ limit: 10, ms: HOUR }, { limit: 30, ms: DAY }], session: [{ limit: 3, ms: HOUR }, { limit: 6, ms: DAY }] }),
+};
+/** Links to one address, whoever asks. */
+const PER_ADDRESS = [{ limit: 3, ms: HOUR }, { limit: 6, ms: DAY }];
+
+/** One lookup at a time per profile: a second request waits for the first instead of paying again. */
+const lookupsInFlight = new Map<string, Promise<z.infer<typeof LookupResponse>>>();
+
 const router = new Hono<AppEnv>()
-  .post("/v1/onboard/extract", validate("json", ExtractRequest), (c) => {
+  .post("/v1/onboard/extract", LIMITS.extract, validate("json", ExtractRequest), (c) => {
     const ctx = c.get("ctx");
     const { text, language } = c.req.valid("json");
     const id = crypto.randomUUID();
@@ -122,7 +140,7 @@ const router = new Hono<AppEnv>()
     });
   })
 
-  .post("/v1/onboard/followup", validate("json", FollowupRequest), async (c) => {
+  .post("/v1/onboard/followup", LIMITS.followup, validate("json", FollowupRequest), async (c) => {
     const ctx = c.get("ctx");
     const { profile_id, text } = c.req.valid("json");
     requireProfile(c, profile_id);
@@ -145,7 +163,7 @@ const router = new Hono<AppEnv>()
     return sendJson(c, ProfileOut, { profile, missing_fields: missing });
   })
 
-  .post("/v1/onboard/lookup", validate("json", z.object({ profile_id: z.string() })), async (c) => {
+  .post("/v1/onboard/lookup", LIMITS.lookup, validate("json", z.object({ profile_id: z.string() })), async (c) => {
     const ctx = c.get("ctx");
     const { profile_id } = c.req.valid("json");
     requireProfile(c, profile_id);
@@ -155,10 +173,15 @@ const router = new Hono<AppEnv>()
     if (!lookupApplies(row.profile, row.onboarding.no_website)) {
       return sendJson(c, LookupResponse, { status: "not_needed", suggestions: [], candidates: [] });
     }
-    return sendJson(c, LookupResponse, await runLookup(ctx, profile_id, row.profile, row.onboarding.no_website));
+    let running = lookupsInFlight.get(profile_id);
+    if (!running) {
+      running = runLookup(ctx, profile_id, row.profile, row.onboarding.no_website).finally(() => lookupsInFlight.delete(profile_id));
+      lookupsInFlight.set(profile_id, running);
+    }
+    return sendJson(c, LookupResponse, await running);
   })
 
-  .post("/v1/onboard/confirm-suggestion", validate("json", ConfirmSuggestionRequest), async (c) => {
+  .post("/v1/onboard/confirm-suggestion", LIMITS.geocode, validate("json", ConfirmSuggestionRequest), async (c) => {
     const ctx = c.get("ctx");
     const { profile_id, suggestion_id, accept } = c.req.valid("json");
     requireProfile(c, profile_id);
@@ -203,7 +226,7 @@ const router = new Hono<AppEnv>()
     return sendJson(c, ProfileResponse, profileView(c, id));
   })
 
-  .patch("/v1/profile", validate("json", z.record(z.string(), z.unknown())), async (c) => {
+  .patch("/v1/profile", LIMITS.geocode, validate("json", z.record(z.string(), z.unknown())), async (c) => {
     const ctx = c.get("ctx");
     const id = requireProfile(c);
     const row = loadBusiness(ctx.db, id);
@@ -220,10 +243,16 @@ const router = new Hono<AppEnv>()
     return sendJson(c, ProfileResponse, profileView(c, id));
   })
 
-  .post("/v1/auth/magic-link", validate("json", MagicLinkRequest), async (c) => {
+  .post("/v1/auth/magic-link", LIMITS.magicLink, validate("json", MagicLinkRequest), async (c) => {
     const ctx = c.get("ctx");
     const body = c.req.valid("json");
     const email = body.email.trim().toLowerCase();
+    const perAddress = ctx.limiter.take(`magic-link|address|${email}`, PER_ADDRESS);
+    if (!perAddress.ok) {
+      // Signed out, the answer never reveals whether the address is registered.
+      if (!body.profile_id) return c.json({ status: "sent_if_registered" }, 202);
+      return tooMany(c, perAddress.retryAfterSec);
+    }
 
     let businessId: string;
     if (body.profile_id) {
@@ -235,6 +264,7 @@ const router = new Hono<AppEnv>()
       if (prefs.length) ctx.db.prepare(`UPDATE businesses SET ${prefs.join(", ")} WHERE id = ?`).run(...vals, businessId);
     } else {
       // Sign-in again later: only for an email that was already confirmed. Same answer either way.
+      // An address is on one profile at most (verify never moves it), so sign-in can't be redirected.
       const found = ctx.db.prepare("SELECT id FROM businesses WHERE email = ? AND email_confirmed_at IS NOT NULL").get(email) as
         | { id: string }
         | undefined;
@@ -256,7 +286,9 @@ const router = new Hono<AppEnv>()
     return c.json(
       {
         status: mail.status, // sent | outbox | failed
-        ...(mail.status === "outbox" && ctx.env.NODE_ENV !== "production" ? { dev_link: link } : {}),
+        // Only with CURBSIDE_DEV_LINKS=1 (never on by default, ignored in production): a link in the
+        // response skips the inbox, so whoever holds the session could confirm any address.
+        ...(mail.status === "outbox" && ctx.env.CURBSIDE_DEV_LINKS === "1" && ctx.env.NODE_ENV !== "production" ? { dev_link: link } : {}),
       },
       202,
     );
@@ -275,8 +307,12 @@ const router = new Hono<AppEnv>()
     const ctx = c.get("ctx");
     const wantsHtml = (c.req.header("accept") ?? "").includes("text/html");
     const web = ctx.env.PUBLIC_WEB_URL.replace(/\/$/, "");
-    const fail = () =>
-      wantsHtml ? c.redirect(`${web}/#/?link=expired`, 302) : c.json({ error: "link_invalid_or_used" }, 400);
+    const fail = (why: "expired" | "in_use" = "expired") =>
+      wantsHtml
+        ? c.redirect(`${web}/#/?link=${why}`, 302)
+        : why === "in_use"
+          ? c.json({ error: "email_in_use" }, 409)
+          : c.json({ error: "link_invalid_or_used" }, 400);
 
     const p = verify(ctx.env, c.req.valid("query").token, "m");
     if (!p?.jti) return fail();
@@ -287,14 +323,17 @@ const router = new Hono<AppEnv>()
         .get(p.jti, now) as { business_id: string; email: string } | undefined;
       if (!link || link.business_id !== p.pid) return null;
       ctx.db.prepare("UPDATE magic_links SET used_at = ? WHERE id = ?").run(now, p.jti);
-      // An email belongs to one profile: a newer onboarding by the same owner takes it over.
-      ctx.db.prepare("UPDATE businesses SET email = NULL, email_confirmed_at = NULL WHERE email = ? AND id <> ?").run(link.email, link.business_id);
+      // An address belongs to one profile and is never moved off it here: clicking a link someone
+      // else requested must not take the address (and its sign-in) away from the profile that has it.
+      const taken = ctx.db.prepare("SELECT 1 FROM businesses WHERE email = ? AND id <> ?").get(link.email, link.business_id);
+      if (taken) return "in_use" as const;
       ctx.db
         .prepare("UPDATE businesses SET email = ?, email_confirmed_at = COALESCE(email_confirmed_at, ?), updated_at = ? WHERE id = ?")
         .run(link.email, now, now, link.business_id);
       return link;
     })();
     if (!used) return fail();
+    if (used === "in_use") return fail("in_use");
 
     const token = setSession(c, used.business_id);
     // `confirmed=1` tells the web app this is the first arrival: fly to the business, then the first alert.

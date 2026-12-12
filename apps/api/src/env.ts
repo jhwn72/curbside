@@ -42,6 +42,18 @@ export const EnvSchema = z.object({
   /** Server-side refusal fallback for Claude Sonnet 5.5 calls. Set to 0 to turn off. */
   CLAUDE_FALLBACKS: z.enum(["0", "1"]).default("1"),
 
+  /**
+   * Development only, and only when set to 1: the magic-link answer carries `dev_link` when the
+   * email stayed in the outbox. Never on by default; ignored in production.
+   */
+  CURBSIDE_DEV_LINKS: z.enum(["0", "1"]).default("0"),
+  /**
+   * Most live paid provider calls (Claude, Tavily) per UTC day, across the whole server (background
+   * jobs included). Past it, owner-facing paid endpoints answer 429. 0 = no ceiling (development
+   * default); production uses 300 when unset.
+   */
+  CURBSIDE_DAILY_PAID_CALLS: z.coerce.number().int().min(0).optional(),
+
   /** nominatim (default, no key) or geocodio (needs GEOCODIO_API_KEY). */
   GEOCODER: z.enum(["nominatim", "geocodio"]).default("nominatim"),
   GEOCODIO_API_KEY: optionalString,
@@ -52,15 +64,31 @@ export const EnvSchema = z.object({
 
 export type Env = z.infer<typeof EnvSchema>;
 
+/** Daily paid-call ceiling in production when CURBSIDE_DAILY_PAID_CALLS is unset. */
+export const DEFAULT_DAILY_PAID_CALLS_PRODUCTION = 300;
+
 export function loadEnv(source: Record<string, string | undefined> = process.env): Env {
   // A blank line like `DATABASE_PATH=` in .env means "use the default".
-  const cleaned = Object.fromEntries(Object.entries(source).filter(([, v]) => v !== undefined && v.trim() !== ""));
+  const cleaned: Record<string, string> = Object.fromEntries(
+    Object.entries(source).filter((e): e is [string, string] => e[1] !== undefined && e[1].trim() !== ""),
+  );
+  // Fail closed: on Vercel (VERCEL=1, set by the platform) NODE_ENV is production whatever else says.
+  if (cleaned.VERCEL) cleaned.NODE_ENV = "production";
   const parsed = EnvSchema.safeParse(cleaned);
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");
     throw new Error(`Invalid environment: ${issues}`);
   }
-  return parsed.data;
+  const env = parsed.data;
+  if (env.NODE_ENV === "production") {
+    // Sessions must survive restarts and match across instances: no random per-process secret.
+    if (!env.SESSION_SECRET || env.SESSION_SECRET.length < 32) {
+      throw new Error("Invalid environment: SESSION_SECRET must be set (32+ characters) in production");
+    }
+    env.CURBSIDE_DEV_LINKS = "0";
+    env.CURBSIDE_DAILY_PAID_CALLS ??= DEFAULT_DAILY_PAID_CALLS_PRODUCTION;
+  }
+  return env;
 }
 
 /** Names of provider keys that are missing, for the health route and startup log. Never the values. */

@@ -15,7 +15,7 @@ Runs on http://localhost:5173 and proxies `/v1` and `/dev` to the API at `http:/
 ## The core flow
 
 1. `#/` onboarding: the ramble streams into the profile card (`POST /v1/onboard/extract`). Then, on the card: the one follow-up question (`/v1/onboard/followup`), "Is this you?" lookup suggestions with their source links when `lookup_available` (`/v1/onboard/lookup`, `/v1/onboard/confirm-suggestion`), field corrections (`PATCH /v1/profile`), and the email + alert frequency step (`POST /v1/auth/magic-link`).
-2. Without an email provider the link stays in the outbox. In dev builds only, the email step shows "open your confirmation link" with the `dev_link` the API returns outside production.
+2. Without an email provider the link stays in the outbox. In dev builds only, the email step shows "open your confirmation link" with the `dev_link` the API returns when `CURBSIDE_DEV_LINKS=1` is set in apps/api/.env (never by default, never in production).
 3. The link (`/v1/auth/verify`) redirects to `#/map?confirmed=1`: the app restores the profile from the session (`GET /v1/profile`), flies to the owner's block (about 2 s; a jump with reduced motion) and opens the inbox preview, which calls `POST /v1/alerts/send-first` and shows the returned HTML in a sandboxed frame. While that route isn't on the server (404) it says "First alert coming soon" and lists the real near-me matches. No email is ever made up.
 
 ## API contract this app expects

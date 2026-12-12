@@ -13,9 +13,14 @@ export function tempDir(): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), "curbside-test-"));
 }
 
+/** A test-only HMAC key long enough for production mode. Not a real secret. */
+export const TEST_SECRET = "test-secret-not-real-0123456789abcdef";
+
 export function testContext(envOverrides: Record<string, string> = {}, o: ContextOverrides = {}) {
   const env = loadEnv({
     NODE_ENV: "test",
+    // Production-mode tests need a secret (src/env.ts refuses to start without one).
+    SESSION_SECRET: TEST_SECRET,
     DATABASE_PATH: ":memory:",
     FIXTURES_DIR: tempDir(),
     ...envOverrides,

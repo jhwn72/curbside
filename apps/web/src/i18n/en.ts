@@ -52,6 +52,7 @@ export const en = {
   "toast.saveFailed": "That change didn't save. Please try again.",
   "card.followup.failed": "That answer didn't go through. You can fix fields on the card instead.",
   "onb.linkExpired": "That link has expired or was already used. Enter your email again for a new one.",
+  "onb.emailInUse": "That email is already linked to another Curbside profile, so we left it there. Use a different email for this profile.",
 
   "lookup.title": "Is this you?",
   "lookup.searching": "Looking for your business on public pages…",

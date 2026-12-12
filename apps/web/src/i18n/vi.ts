@@ -195,6 +195,7 @@ export const vi: Messages = {
   "toast.saveFailed": "Thay đổi chưa được lưu. Vui lòng thử lại.",
   "card.followup.failed": "Câu trả lời chưa gửi được. Bạn có thể sửa trực tiếp trên thẻ hồ sơ.",
   "onb.linkExpired": "Đường link đã hết hạn hoặc đã được dùng. Hãy nhập lại email để nhận link mới.",
+  "onb.emailInUse": "Email này đã được liên kết với một hồ sơ Curbside khác nên chúng tôi giữ nguyên. Hãy dùng email khác cho hồ sơ này.",
   "lookup.title": "Đây có phải là cơ sở của bạn?",
   "lookup.searching": "Đang tìm cơ sở của bạn trên các trang công khai…",
   "lookup.hint": "Chúng tôi tìm thấy thông tin này trên các trang công khai. Không có gì được thêm vào hồ sơ nếu bạn chưa xác nhận.",
