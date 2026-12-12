@@ -83,6 +83,14 @@ export function MapView({
       interactive: !decorative,
       fadeDuration: 0,
     });
+    if (!decorative) {
+      // On wide screens the glass panels float over the map's sides: center the map in the open middle.
+      const wide = matchMedia("(min-width: 1024px)");
+      const pad = () => m.setPadding(wide.matches ? { left: 580, right: 460, top: 0, bottom: 0 } : { left: 0, right: 0, top: 0, bottom: 0 });
+      pad();
+      wide.addEventListener("change", pad);
+      m.on("remove", () => wide.removeEventListener("change", pad));
+    }
     m.on("error", (e) => {
       // Tile/style failures: the list view keeps working; tell the user.
       const msg = String((e as { error?: Error }).error?.message ?? "");

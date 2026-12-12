@@ -42,6 +42,9 @@ export function ProfileCard({
   const known = (f: FieldDef) => arrived(f) && !isUnknown(readPath(profile, f.path));
   const unsure = FIELDS.filter((f) => arrived(f) && isUnknown(readPath(profile, f.path)));
   const anyKnown = FIELDS.some(known);
+  // The "Read in Ns" pill only tells the truth after a read this visit, not for a profile restored from the server.
+  const read = useRef(false);
+  if (phase === "streaming") read.current = true;
 
   return (
     <GlassPanel as="section" aria-labelledby={titleId} className="flex flex-col gap-6 p-6 sm:p-8">
@@ -49,7 +52,7 @@ export function ProfileCard({
         <h2 id={titleId} className="text-title-lg leading-tight font-normal text-ink">
           {t("card.title")}
         </h2>
-        {phase !== "empty" && (
+        {(phase === "streaming" || (phase === "final" && read.current)) && (
           <StatusPill
             phases={[t("card.thinking"), t("card.filling")]}
             done={phase === "final"}

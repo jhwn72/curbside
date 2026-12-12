@@ -169,9 +169,9 @@ export function Onboarding({
                 aria-describedby={hintId + (tooShort ? " onb-short" : "")}
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                rows={6}
+                rows={5}
                 lang={speechLang}
-                className="min-h-44 w-full resize-y rounded-t-banner bg-transparent px-5 pt-5 pb-2 text-lede leading-relaxed text-ink placeholder:text-ink-muted focus-visible:outline-none sm:min-h-52"
+                className="min-h-36 w-full resize-y rounded-t-banner bg-transparent px-5 pt-5 pb-2 text-lede leading-relaxed text-ink placeholder:text-ink-muted focus-visible:outline-none sm:min-h-52"
               />
               <div className="flex flex-wrap items-center gap-2 px-3 pt-1 pb-3">
                 {speech.supported && (
@@ -191,7 +191,7 @@ export function Onboarding({
                     <label className="cs-pill relative min-h-12 cursor-pointer pr-4 pl-4">
                       <span className="sr-only">{t("onb.mic.lang")}</span>
                       <GlobeIcon />
-                      <span aria-hidden="true" className="max-w-28 truncate">
+                      <span aria-hidden="true" className="hidden max-w-28 truncate sm:inline">
                         {speechOptions(speechLang).find((o) => o.tag === speechLang)?.label ?? speechLang}
                       </span>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
@@ -219,7 +219,7 @@ export function Onboarding({
                   busyLabel={t("onb.submitting")}
                   doneLabel={t("onb.done")}
                   disabled={status === "busy" || (empty && status !== "done")}
-                  className="ml-auto !min-h-12 !min-w-0 px-6"
+                  className="w-full !min-h-12 !min-w-0 px-6 sm:ml-auto sm:w-auto"
                 />
               </div>
             </div>

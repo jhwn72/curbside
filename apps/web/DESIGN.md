@@ -79,7 +79,9 @@ Radii: dialog 38 · card 28 · banner 24 · toast 22 · sheet 18 · field 16 · 
 | Header figures roll in digit by digit; each filters the map | Liquid Glass `GlassCounter`; designbookmark **Odometer / Stat card** |
 | Filter bar: a row of glass pills (native selects inside for keyboard and phones), "Similar to you" as Liquid Glass `Switch` in teal | Clear Day chips; Liquid Glass "Flip" |
 | Map / List: Liquid Glass `GlassTabs` lens over the map | Liquid Glass "Travel"; designbookmark **Segmented control** |
-| Zoom: Liquid Glass `GlassButtonGroup` (map controls) | Liquid Glass "Share" |
+| Zoom: Liquid Glass `GlassButtonGroup` (map controls), at the map's lower edge beside the side panel on wide screens | Liquid Glass "Share" |
+| Wide screens: the map is centered in the open middle between the panels (map padding), so fly-to and popups never land under glass | Clear Day glass over real page |
+| Phones: everything stacks (figures, filters, Map/List, map, side panel); the filter pills fold into one banner with the shown count | BPage banner accordion ("collapsed shows counts") |
 | Heat: amber ramp only. Pins: recent amber, older gray, navy edge; clusters navy; city-precision hollow with a dashed outline | brief 3.2, Clear Day palette |
 | Owner pin: teal "You" pill with one halo pulse on arrival, then a soft resting ring | Clear Day halo (BWarning 350 ms) recolored to teal |
 | Fly-to: ~2 s to the block and nearest pins | brief 7 |
