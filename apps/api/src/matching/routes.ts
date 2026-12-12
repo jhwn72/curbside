@@ -1,0 +1,100 @@
+// Matching routes (brief 3.2, 5.1, 6.3):
+//   GET   /v1/feed/near-me                  top 5 lawsuit matches for the session's business, any score
+//   GET   /v1/stats                         header numbers, each with the map filter that shows them
+//   GET   /v1/checklist                     ranked, sourced checklist
+//   PATCH /v1/checklist {item_key, checked} "I checked this"
+//   POST  /v1/admin/refresh?job=matching    rerun the matching job (admin token)
+// start(): reruns matching whenever lawsuits, rule changes or profiles change (polled each minute).
+import { Hono } from "hono";
+import { NEAR_YOU_COUNT, NOT_LEGAL_ADVICE } from "@curbside/shared";
+import type { DB } from "../db/index.js";
+import { requireAdmin, sendJson, validate } from "../lib/http.js";
+import { defineModule, type AppContext, type AppEnv } from "../modules.js";
+import { buildChecklist, issueFromKey, setChecked } from "./checklist.js";
+import { fillApplicability, getMatchesFor, matchBusiness, matchesStale, runMatching } from "./job.js";
+import { loadBusiness } from "./records.js";
+import { ChecklistPatch, ChecklistPatchResponse, ChecklistResponse, NearMeResponse, StatsResponse } from "./schemas.js";
+import { sessionBusinessId } from "./session.js";
+import { headerStats } from "./stats.js";
+import type { Context } from "hono";
+
+function sessionProfile(c: Context<AppEnv>) {
+  const id = sessionBusinessId(c);
+  if (!id) return { error: c.json({ error: "no_business", message: "No business profile for this session." }, 401) };
+  const profile = loadBusiness(c.get("ctx").db, id);
+  if (!profile) return { error: c.json({ error: "business_not_found" }, 404) };
+  return { profile };
+}
+
+const router = new Hono<AppEnv>()
+  .get("/v1/feed/near-me", async (c) => {
+    const s = sessionProfile(c);
+    if (s.error) return s.error;
+    const ctx = c.get("ctx");
+    if (matchesStale(ctx.db, s.profile)) matchBusiness(ctx.db, s.profile.id);
+    const top = getMatchesFor(ctx.db, s.profile.id, { kind: "lawsuit", limit: NEAR_YOU_COUNT });
+    const items = await fillApplicability(ctx, s.profile, top);
+    return sendJson(c, NearMeResponse, { business_id: s.profile.id, items, disclaimer: NOT_LEGAL_ADVICE });
+  })
+  .get("/v1/stats", (c) => {
+    const s = sessionProfile(c);
+    if (s.error) return s.error;
+    return sendJson(c, StatsResponse, headerStats(c.get("ctx").db, s.profile));
+  })
+  .get("/v1/checklist", async (c) => {
+    const s = sessionProfile(c);
+    if (s.error) return s.error;
+    const list = await buildChecklist(c.get("ctx"), s.profile);
+    return sendJson(c, ChecklistResponse, { ...list, disclaimer: NOT_LEGAL_ADVICE });
+  })
+  .patch("/v1/checklist", validate("json", ChecklistPatch), (c) => {
+    const s = sessionProfile(c);
+    if (s.error) return s.error;
+    const body = c.req.valid("json");
+    if (!issueFromKey(body.item_key)) return c.json({ error: "unknown_item", item_key: body.item_key }, 400);
+    return sendJson(c, ChecklistPatchResponse, setChecked(c.get("ctx").db, s.profile.id, body.item_key, body.checked));
+  })
+  .post("/v1/admin/refresh", requireAdmin, async (c, next) => {
+    if (c.req.query("job") !== "matching") return next();
+    return c.json(runMatching(c.get("ctx").db));
+  });
+
+/** Cheap fingerprint of everything matching reads; a change means "run again". */
+export function inputsWatermark(db: DB): string {
+  const r = db
+    .prepare(
+      `SELECT
+         (SELECT COUNT(*) || ':' || IFNULL(MAX(last_seen), '') FROM lawsuits) AS l,
+         (SELECT COUNT(*) || ':' || IFNULL(MAX(link_status || checked_at), '') FROM lawsuit_sources) AS s,
+         (SELECT COUNT(*) || ':' || IFNULL(MAX(last_seen), '') FROM rule_changes) AS r,
+         (SELECT COUNT(*) || ':' || IFNULL(MAX(updated_at), '') FROM businesses) AS b`,
+    )
+    .get() as Record<string, string>;
+  return `${r.l}|${r.s}|${r.r}|${r.b}`;
+}
+
+const POLL_MS = 60_000;
+
+export default defineModule({
+  name: "matching",
+  router,
+  start(ctx: AppContext) {
+    if (process.env.MATCHING_SCHEDULE === "0") return;
+    let last = "";
+    const tick = () => {
+      try {
+        const mark = inputsWatermark(ctx.db);
+        if (mark === last) return;
+        const report = runMatching(ctx.db);
+        last = mark;
+        if (report.changed || report.removed) {
+          console.log(`[matching] ${report.businesses} businesses: ${report.changed} changed, ${report.removed} removed`);
+        }
+      } catch (e) {
+        console.error(`[matching] run failed: ${e instanceof Error ? e.message : e}`);
+      }
+    };
+    tick();
+    setInterval(tick, POLL_MS).unref();
+  },
+});
