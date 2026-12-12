@@ -1,0 +1,511 @@
+{
+  "provider": "claude",
+  "operation": "structured:record_business_profile",
+  "recorded_at": "2026-12-12T19:38:12.946Z",
+  "request": {
+    "params": {
+      "model": "claude-sonnet-5-5",
+      "max_tokens": 6000,
+      "system": "You turn a small-business owner's description of their business into a structured profile for Curbside, which helps Orange County, California businesses become accessible.\n\nThe owner may write in any language and may ramble. Rules:\n- Record only what the owner actually said. Anything not said is null. Never guess, infer from the business type, or fill in typical values. A restaurant that didn't mention a restroom has customer_restroom null.\n- Plain negatives count as facts: \"no parking lot, customers park on the street\" is customer_parking {\"has_lot\": false}. \"We don't have a website\" is online.has_website false with website_url null.\n- address is a street address with a number. A street name alone (\"on Bolsa Ave\") is not an address: leave address null, you may still set city.\n- website_url only if the owner said the address. Copy it as written.\n- For every field you fill, add one evidence entry: the field path, the exact words from the owner's text copied verbatim (keep their language and spelling), and your confidence 0..1. Use object paths for grouped facts (\"facility.customer_parking\") or leaf paths (\"facility.customer_parking.spaces\").\n- owner_language is the language the owner wrote in, not the language of the business's customers.\n- followup_question: if any of these are null, write ONE short, warm line in owner_language asking only for the missing ones: street address, whether customers have parking (and a lot), whether customers can use a restroom, website. Otherwise null. Example: \"Two quick things: what's the street address, and can customers use a restroom there?\"\n- Write the fields in the schema order.\n\nAnswer only by calling the `record_business_profile` tool exactly once. Do not reply with plain text.",
+      "tools": [
+        {
+          "name": "record_business_profile",
+          "description": "Record the business profile described by the owner. Unmentioned fields are null.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "owner_language": {
+                "type": "string",
+                "minLength": 2,
+                "description": "Language the owner wrote in, as a BCP-47 tag: primary subtag only (vi, es, en, ko), except zh-Hans or zh-Hant for Chinese."
+              },
+              "name": {
+                "description": "Business name exactly as the owner said it, or null.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "business_type": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "restaurant",
+                      "cafe_bakery",
+                      "bar",
+                      "retail",
+                      "grocery_market",
+                      "salon_nail_spa",
+                      "medical_dental",
+                      "auto_service",
+                      "hotel_motel",
+                      "gym_studio",
+                      "professional_office",
+                      "gas_station",
+                      "other"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Closest business type, or null if the owner didn't say what the business does."
+              },
+              "business_type_detail": {
+                "description": "Short description in the owner's words, e.g. \"pho restaurant\", or null.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "address": {
+                "description": "Street address (number and street) only if the owner said it, else null. Never just a street name.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "city": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "zip": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "years_open": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "employees": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "owns_building": {
+                "description": "true if they own the building, false if they rent or lease, null if not said.",
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "facility": {
+                "type": "object",
+                "properties": {
+                  "customer_parking": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "has_lot": {
+                            "type": "boolean"
+                          },
+                          "spaces": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "shared_lot": {
+                            "type": [
+                              "boolean",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "has_lot",
+                          "spaces",
+                          "shared_lot"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "null if parking wasn't mentioned. has_lot false if they said customers have no lot (street parking only)."
+                  },
+                  "entrance": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "steps": {
+                            "type": [
+                              "boolean",
+                              "null"
+                            ]
+                          },
+                          "ramp": {
+                            "type": [
+                              "boolean",
+                              "null"
+                            ]
+                          },
+                          "door_type": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "notes": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "steps",
+                          "ramp",
+                          "door_type",
+                          "notes"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "customer_restroom": {
+                    "description": "Whether customers can use a restroom there.",
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "seating": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "indoor_seats": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "outdoor_seating": {
+                            "type": [
+                              "boolean",
+                              "null"
+                            ]
+                          },
+                          "counter_service": {
+                            "type": [
+                              "boolean",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "indoor_seats",
+                          "outdoor_seating",
+                          "counter_service"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "sales_counter": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "fitting_rooms": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "pool_or_spa": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "lodging_rooms": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "customer_parking",
+                  "entrance",
+                  "customer_restroom",
+                  "seating",
+                  "sales_counter",
+                  "fitting_rooms",
+                  "pool_or_spa",
+                  "lodging_rooms"
+                ]
+              },
+              "online": {
+                "type": "object",
+                "properties": {
+                  "website_url": {
+                    "description": "Website address only if the owner said it, else null. Never make one up.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "has_website": {
+                    "description": "false if the owner said they have no website, true if they said they have one, else null.",
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "online_ordering": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "booking": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "website_url",
+                  "has_website",
+                  "online_ordering",
+                  "booking"
+                ]
+              },
+              "languages": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Languages spoken with customers, as BCP-47 tags. Empty if not said."
+              },
+              "casp_inspected": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "followup_question": {
+                "description": "One short, friendly line in owner_language asking only for the missing items among: street address, customer parking, customer restroom, website. null if none are missing.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "description": "Field path, e.g. \"facility.customer_parking\" or \"online.website_url\"."
+                    },
+                    "quote": {
+                      "type": "string",
+                      "description": "The exact words from the owner's text this field came from, copied verbatim."
+                    },
+                    "confidence": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "quote",
+                    "confidence"
+                  ]
+                },
+                "description": "One entry per non-null field."
+              }
+            },
+            "required": [
+              "owner_language",
+              "name",
+              "business_type",
+              "business_type_detail",
+              "address",
+              "city",
+              "zip",
+              "years_open",
+              "employees",
+              "owns_building",
+              "facility",
+              "online",
+              "languages",
+              "casp_inspected",
+              "followup_question",
+              "evidence"
+            ]
+          },
+          "eager_input_streaming": true
+        }
+      ],
+      "tool_choice": {
+        "type": "auto"
+      },
+      "messages": [
+        {
+          "role": "user",
+          "content": "\nThe owner's description:\n<owner_text>\nChào anh chị, tôi là chủ tiệm Phở Sài Gòn Xưa ở Westminster, trên đường Bolsa. Tiệm mở được 12 năm rồi, có khoảng 30 chỗ ngồi. Khách đậu xe ở bãi chung của khu chợ phía trước. Cửa ra vào là cửa kính, không có bậc thềm. Nhà vệ sinh thì khách dùng được. Nhân viên nói tiếng Việt và tiếng Anh với khách. Tôi thuê mặt bằng, không phải chủ nhà.\n</owner_text>"
+        }
+      ],
+      "betas": [
+        "server-side-fallback-2026-07-01"
+      ],
+      "fallbacks": "default"
+    }
+  },
+  "response": {
+    "owner_language": "vi",
+    "name": "Phở Sài Gòn Xưa",
+    "business_type": "restaurant",
+    "business_type_detail": "tiệm phở",
+    "address": null,
+    "city": "Westminster",
+    "zip": null,
+    "years_open": 12,
+    "employees": null,
+    "owns_building": false,
+    "facility": {
+      "customer_parking": {
+        "has_lot": true,
+        "spaces": null,
+        "shared_lot": true
+      },
+      "entrance": {
+        "steps": false,
+        "ramp": null,
+        "door_type": "cửa kính",
+        "notes": null
+      },
+      "customer_restroom": true,
+      "seating": {
+        "indoor_seats": 30,
+        "outdoor_seating": null,
+        "counter_service": null
+      },
+      "sales_counter": null,
+      "fitting_rooms": null,
+      "pool_or_spa": null,
+      "lodging_rooms": null
+    },
+    "online": {
+      "website_url": null,
+      "has_website": null,
+      "online_ordering": null,
+      "booking": null
+    },
+    "languages": [
+      "vi",
+      "en"
+    ],
+    "casp_inspected": null,
+    "followup_question": "Cảm ơn anh/chị! Cho tôi xin thêm số nhà và tên đường của tiệm, và tiệm có website không ạ?",
+    "evidence": [
+      {
+        "path": "name",
+        "quote": "Phở Sài Gòn Xưa",
+        "confidence": 0.98
+      },
+      {
+        "path": "business_type",
+        "quote": "chủ tiệm Phở Sài Gòn Xưa",
+        "confidence": 0.9
+      },
+      {
+        "path": "business_type_detail",
+        "quote": "Phở Sài Gòn Xưa",
+        "confidence": 0.7
+      },
+      {
+        "path": "city",
+        "quote": "ở Westminster",
+        "confidence": 0.97
+      },
+      {
+        "path": "years_open",
+        "quote": "Tiệm mở được 12 năm rồi",
+        "confidence": 0.97
+      },
+      {
+        "path": "owns_building",
+        "quote": "Tôi thuê mặt bằng, không phải chủ nhà",
+        "confidence": 0.97
+      },
+      {
+        "path": "facility.customer_parking",
+        "quote": "Khách đậu xe ở bãi chung của khu chợ phía trước",
+        "confidence": 0.9
+      },
+      {
+        "path": "facility.entrance",
+        "quote": "Cửa ra vào là cửa kính, không có bậc thềm",
+        "confidence": 0.95
+      },
+      {
+        "path": "facility.customer_restroom",
+        "quote": "Nhà vệ sinh thì khách dùng được",
+        "confidence": 0.97
+      },
+      {
+        "path": "facility.seating.indoor_seats",
+        "quote": "có khoảng 30 chỗ ngồi",
+        "confidence": 0.85
+      },
+      {
+        "path": "languages",
+        "quote": "Nhân viên nói tiếng Việt và tiếng Anh với khách",
+        "confidence": 0.97
+      }
+    ]
+  }
+}

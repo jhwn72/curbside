@@ -13,6 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { DB } from "../db/index.js";
 
+import { overDailyCeiling, PAID_PROVIDERS, SpendCeilingError } from "./limits.js";
 export type FixtureMode = "0" | "1" | "record";
 
 export type ProviderSettings = {
@@ -20,6 +21,8 @@ export type ProviderSettings = {
   fixturesDir: string;
   /** Default cache TTL in hours; 0 disables the cache. */
   cacheTtlHours: number;
+  /** Live paid calls allowed per UTC day (src/lib/limits.ts). Unset or 0 = no ceiling. */
+  dailyPaidCalls?: number;
 };
 
 export type UsageInfo = {
@@ -114,6 +117,11 @@ export class ProviderRuntime {
         this.log(c, key, "cache", started, { model: c.model });
         return { value: hit, source: "cache", key };
       }
+    }
+
+    // Last line of defense for spend: refuse a live paid call past the daily ceiling.
+    if ((PAID_PROVIDERS as readonly string[]).includes(c.provider) && overDailyCeiling(this.db, this.settings.dailyPaidCalls)) {
+      throw new SpendCeilingError();
     }
 
     let result: { value: T; usage?: UsageInfo };

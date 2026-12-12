@@ -1,7 +1,7 @@
 // Source adapters. Each turns one provider into Candidates (for extraction) or ContextStats (CCDA).
 // Query lists come from the live checks in SOURCES.md.
 import { createHash } from "node:crypto";
-import { BudgetExhausted, CourtListenerClient, docketFacts } from "./courtlistener.js";
+import { BudgetExhausted, CourtListenerClient, docketDoc, docketFacts } from "./courtlistener.js";
 import { CACD_SOUTHERN_PREFIX, OC_CITIES } from "./oc.js";
 import type { SearchHit, WebSearch } from "./providers.js";
 import type { Candidate, ContextStat, SourceCursor, SourceDoc } from "./schema.js";
@@ -130,50 +130,48 @@ async function runQueries(
 
 // ---------------- CourtListener ----------------
 
+/**
+ * Southern Division ADA dockets since the cursor. Each new docket is parked in `pending` until its
+ * business location is sourced: by the defendant lookup (locate.ts), by a news or tracking record
+ * that names the case number, or (opt-in, RADAR_CL_COMPLAINTS=1) by the complaint text in RECAP.
+ * Search pages are filtered on the server, so one request yields 20 Southern Division dockets.
+ */
 export async function collectCourtListener(
   cl: CourtListenerClient,
   ctx: AdapterCtx,
-  opts: { maxPages?: number } = {},
+  opts: { maxPages?: number; complaints?: boolean } = {},
 ): Promise<AdapterResult> {
-  const counts: Record<string, number> = { dockets_found: 0, southern_division: 0, with_complaint: 0, pending_no_city_source: 0 };
+  const counts: Record<string, number> = { search_pages: 0, dockets_found: 0, southern_division: 0, new_dockets: 0, with_complaint: 0 };
   const candidates: Candidate[] = [];
   const pending: NonNullable<SourceCursor["pending"]> = { ...(ctx.cursor.pending ?? {}) };
   let newest: string | undefined;
   let stopped: string | undefined;
-  // Resume from the newest filed date we already processed (minus a 7-day overlap for late RECAP uploads).
-  const from = ctx.cursor.last_seen && ctx.cursor.last_seen > ctx.from ? shiftDays(ctx.cursor.last_seen, -7) : ctx.from;
+  // Resume from the newest filed date already processed (minus a 7-day overlap for late indexing),
+  // but only once a sweep has covered the whole window back to ctx.from. Otherwise (first backfill,
+  // a sweep that stopped early, or a wider window than before) read everything from ctx.from.
+  const covered = Boolean(ctx.cursor.swept_from && ctx.cursor.swept_from <= ctx.from && ctx.cursor.last_seen && ctx.cursor.last_seen > ctx.from);
+  const from = covered ? shiftDays(ctx.cursor.last_seen!, -7) : ctx.from;
   let next: string | undefined;
   const maxPages = opts.maxPages ?? 50;
   try {
+    const u = await cl.usage().catch(() => undefined);
+    if (u?.blocked) throw new BudgetExhausted(`server-side ${u.scope ?? ""}`.trim(), new Date(u.resetAt ?? Date.now() + 3_600_000));
     for (let page = 0; page < maxPages; page++) {
       const res = await cl.searchAdaDockets({ from, to: ctx.to, next });
+      counts.search_pages!++;
       for (const hit of res.hits) {
         counts.dockets_found!++;
         if (!hit.docket_number.startsWith(CACD_SOUTHERN_PREFIX)) continue;
         counts.southern_division!++;
         const key = `cl:${hit.docket_id}`;
-        // Already handled (record made, or parked as pending). Pending dockets are not re-fetched here, to
-        // save the 125/day budget; they become records when news names the case (see run.ts).
         if (ctx.cursor.seen_keys.includes(key)) continue;
+        counts.new_dockets!++;
         if (hit.date_filed && (!newest || hit.date_filed > newest)) newest = hit.date_filed;
         const facts = docketFacts(hit);
-        const docketDoc: SourceDoc = {
-          url: hit.url,
-          title: `${hit.case_name}, ${hit.docket_number} (C.D. Cal.)`,
-          publisher: "CourtListener",
-          published_at: hit.date_filed,
-          text: [
-            `Case: ${hit.case_name}`, `Docket number: ${hit.docket_number}`, `Court: U.S. District Court, Central District of California`,
-            hit.date_filed && `Date filed: ${hit.date_filed}`, hit.suit_nature && `Nature of suit: ${hit.suit_nature}`,
-            hit.cause && `Cause: ${hit.cause}`, hit.parties.length && `Parties: ${hit.parties.join("; ")}`,
-            hit.attorneys.length && `Attorneys: ${hit.attorneys.join("; ")}`, hit.firms.length && `Firms: ${hit.firms.join("; ")}`,
-          ].filter(Boolean).join("\n"),
-        };
-        const complaint = await cl.complaintText(hit.docket_id);
+        const complaint = opts.complaints ? await cl.complaintText(hit.docket_id) : null;
+        ctx.cursor.seen_keys.push(key);
         if (!complaint) {
-          counts.pending_no_city_source!++;
-          ctx.cursor.seen_keys.push(key);
-          pending[key] ??= { reason: "no complaint text in RECAP; city not sourced yet", first_seen: new Date().toISOString(), docket: facts, docket_url: hit.url };
+          pending[key] ??= { reason: "city not sourced yet", first_seen: new Date().toISOString(), docket: facts, docket_url: hit.url };
           continue;
         }
         counts.with_complaint!++;
@@ -184,7 +182,7 @@ export async function collectCourtListener(
           docket: facts,
           pretriaged: true,
           docs: [
-            docketDoc,
+            docketDoc(facts, hit.url),
             {
               url: complaint.url || hit.url,
               title: `Complaint, ${hit.case_name}, ${hit.docket_number}`,
@@ -202,7 +200,11 @@ export async function collectCourtListener(
     if (e instanceof BudgetExhausted) stopped = e.message;
     else throw e;
   }
-  return { candidates, counts, newest, stopped, pending };
+  // Results are newest first: a sweep that stopped early has not reached older dockets, so the
+  // cursor must not move past them. The next run re-reads the first pages from cache (6 h) or
+  // live, skips what it has seen, and continues.
+  if (!stopped && !covered) ctx.cursor.swept_from = ctx.from;
+  return { candidates, counts, newest: stopped ? undefined : newest, stopped, pending };
 }
 
 function shiftDays(iso: string, days: number): string {

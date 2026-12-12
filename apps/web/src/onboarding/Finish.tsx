@@ -1,0 +1,183 @@
+// The last steps of onboarding (brief 3.1): the "Is this you?" business lookup and the
+// email + alert frequency step that sends the magic link.
+// Logic lives in ./useFinish.ts; this file is markup only.
+import { useId, useState } from "react";
+import { useI18n } from "@/i18n";
+import type { MessageKey } from "@/i18n/en";
+import { Button, Field, Input, LoadingButton, Notice, Switch } from "@/components/ui";
+import type { PartialProfile } from "./extract";
+import { devLinkHere, useLookup, useMagicLink, type Suggestion } from "./useFinish";
+
+export type { Suggestion };
+
+// ---------- "Is this you?" ----------
+
+/** Runs POST /v1/onboard/lookup once, then shows each suggestion with its sources for the owner to confirm. */
+export function Lookup({ profileId, onProfile }: { profileId: string; onProfile: (p: PartialProfile) => void }) {
+  const { t } = useI18n();
+  const titleId = useId();
+  const { state, decide } = useLookup(profileId, onProfile);
+
+  if (state === "loading") {
+    return (
+      <p className="cs-thinking text-body font-medium" role="status">
+        {t("lookup.searching")}
+      </p>
+    );
+  }
+  if (state === "failed") return <Notice>{t("lookup.failed")}</Notice>;
+  if (state.status === "not_needed") return null;
+  if (!state.suggestions.length) return <Notice>{t("lookup.none")}</Notice>;
+
+  return (
+    <section aria-labelledby={titleId} className="cs-rise flex flex-col gap-3 rounded-banner border border-hairline bg-card p-5">
+      <h3 id={titleId} className="text-[20px] font-semibold text-ink">
+        {t("lookup.title")}
+      </h3>
+      <p className="text-[15px] leading-snug text-ink-soft">
+        {t(state.status === "several_matches" ? "lookup.several" : "lookup.hint")}
+      </p>
+      <ul className="flex flex-col gap-3">
+        {state.suggestions.map((s) => (
+          <SuggestionRow key={s.id} s={s} onDecide={(accept) => decide(s, accept)} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function SuggestionRow({ s, onDecide }: { s: Suggestion; onDecide: (accept: boolean) => Promise<boolean> }) {
+  const { t } = useI18n();
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const label = t(s.field === "address" ? "f.address" : "f.website");
+  const go = async (accept: boolean) => {
+    setBusy(true);
+    setFailed(!(await onDecide(accept)));
+    setBusy(false);
+  };
+  return (
+    <li className="flex flex-col gap-2 border-t border-hairline pt-3 first:border-t-0 first:pt-0">
+      <p className="text-[15px] font-medium text-ink-muted">{label}</p>
+      <p className="text-body break-words text-ink">{s.value}</p>
+      {s.candidate && <p className="text-[15px] text-ink-soft">{t("lookup.candidate", { name: s.candidate })}</p>}
+      <p className="text-[15px] text-ink-soft">
+        {t("lookup.sources")}{" "}
+        {s.sources.map((src, i) => (
+          <span key={src.url}>
+            {i > 0 && ", "}
+            <a href={src.url} target="_blank" rel="noreferrer" className="underline">
+              {src.publisher || src.title}
+            </a>
+          </span>
+        ))}
+      </p>
+      <div aria-live="polite">
+        {s.status === "pending" ? (
+          <div className="flex flex-wrap gap-3">
+            <Button className="min-h-11 px-5" disabled={busy} onClick={() => go(true)}>
+              {t("lookup.yes")}
+            </Button>
+            <Button variant="secondary" className="min-h-11 px-5" disabled={busy} onClick={() => go(false)}>
+              {t("lookup.no")}
+            </Button>
+          </div>
+        ) : (
+          <p className={s.status === "confirmed" ? "font-medium text-you-text" : "text-ink-muted"}>
+            {t(s.status === "confirmed" ? "lookup.confirmed" : "lookup.rejected")}
+          </p>
+        )}
+        {failed && <p className="text-ink-soft">{t("toast.saveFailed")}</p>}
+      </div>
+    </li>
+  );
+}
+
+// ---------- Email + alert frequency ----------
+
+/** Why the owner is back here from a magic link: it expired or was used, or its address is on another profile. */
+export type LinkIssue = "expired" | "in_use";
+
+export function EmailStep({ profileId, linkIssue }: { profileId?: string; linkIssue?: LinkIssue }) {
+  const { t } = useI18n();
+  const titleId = useId();
+  const hintId = useId();
+  const [email, setEmail] = useState("");
+  const [instant, setInstant] = useState(true);
+  const [weekly, setWeekly] = useState(true);
+  const { state, sentTo, request } = useMagicLink(profileId);
+  const submit = () => request(email, { instant, weekly });
+
+  const answer = typeof state === "object" ? state : null;
+  const message: MessageKey | null =
+    state === "invalid" ? "email.invalid"
+    : state === "error" || answer?.status === "failed" ? "email.failed"
+    : answer?.status === "outbox" && !(import.meta.env.DEV && answer.dev_link) ? "email.outbox"
+    : null;
+
+  return (
+    <section aria-labelledby={titleId} className="cs-rise flex flex-col gap-4 rounded-banner border border-hairline bg-card p-5">
+      <h3 id={titleId} className="text-[20px] font-semibold text-ink">
+        {t("email.title")}
+      </h3>
+      {linkIssue && <Notice>{t(linkIssue === "in_use" ? "onb.emailInUse" : "onb.linkExpired")}</Notice>}
+      <p id={hintId} className="text-[15px] leading-snug text-ink-soft">
+        {profileId ? t("email.hint") : t("email.needsProfile")}
+      </p>
+      {profileId && (
+        <form
+          className="flex flex-col gap-4"
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit();
+          }}
+        >
+          <Field label={t("email.label")}>
+            {({ id }) => (
+              <Input
+                id={id}
+                type="email"
+                autoComplete="email"
+                inputMode="email"
+                value={email}
+                aria-invalid={state === "invalid" || undefined}
+                aria-describedby={hintId}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            )}
+          </Field>
+          <Switch label={t("email.instant")} hint={t("email.instantHint")} checked={instant} onChange={setInstant} />
+          <Switch label={t("email.weekly")} hint={t("email.weeklyHint")} checked={weekly} onChange={setWeekly} />
+          <LoadingButton
+            type="submit"
+            state={state === "busy" ? "busy" : answer?.status === "sent" ? "done" : "idle"}
+            idleLabel={t("email.submit")}
+            busyLabel={t("email.sending")}
+            doneLabel={t("email.sentLabel")}
+            disabled={state === "busy"}
+            className="self-start"
+          />
+        </form>
+      )}
+      <div aria-live="polite" className="flex flex-col gap-3">
+        {message && <p className="text-body text-ink">{t(message)}</p>}
+        {answer?.status === "sent" && <p className="text-body text-ink">{t("email.sent", { email: sentTo })}</p>}
+        {/* Dev builds only: without an email provider the link stays in the outbox; the API returns it in development. */}
+        {import.meta.env.DEV && answer?.status === "outbox" && answer.dev_link && (
+          <div className="flex flex-col gap-2 rounded-field border border-dashed border-line p-4">
+            <p className="font-semibold text-ink">{t("email.dev.title")}</p>
+            <p className="text-[15px] leading-snug text-ink-soft">{t("email.dev.hint")}</p>
+            <a
+              href={devLinkHere(answer.dev_link)}
+              className="cs-gel inline-flex min-h-11 items-center self-start rounded-full bg-ink px-5 font-medium text-card no-underline"
+            >
+              {t("email.dev.open")}
+            </a>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+

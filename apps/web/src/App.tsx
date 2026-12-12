@@ -2,20 +2,50 @@ import { useEffect, useState } from "react";
 import { BRAND } from "@curbside/shared";
 import { LOCALES, useI18n, type Locale } from "@/i18n";
 import { ToastProvider } from "@/components/ui";
+import { getJson } from "@/lib/api";
 import { Onboarding } from "@/onboarding/Onboarding";
 import type { PartialProfile } from "@/onboarding/extract";
 import { Dashboard } from "@/dashboard/Dashboard";
 
 type Route = "profile" | "map";
-const routeFromHash = (): Route => (location.hash === "#/map" ? "map" : "profile");
+/** "#/map", "#/map?confirmed=1" (just opened the magic link), "#/", "#/?link=expired", "#/?link=in_use". */
+const parseHash = () => {
+  const [path, query = ""] = location.hash.replace(/^#/, "").split("?");
+  const q = new URLSearchParams(query);
+  return {
+    route: (path === "/map" ? "map" : "profile") as Route,
+    confirmed: q.get("confirmed") === "1",
+    linkIssue: q.get("link") === "expired" ? ("expired" as const) : q.get("link") === "in_use" ? ("in_use" as const) : undefined,
+  };
+};
+const routeFromHash = (): Route => parseHash().route;
+
+type ProfileResponse = { profile: PartialProfile; email_confirmed: boolean };
 
 export function App() {
   const { t, locale, setLocale } = useI18n();
   const [route, setRoute] = useState<Route>(routeFromHash);
   const [profile, setProfile] = useState<PartialProfile>({});
+  const [{ confirmed, linkIssue }, setFlags] = useState(() => {
+    const { confirmed, linkIssue } = parseHash();
+    return { confirmed, linkIssue };
+  });
+  const [restored, setRestored] = useState(false);
+
+  // A session cookie (from onboarding or the magic link) brings the owner's saved profile back.
+  useEffect(() => {
+    getJson<ProfileResponse>("/v1/profile").then((res) => {
+      if (res.state === "ok" && res.data.profile?.business_type) setProfile((p) => (p.business_type ? p : res.data.profile));
+      setRestored(true);
+    });
+  }, []);
 
   useEffect(() => {
-    const on = () => setRoute(routeFromHash());
+    const on = () => {
+      const h = parseHash();
+      setRoute(h.route);
+      setFlags({ confirmed: h.confirmed, linkIssue: h.linkIssue });
+    };
     addEventListener("hashchange", on);
     return () => removeEventListener("hashchange", on);
   }, []);
@@ -79,9 +109,18 @@ export function App() {
 
       <main id="main" tabIndex={-1} className="outline-none">
         {route === "profile" ? (
-          <Onboarding profile={profile} setProfile={setProfile} onShowMap={() => go("map")} />
+          <Onboarding profile={profile} setProfile={setProfile} onShowMap={() => go("map")} linkIssue={linkIssue} />
         ) : (
-          <Dashboard profile={profile} />
+          <Dashboard
+            profile={profile}
+            restored={restored}
+            welcome={confirmed}
+            onWelcomed={() => {
+              // Drop ?confirmed=1 so a reload doesn't replay the arrival.
+              history.replaceState(null, "", "#/map");
+              setFlags((f) => ({ ...f, confirmed: false }));
+            }}
+          />
         )}
       </main>
 

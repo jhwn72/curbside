@@ -27,11 +27,14 @@ export type MapHandle = { focus: (r: MapRecord) => void };
 export function MapView({
   records,
   you,
+  ready = true,
   onReady,
   onTilesFailed,
 }: {
   records: MapRecord[];
   you?: [number, number];
+  /** False while records are still loading: the fly-to waits so it can frame the nearest pins. */
+  ready?: boolean;
   onReady?: (h: MapHandle) => void;
   onTilesFailed?: () => void;
 }) {
@@ -223,7 +226,7 @@ export function MapView({
     youMarker.current = new maplibregl.Marker({ element: node, anchor: "bottom" }).setLngLat(you).addTo(m);
 
     const key = you.join(",");
-    if (flownTo.current === key) return;
+    if (flownTo.current === key || !ready) return;
     flownTo.current = key;
     // Land where the block and the nearest pins are visible.
     const nearest = records
@@ -240,7 +243,7 @@ export function MapView({
     } else {
       m.flyTo({ center: you, zoom: 15, duration, essential: false });
     }
-  }, [you?.[0], you?.[1], loaded, records, reduced, t]);
+  }, [you?.[0], you?.[1], loaded, records, ready, reduced, t]);
 
   useEffect(() => {
     onReady?.({

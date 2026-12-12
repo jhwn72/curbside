@@ -57,7 +57,7 @@ export function FiltersPanel({
             </Select>
           )}
         </Field>
-        <Field label={t("filters.radius")} hint={hasLocation ? undefined : t("filters.radiusNeedsAddress")}>
+        <Field label={t("filters.radius")} hint={hasLocation ? (filters.radiusMiles ? t("filters.radiusApprox") : undefined) : t("filters.radiusNeedsAddress")}>
           {({ id, describedBy }) => (
             <Select
               id={id}

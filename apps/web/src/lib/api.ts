@@ -27,6 +27,7 @@ export async function getJson<T>(path: string, init?: RequestInit): Promise<ApiR
   if (res.status === 404) return { state: "not_built" };
   if (await isProxyFailure(res)) return { state: "api_down" };
   if (!res.ok) return { state: "error", status: res.status, message: await safeMessage(res) };
+  if (res.status === 204) return { state: "ok", data: undefined as T };
   try {
     return { state: "ok", data: (await res.json()) as T };
   } catch {
@@ -96,4 +97,13 @@ export async function postStream(path: string, body: unknown, signal?: AbortSign
   if (await isProxyFailure(res)) return { state: "api_down" };
   if (!res.ok || !res.body) return { state: "error", status: res.status, message: await safeMessage(res) };
   return { state: "ok", data: res };
+}
+
+/** JSON request with a body (POST, PATCH), with the same honest failure states. */
+export function sendJson<T>(path: string, method: "POST" | "PATCH", body: unknown): Promise<ApiResult<T>> {
+  return getJson<T>(path, {
+    method,
+    headers: { "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify(body),
+  });
 }

@@ -1,0 +1,22 @@
+{
+  "name": "@curbside/emails",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "preview": "tsx scripts/preview.ts",
+    "test": "tsx --test src/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@curbside/shared": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-email": "^6.11.20"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3"
+  },
+  "types": "index.d.ts"
+}
