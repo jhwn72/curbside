@@ -6,7 +6,6 @@
   "main": "index.js",
   "scripts": {
     "preview": "tsx scripts/preview.ts",
-    "dev:alerts": "tsx ../../apps/api/src/alerts/dev-server.ts",
     "test": "tsx --test src/*.test.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
