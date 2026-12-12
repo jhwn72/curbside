@@ -78,6 +78,11 @@ export function NearItem({ item, onShowOnMap }: { item: NearMe["items"][number];
   const { t, locale } = useI18n();
   const r = item.record as LawsuitRecord;
   const nf = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  // Sources are numbered in the order they appear (Clear Day cited answer).
+  const checks = (item.applicability?.checks ?? []).map((c) => ({ c, src: checkSource(item, c) }));
+  let n = 0;
+  const numbered = checks.map((x) => ({ ...x, n: x.src ? ++n : 0 }));
+  const recordN = n + 1;
   return (
     <li className="flex gap-3">
       <span
@@ -108,24 +113,21 @@ export function NearItem({ item, onShowOnMap }: { item: NearMe["items"][number];
             {item.applicability.why_it_matters}
           </p>
         )}
-        {item.applicability && item.applicability.checks.length > 0 && (
+        {numbered.length > 0 && (
           <ul className="flex flex-col gap-3" aria-label={t("near.checks")}>
-            {item.applicability.checks.map((c) => {
-              const src = checkSource(item, c);
-              return (
-                <li key={c.text} className="cs-tile flex flex-col gap-2 !py-3">
-                  <p className="text-body leading-snug text-ink">
-                    {c.rule_ref && <span className="font-semibold">{c.rule_ref}: </span>}
-                    {c.text}
-                  </p>
-                  {src && <SourceLink url={src.url} label={src.publisher} n={2} />}
-                </li>
-              );
-            })}
+            {numbered.map(({ c, src, n: i }) => (
+              <li key={c.text} className="cs-tile flex flex-col gap-2 !py-3">
+                <p className="text-body leading-snug text-ink">
+                  {c.rule_ref && <span className="font-semibold">{c.rule_ref}: </span>}
+                  {c.text}
+                </p>
+                {src && <SourceLink url={src.url} label={src.publisher} n={i} />}
+              </li>
+            ))}
           </ul>
         )}
         <div className="flex flex-wrap items-center gap-2">
-          {r.sources[0] && <SourceLink url={r.sources[0].url} label={r.sources[0].publisher} />}
+          {r.sources[0] && <SourceLink url={r.sources[0].url} label={r.sources[0].publisher} n={recordN} />}
           {onShowOnMap && (
             <button
               type="button"
