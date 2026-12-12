@@ -88,3 +88,18 @@ docs/           BRIEF.md (spec), WORKFLOW.md (how we work), JERRY.md (Jerry's ha
 - [docs/JERRY.md](docs/JERRY.md): plugging rules, programs, applicability and emails into the API.
 - [apps/api/README.md](apps/api/README.md): routes, provider layer, cache, fixtures, adding modules.
 - [apps/web/README.md](apps/web/README.md) and [apps/web/DESIGN.md](apps/web/DESIGN.md): the web app and its design system.
+
+## Public deployment (Vercel)
+
+Web app and API in one Vercel project (`curbside`, Hobby plan). Deploys come from the CLI, not from Git pushes, because the deployment ships a seed database that isn't in the repo.
+
+```bash
+scripts/vercel-seed.sh path/to/curbside.sqlite   # public tables only -> apps/api/seed/curbside.sqlite
+scripts/vercel-env.sh path/to/apps/api/.env       # once: keys to Vercel (prints names + last 4 only)
+vercel deploy                                     # preview; add --prod for the public URL
+```
+
+- `scripts/vercel-build.mjs` (the Vercel build command) writes `.vercel/output`: the web app as static files and the API as one Node function (`src/vercel.ts`) behind `/v1/*` and `/health`. `/dev/*` is 404.
+- Each function instance copies the seed to `/tmp` and writes there. The owner's profile also travels in a signed cookie (`src/onboarding/snapshot.ts`), so a new instance can pick up where another left off. Checklist ticks and the outbox stay per instance.
+- No background jobs run on Vercel. To refresh data, run the radar locally, then seed and deploy again.
+- Routes that spend Claude or Tavily credits are rate limited per IP and per day (`src/lib/ratelimit.ts`). Also set a spend limit on the Anthropic workspace.

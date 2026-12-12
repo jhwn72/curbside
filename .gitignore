@@ -14,3 +14,7 @@ dist/
 *.sqlite-wal
 *.sqlite-shm
 apps/api/data/
+
+# Vercel: build output and the local seed DB (made by scripts/vercel-seed.sh)
+.vercel/
+apps/api/seed/

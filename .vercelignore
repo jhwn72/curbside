@@ -1,0 +1,12 @@
+# Never upload secrets or local databases (the seed DB is the one exception below).
+.env
+.env.*
+**/.env
+**/.env.*
+apps/api/data/
+*.sqlite-wal
+*.sqlite-shm
+node_modules/
+.vercel/output/
+archive/
+docs/demo/out/
