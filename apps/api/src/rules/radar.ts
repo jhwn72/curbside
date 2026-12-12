@@ -1,4 +1,5 @@
 import type { RuleChange } from "@curbside/shared";
+import { MissingKeyError } from "../lib/provider.js";
 import { billIdOf, billStatuses, isProposedBill } from "./bills.js";
 import { collectPages, pageKey, type Log, type Page, type Tavily } from "./collect.js";
 import { extractChanges, type Claude } from "./extract.js";
@@ -53,6 +54,7 @@ export async function runRuleRadar(deps: RadarDeps): Promise<RadarResult> {
     const result = { topic, pages: 0, found: 0, records: [] as RuleChange[] };
     const search = collected[i]!;
     if (search.status === "rejected") {
+      if (search.reason instanceof MissingKeyError) throw search.reason; // setup problem: the route answers 503
       results.push({ ...result, error: `search failed: ${String(search.reason)}` });
       continue;
     }
@@ -73,6 +75,7 @@ export async function runRuleRadar(deps: RadarDeps): Promise<RadarResult> {
       }
       results.push(result);
     } catch (error) {
+      if (error instanceof MissingKeyError) throw error;
       results.push({ ...result, error: `reading failed: ${String(error)}` });
     }
   }

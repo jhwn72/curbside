@@ -25,7 +25,8 @@ export function saveRules(db: DB, records: RuleChange[], seenAt = nowIso()): { a
       // The newest reading wins, keeping sources and a date found earlier. A date planned for a proposal isn't kept once it's adopted.
       const [best, rest] = old && undoesAdoption(record, old) ? [old, record] : [record, old];
       const effective_date = best.effective_date ?? (rest && !undoesAdoption(rest, best) ? rest.effective_date : undefined);
-      const merged: RuleChange = { ...best, sources: joinSources(best.sources, rest?.sources ?? []), ...(effective_date && { effective_date }) };
+      const status = statusOn(best.status, effective_date, new Date(seenAt));
+      const merged: RuleChange = { ...best, status, sources: joinSources(best.sources, rest?.sources ?? []), ...(effective_date && { effective_date }) };
       write.run({ ...merged, effective_date: effective_date ?? null, record: JSON.stringify(merged), seenAt });
     }
   })();
@@ -62,6 +63,20 @@ export function listRules(db: DB, now = new Date()): RuleChange[] {
   return storedRules(db).map(({ rule }) => ({ ...rule, status: statusOn(rule.status, rule.effective_date, now) }));
 }
 
+/**
+ * Saves the status the calendar gives each stored rule today, because matching and emails read the stored one.
+ * last_seen stays: nothing was seen. Matching sees the rule as changed, so "how this applies to you" is written again.
+ */
+export function updateStatuses(db: DB, now = new Date()): number {
+  const write = db.prepare("UPDATE rule_changes SET status = ?, record = ? WHERE id = ?");
+  const changed = storedRules(db).flatMap(({ rule }) => {
+    const status = statusOn(rule.status, rule.effective_date, now);
+    return status === rule.status ? [] : [{ ...rule, status }];
+  });
+  db.transaction(() => changed.forEach((rule) => write.run(rule.status, JSON.stringify(rule), rule.id)))();
+  return changed.length;
+}
+
 /** Rules worth showing this business, best match first. */
 export function rulesFor(profile: BusinessProfile, rules: RuleChange[]): RuleChange[] {
   return rules
@@ -79,9 +94,10 @@ let running: Promise<RefreshResult> | undefined;
 export function refreshRules(ctx: AppContext, options: { log?: Log; fetch?: typeof fetch; now?: Date } = {}): Promise<RefreshResult> {
   running ??= (async () => {
     removeOutdated(ctx.db, options.now);
+    updateStatuses(ctx.db, options.now);
     const result = await runRuleRadar({ tavily: ctx.tavily, claude: ctx.claude, known: listRules(ctx.db, options.now), ...options });
     removeRules(ctx.db, result.gone);
-    const counts = saveRules(ctx.db, result.records);
+    const counts = saveRules(ctx.db, result.records, (options.now ?? new Date()).toISOString());
     const at = nowIso();
     ctx.db
       .prepare(

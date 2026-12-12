@@ -4,14 +4,16 @@ import { BusinessProfileSchema, type RuleChange } from "@curbside/shared";
 import { test } from "vitest";
 import { testContext } from "../../test/helpers.js";
 import { createApp } from "../app.js";
+import { MissingKeyError } from "../lib/provider.js";
 import { findBillId, pacificDay, readStatus, sessionEnd, sessionIsOver } from "./bills.js";
 import { cleanUrl, pageTitle, type Page } from "./collect.js";
 import { extractChanges, type FoundChange } from "./extract.js";
 import { runRuleRadar } from "./radar.js";
+import { recordHash } from "../matching/records.js";
 import { sessionToken } from "../onboarding/session.js";
 import rulesModule from "./routes.js";
 import { publisherOf, searches } from "./sources.js";
-import { listRules, refreshIsDue, refreshRules, removeOutdated, rulesFor, saveRules } from "./store.js";
+import { listRules, refreshIsDue, refreshRules, removeOutdated, rulesFor, saveRules, updateStatuses } from "./store.js";
 import { mergeChanges, printsDate, toRuleChange } from "./verify.js";
 
 const now = new Date("2026-12-12T12:00:00Z");
@@ -192,11 +194,58 @@ test("page text can't close its source block or add rules on file", async () => 
   assert.match(prompt, /\[a\]\[b\]\[c\]/);
 });
 
-test("a stored row that can't be read is skipped", () => {
+test("a rule's new status is saved for matching without counting as seen", () => {
   const { db } = testContext();
+  const record = kept(check({}));
+  saveRules(db, [record], now.toISOString());
+  const row = () => db.prepare("SELECT status, record, last_seen FROM rule_changes").get() as { status: string; record: string; last_seen: string };
+  const before = row();
+  assert.equal(updateStatuses(db, now), 0);
+  assert.deepEqual(row(), before);
+
+  const newYear = new Date("2027-01-01T12:00:00Z");
+  assert.equal(updateStatuses(db, newYear), 1);
+  assert.equal(row().status, "effective");
+  assert.deepEqual(JSON.parse(row().record), { ...record, status: "effective" });
+  assert.equal(row().last_seen, before.last_seen);
+  assert.notEqual(recordHash(JSON.parse(row().record)), recordHash(record)); // matching clears the outdated text once
+  assert.equal(updateStatuses(db, newYear), 0);
+
+  // A new reading without the date still gets the right status from the date on file.
+  const { effective_date: _, ...undated } = record;
+  saveRules(db, [undated], newYear.toISOString());
+  assert.equal(row().status, "effective");
+});
+
+test("a run saves today's status even when no search finds the rule again", async () => {
+  const { tavily, claude, fetch } = fakes();
+  claude.structured = async () => ({ data: { changes: [] } });
+  const ctx = Object.assign(testContext(), { tavily, claude });
+  saveRules(ctx.db, [kept(check({}))], now.toISOString());
+  await refreshRules(ctx, { fetch, now: new Date("2027-01-02T12:00:00Z") });
+  assert.equal((ctx.db.prepare("SELECT status FROM rule_changes").get() as { status: string }).status, "effective");
+});
+
+test("a missing key is reported as a setup problem", async () => {
+  const app = createApp(testContext({ ADMIN_TOKEN: "test" }), [rulesModule]);
+  const res = await app.request("/v1/admin/refresh?job=rules", { method: "POST", headers: { authorization: "Bearer test" } });
+  assert.equal(res.status, 503);
+  assert.equal(((await res.json()) as { error: string }).error, "provider_not_configured");
+
+  const noClaude = fakes();
+  noClaude.claude.structured = async () => { throw new MissingKeyError("ANTHROPIC_API_KEY"); };
+  await assert.rejects(runRuleRadar(noClaude), MissingKeyError);
+});
+
+test("a stored row that can't be read is skipped by the list, the route and the daily cleanup", async () => {
+  const ctx = testContext();
+  const { db } = ctx;
   saveRules(db, [kept(check({})), { ...kept(check({})), id: "broken" }]);
   db.prepare("UPDATE rule_changes SET record = '{' WHERE id = 'broken'").run();
   assert.equal(listRules(db, now).length, 1);
+  assert.equal(removeOutdated(db, now), 0);
+  assert.equal(updateStatuses(db, now), 0);
+  assert.equal((await createApp(ctx, [rulesModule]).request("/v1/rules")).status, 200);
 });
 
 test("the same rule from two pages becomes one record with both sources", () => {

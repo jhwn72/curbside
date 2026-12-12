@@ -1,6 +1,7 @@
 // California bills: which bill a rule is about, and whether that bill is still alive.
 // A bill's text page never says it died, so a proposed bill is shown only after its official status page says it is active.
 import type { RuleChange } from "@curbside/shared";
+import { MissingKeyError } from "../lib/provider.js";
 import type { Log, Tavily } from "./collect.js";
 
 const LEGINFO = "leginfo.legislature.ca.gov";
@@ -82,6 +83,7 @@ export async function billStatuses(tavily: Tavily, ids: string[], log: Log): Pro
         if (status) found.set(id, status);
       }
     } catch (error) {
+      if (error instanceof MissingKeyError) throw error;
       log(`[Bill status] ${String(error)}`);
     }
   }
