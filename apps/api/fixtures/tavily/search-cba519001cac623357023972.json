@@ -1,0 +1,48 @@
+{
+  "provider": "tavily",
+  "operation": "search",
+  "recorded_at": "2026-12-12T20:04:58.819Z",
+  "request": {
+    "query": "ADA lawsuit Westminster business",
+    "options": {
+      "includeUsage": true,
+      "startDate": "2024-12-12",
+      "endDate": "2026-12-12",
+      "includeRawContent": "markdown",
+      "maxResults": 5,
+      "topic": "news"
+    }
+  },
+  "response": {
+    "query": "ADA lawsuit Westminster business",
+    "responseTime": 2.25,
+    "images": [],
+    "results": [
+      {
+        "title": "Brookdale Senior Living will modify communities, pay $14.5 million to plaintiffs to settle long-running ADA lawsuit",
+        "url": "https://www.mcknightsseniorliving.com/news/brookdale-senior-living-will-modify-communities-pay-14-5-million-to-plaintiffs-to-setting-long-running-ada-lawsuit",
+        "content": "An eight-year-long class action lawsuit against Brookdale Senior Living over accessibility at some of its California assisted living communities has ended",
+        "rawContent": null,
+        "score": 0.16052906,
+        "publishedDate": "Mon, 17 Nov 2025 19:00:00 GMT",
+        "id": "7b0f17-00",
+        "images": []
+      },
+      {
+        "title": "California city sues ex-police officer accused of partying at Stagecoach festival after faking injury, collecting $600,000 - CBS Los Angeles",
+        "url": "https://www.cbsnews.com/losangeles/news/westminster-lawsuit-former-police-officer-alleged-fake-injury",
+        "content": "# California city sues ex-police officer accused of partying at Stagecoach festival after faking injury, collecting $600,000\n\nThe city of Westminster is suing one of its former police officers for workers' compensation insurance fraud after she collected more than $600,000 when she allegedly faked a head injury. [...] The Westminster City Council unanimously voted to recover all of the funds paid to former officer Nicole Brown as well as hold her accountable for the breach of public trust. The lawsuit is seeking repayment of all disability and medical payments, benefits and other funds they claim she unlawfully obtained. [...] She was examined at an emergency room and was released back to work without restrictions. Several days after Brown was diagnosed with severe concussion syndrome and was placed on Total Temporary Disability, the city of Westminster said.",
+        "rawContent": "# California city sues ex-police officer accused of partying at Stagecoach festival after faking injury, collecting $600,000\n\nThe [city of Westminster is suing](https://www.westminster-ca.gov/Home/Components/News/News/744/57) one of its former police officers for workers' compensation insurance fraud after she collected more than $600,000 when [she allegedly faked a head injury.](https://www.cbsnews.com/news/police-officer-partied-festival-collected-600000-fake-injury-california-da/)\n\nThe Westminster City Council unanimously voted to recover all of the funds paid to former officer Nicole Brown as well as hold her accountable for the breach of public trust. The lawsuit is seeking repayment of all disability and medical payments, benefits and other funds they claim she unlawfully obtained.\n\n\"This former police officer has betrayed the public trust. We owe it to our residents and to the honest, hard-working officers in our police department to seek to recover these funds,\" said Mayor Chi Charlie Nguyen. \"Our residents count on us to protect their taxpayer dollars and ensure that employees who are actually injured receive the support they need to recover. Fraud will not be tolerated in Westminster.\"\n\nThe [Orange County District Attorney's Office has also charged Brown](https://orangecountyda.org/press/former-westminster-police-officer-caught-drinking-and-dancing-at-stagecoach-music-festival-while-claiming-a-head-injury-prevented-her-from-working-charged-with-15-felonies-for-committing-workers/) with 15 felony counts of workers' compensation and insurance fraud.\n\nOn March 21, 2022, while Brown was on the job, she suffered an abrasion on her forehead while attempting to arrest an \"uncooperative suspect,\" prosecutors said. After the incident, Brown told her watch commander she had a headache and was feeling dizzy.\n\nShe was examined at an emergency room and was released back to work without restrictions. Several days after Brown was diagnosed with severe concussion syndrome and was placed on Total Temporary Disability, the city of Westminster said.\n\nWhile Brown was collecting disability, she ran two 5K races, went to Disneyland, attended the Stagecoach Music Festival, went snowboarding or skiing in Big Bear and Mammoth, played golf and attended baseball games, prosecutors allege. They claim she failed to describe the true nature of her injuries.\n\nIf convicted on all counts of the criminal case, Brown could face up to 22 years in prison.",
+        "score": 0.123365626,
+        "publishedDate": "Thu, 10 Jul 2025 14:03:00 GMT",
+        "id": "873abb-01",
+        "images": []
+      }
+    ],
+    "answer": null,
+    "requestId": "8f504242-3045-4c09-8fcb-b6c7f4fe913a",
+    "usage": {
+      "credits": 1
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "provider": "tavily",
+  "operation": "search",
+  "recorded_at": "2026-12-12T20:04:58.804Z",
+  "request": {
+    "query": "ADA lawsuit Irvine business",
+    "options": {
+      "includeUsage": true,
+      "startDate": "2024-12-12",
+      "endDate": "2026-12-12",
+      "includeRawContent": "markdown",
+      "maxResults": 5,
+      "topic": "news"
+    }
+  },
+  "response": {
+    "query": "ADA lawsuit Irvine business",
+    "responseTime": 2.06,
+    "images": [],
+    "results": [
+      {
+        "title": "$21.1M awarded in disability discrimination suit against In-N-Out – NBC Los Angeles",
+        "url": "https://www.nbclosangeles.com/news/local/in-n-out-disability-lawsuit/3979461",
+        "content": "A San Bernardino County jury awarded $21.1 million to a 20-year-old man who sued Irvine-based In-N-Out Burger for disability discrimination after the company withdrew a job offer when he was a teenager, his attorney confirmed Sunday. [...] Williams was offered the position, assigned an employee number and provided with paperwork to complete the company's onboarding process, according to the complaint. His anticipated duties included taking and calling out orders, wiping down tables and working at the drive-through window. [...] \n# Local\n\"In-N-Out is a California institution,\" Myers said in the statement. \"It is a shame that it treated Mr. Williams, who loved the brand and wanted to be part of their team, with such callous disregard.\"\n\nMyers said he and his client hoped the verdict would prompt the company to change its employment practices.\n\nThe case was heard before a jury and San Bernardino County Superior Court Judge Jay H. Robinson.",
+        "rawContent": "![ ](https://media.nbclosangeles.com/2020/09/IN-N-OUT-THORNTON.jpg?quality=85&strip=all&resize=320%2C180)\n\nA San Bernardino County jury awarded $21.1 million to a 20-year-old man who sued Irvine-based In-N-Out Burger for disability discrimination after the company withdrew a job offer when he was a teenager, his attorney confirmed Sunday.\n\nThe verdict, reached Friday in Rancho Cucamonga, included $20 million in punitive damages, while the remainder was for past and future emotional distress, attorney David P. Myers told City News Service. In-N-Out representatives did not immediately respond to a request for comment on Saturday.\n\nStream Los Angeles News for free, 24/7, wherever you are.\n\n![Watch button](https://media.nbcnewyork.com/assets/editorial/national/images/cta-eye-icon-white.png) WATCH HERE\n\nJonathan Williams was 15 when he applied for a store associate position at an In-N-Out restaurant on Foothill Boulevard in Rancho Cucamonga in August 2022.\n\nWilliams has a disability stemming from a childhood spinal cord injury and uses crutches for balance when walking, according to his lawsuit.\n\nAccording to the first amended complaint, Williams participated in two job interviews on Aug. 12 and 13, 2022, during which he told restaurant managers that he could perform the required duties and could use one crutch if necessary.\n\nWilliams was offered the position, assigned an employee number and provided with paperwork to complete the company's onboarding process, according to the complaint. His anticipated duties included taking and calling out orders, wiping down tables and working at the drive-through window.\n\nThe complaint alleged that a human resources representative contacted Williams on Aug. 16 to inquire about his disability. Williams explained that he needed crutches for balance, could use one crutch while working and might move more slowly.\n\n### Local\n\nGet Los Angeles's latest local news on crime, entertainment, weather, schools, cost of living and more. Here's your go-to source for today's LA news.\n\n![](https://media.nbclosangeles.com/2021/06/earthquake-generic.jpeg?quality=85&strip=all) ![](https://media.nbclosangeles.com/2026/12/AP26341048532673.jpg?quality=85&strip=all)\n\nOn Aug. 23, Williams was informed that the company would not accommodate his use of a crutch, according to the lawsuit.\n\nWilliams subsequently sued the company, alleging disability discrimination, failure to accommodate his disability, retaliation and other claims.\n\nThe jury found that In-N-Out had discriminated against Williams because of his disability, according to a statement issued by The Myers Law Group.\n\n\"In-N-Out is a California institution,\" Myers said in the statement. \"It is a shame that it treated Mr. Williams, who loved the brand and wanted to be part of their team, with such callous disregard.\"\n\nMyers said he and his client hoped the verdict would prompt the company to change its employment practices.\n\nThe case was heard before a jury and San Bernardino County Superior Court Judge Jay H. Robinson.",
+        "score": 0.48846644,
+        "publishedDate": "Sun, 06 Dec 2026 23:23:19 GMT",
+        "id": "69bd83-00",
+        "images": []
+      },
+      {
+        "title": "San Bernardino County jury awards $21.1M in In-N-Out disability lawsuit",
+        "url": "https://www.vvdailypress.com/story/news/courts/2026/12/09/in-n-out-hit-with-21-1m-verdict-in-san-bernardino-county-disability-case/93152312007",
+        "content": "A San Bernardino County jury awarded $21.1 million to a former In-N-Out Burger employee who sued for disability discrimination after being fired.",
+        "rawContent": null,
+        "score": 0.09041373,
+        "publishedDate": "Thu, 10 Dec 2026 19:00:00 GMT",
+        "id": "3b2763-01",
+        "images": []
+      }
+    ],
+    "answer": null,
+    "requestId": "adf436d0-900e-42a5-96dd-cb9ce4c61a3d",
+    "usage": {
+      "credits": 1
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "provider": "tavily",
+  "operation": "search",
+  "recorded_at": "2026-12-12T20:07:30.175Z",
+  "request": {
+    "query": "Form 8826 Disabled Access Credit eligible small business",
+    "options": {
+      "includeUsage": true,
+      "searchDepth": "advanced",
+      "maxResults": 4,
+      "includeDomains": [
+        "irs.gov"
+      ]
+    }
+  },
+  "response": {
+    "query": "Form 8826 Disabled Access Credit eligible small business",
+    "responseTime": 0.01,
+    "images": [],
+    "results": [
+      {
+        "title": "8826",
+        "url": "http://www.irs.gov/pub/irs-prior/f8826--1999.pdf",
+        "content": "10h Adoption credit (Form 8839, line 15) c Purpose of Form A partnership or S corporation that is an eligible small business completes Part I of the form to figure the credit to pass through to its partners or shareholders. Electing large partnerships, include this credit in “general credits.” Eligible small businesses use Form 8826 to claim the disabled access credit. This credit is part of the general business credit.\nGeneral Instructions Form 8826 (1999) Cat. No. 12774N District of Columbia first-time homebuyer credit (Form 8859, line 11) 10l j For Paperwork Reduction Act Notice, see back of form.\nk l Education credits (Form 8863, line 18) Mortgage interest credit (Form 8396, line 11) 10j 10k 1999 Page 2 Form 8826 (1999) Controlled groups. [...] Eligible access expenditures. For purposes of the credit, these expenditures are amounts paid or incurred by the eligible small business to comply with applicable requirements under the Americans With Disabilities Act of 1990 (Public Law 101–336) as in effect on November 5, 1990. [...] You are not required to provide the information requested on a form that is subject to the Paperwork Reduction Act unless the form displays a valid OMB control number. Books or records relating to a form or its instructions must be retained as long as their contents may become material in the administration of any Internal Revenue law. Generally, tax returns and return information are confidential, as required by section 6103.\nDefinitions Eligible small business. For purposes of the credit, an eligible small business is any business or person that (a) had gross receipts for the preceding tax year that did not exceed $1 million or had no more than 30 full-time employees during the preceding tax year and (b) elects (by filing Form 8826) to claim the disabled access credit for the tax year.",
+        "rawContent": null,
+        "score": 0.8590736,
+        "id": "0e010c-00",
+        "images": []
+      },
+      {
+        "title": "Tax benefits for businesses who have employees with disabilities | Internal Revenue Service",
+        "url": "https://www.irs.gov/businesses/small-businesses-self-employed/tax-benefits-for-businesses-who-have-employees-with-disabilities",
+        "content": "Businesses accommodating people with disabilities may qualify for some of the following tax credits and deductions. More detailed information may be found in the IRS publications referenced.\n\n## Disabled Access Credit\n\nThe Disabled Access Credit provides a non-refundable credit for small businesses that incur expenditures for the purpose of providing access to persons with disabilities. An eligible small business is one that earned $1 million or less or had no more than 30 full time employees in the previous year; they may take the credit each and every year they incur access expenditures. Refer to Form 8826, Disabled Access Credit PDF, for information about eligible expenditures.",
+        "rawContent": null,
+        "score": 0.851848548630122,
+        "id": "77426d-01",
+        "images": []
+      },
+      {
+        "title": "1992 Form 8826",
+        "url": "https://www.irs.gov/pub/irs-prior/f8826--1992.pdf",
+        "content": "a. To remove barriers that prevent a business from being accessible to or usable by individuals with disabilities; A partnership or S corporation that is an eligible small business completes Part I of the form to figure the credit to pass through to its partners or shareholders.\nb. To provide qualified interpreters or other methods of making audio materials available to hearing-impaired individuals; Who Must File Form 3800, General Business Credit c. To provide qualified readers, taped texts, and other methods of making visual materials available to individuals with visual impairments; or d. To acquire or modify equipment or devices for individuals with disabilities. [...] Line 14.—See section 38(c)(2) for special rules for married couples filing separate returns, for controlled corporate groups, and for estates and trusts.\nDefinitions Eligible small business.—For purposes of section 44, an eligible small business means any business or person that (a) had gross receipts for the preceding tax year that did not exceed $1 million or had no more than 30 full-time employees during the preceding tax year and (b) elects (by filing Form 8826) to claim the disabled access credit for the tax year. [...] Form 8826 is used by an eligible small business to claim the disabled access credit. The credit is part of the general business credit under section 38 and is figured under the provisions of section 44.",
+        "rawContent": null,
+        "score": 0.8516348697797751,
+        "id": "67f6ea-02",
+        "images": []
+      },
+      {
+        "title": "Form 8826 (Rev. September 2017) - IRS",
+        "url": "https://www.irs.gov/pub/irs-pdf/f8826.pdf",
+        "content": "Purpose of Form Eligible small businesses use Form 8826 to claim the disabled access credit. This credit is part of the general business credit. Taxpayers, other than partnerships or S corporations, whose only source of this credit is from those pass-through entities, are not required to complete or file this form. Instead, they can report this credit directly on Form 3800.\nDefinitions Eligible Small Business For purposes of the credit, an eligible small business is any business or person that: • Had gross receipts (including that of any predecessor) for the preceding tax year that did not exceed $1 million or had no more than 30 full-time employees during the preceding tax year, and • Elects (by filing Form 8826) to claim the disabled access credit for the tax year.",
+        "rawContent": null,
+        "score": 0.8455756478897873,
+        "id": "c80924-03",
+        "images": []
+      }
+    ],
+    "answer": null,
+    "requestId": "ffa03795-8ffe-4ef9-9d6a-8d4e1fc941dd",
+    "usage": {
+      "credits": 2
+    }
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "provider": "tavily",
+  "operation": "search",
+  "recorded_at": "2026-12-12T20:04:58.834Z",
+  "request": {
+    "query": "State and Federal Complaints and Demand Letters Report",
+    "options": {
+      "includeUsage": true,
+      "includeDomains": [
+        "dgs.ca.gov"
+      ],
+      "maxResults": 10
+    }
+  },
+  "response": {
+    "query": "State and Federal Complaints and Demand Letters Report",
+    "responseTime": 1.05,
+    "images": [],
+    "results": [
+      {
+        "title": "State and Federal Complaints and Demand Letters Report for 2024",
+        "url": "https://www.dgs.ca.gov/CCDA/Resources/Page-Content/California-Commission-on-Disability-Access-Resources-List-Folder/State-and-Federal-Complaints-and-Demand-Letters-Report-for-2024",
+        "content": "# State and Federal Complaints and Demand Letters Report for 2024\nState and Federal Complaints and Pre-litigation Letters Submitted through January through June 2024\n|  |  |  |\n|---|---|---|\n| Type of Submission | Number of Demand Letters and Complaints in January- June 2024 | Percent |\n| State Court | 1,843 | 70.0% |\n| Federal Court | 234 | 8.9% |\n| Both Courts | 0 | 0.0% |\n| Neither | 557 | 21.1% |\n| Total | 2,634 | 100.0% | [...] \nComplaints and Demand Letters Submitted between January through June 2024\n|  |  |  |\n|---|---|---|\n| Type of Submission | Number of Demand Letters and Complaints in January - June 2024 | Percent |\n| Complaints | 2,077 | 78.9% |\n| Demand Letters | 557 | 21.1% |\n| Total | 2,634 | 100.0% | [...] \nState and Federal Complaints and Pre-litigation Letters Submitted through July through December 2024\n|  |  |  |\n|---|---|---|\n| Type of Submission | Number of Demand Letters and Complaints in July- Dec 2024 | Percent |\n| State Court | 1,248 | 74.07% |\n| Federal Court | 188 | 11.16% |\n| Both Courts | 0 | 0.00% |\n| Neither | 249 | 14.78 |\n| Total | 1,685 | 100.00% |",
+        "rawContent": null,
+        "score": 0.80069196,
+        "id": "7abee7-00",
+        "images": []
+      },
+      {
+        "title": "State and Federal Complaints and Demand Letters Report for 2025",
+        "url": "https://www.dgs.ca.gov/CCDA/Resources/Page-Content/California-Commission-on-Disability-Access-Resources-List-Folder/State-and-Federal-Complaints-and-Demand-Letters-Report-for-2025",
+        "content": "# State and Federal Complaints and Demand Letters Report for 2025\nState and Federal Complaints and Pre-litigation Letters Submitted through January through March 2025\n|  |  |  |\n|---|---|---|\n| Type of Submission | Number of Demand Letters and Complaints in January- June 2024 | Percent |\n| State Court | 678 | 75.8% |\n| Federal Court | 99 | 11.1% |\n| Both Courts | 0 | 0.0% |\n| Neither | 118 | 13.2% |\n| Total | 895 | 100% | [...] \nState and Federal Complaints and Pre-litigation Letters Submitted through April through June 2025\n|  |  |  |\n|---|---|---|\n| Type of Submission | Number of Demand Letters and Complaints in April - June 2025 | Percent |\n| State Court | 899 | 77.8% |\n| Federal Court | 109 | 9.4% |\n| Both Courts | 0 | 0.0% |\n| Neither | 148 | 12.8% |\n| Total | 1156 | 100% | [...] \nState and Federal Complaints and Pre-Litigation Letters Submitted between July through December 2025\n|  |  |  |\n|---|---|---|\n| Type of Submission | Number of Demand Letters and Complaints in July - December 2025 | Percent |\n| State Court | 1,714 | 74.39% |\n| Federal Court | 211 | 9.16% |\n| Both Courts | 0 | 0.0% |\n| Neither | 379 | 16.45% |\n| Total | 2,304 | 100% |",
+        "rawContent": null,
+        "score": 0.7994423,
+        "id": "37f715-01",
+        "images": []
+      },
+      {
+        "title": "State and Federal Complaints and Demand Letters Report for 2026",
+        "url": "https://www.dgs.ca.gov/CCDA/Resources/Page-Content/California-Commission-on-Disability-Access-Resources-List-Folder/State-and-Federal-Complaints-and-Demand-Letters-Report-for-2026",
+        "content": "# State and Federal Complaints and Demand Letters Report for 2026\nState and Federal Complaints and Pre-litigation Letters Submitted between January through March 2026\n|  |  |  |\n|---|---|---|\n| Type of Submission | Number of Pre-Litigation Letters and Complaints in January - March 2026 | Percent |\n| State Court | 662 | 80.63% |\n| Federal Court | 124 | 15.10% |\n| Both Courts | 0 | 0.0% |\n| Neither | 35 | 4.26% |\n| Total | 821 | 100% | [...] \nState and Federal Complaints and Pre-litigation Letters Submitted between April through June 2026\n|  |  |  |\n|---|---|---|\n| Type of Submission | Number of Pre-Litigation Letters and Complaints in April - June 2026 | Percent |\n| State Court | 627 | 60.07% |\n| Federal Court | 98 | 10.33% |\n| Both Courts | 0 | 0.0% |\n| Neither | 224 | 23.60% |\n| Total | 949 | 100% | [...] \nState and Federal Complaints and Pre-litigation Letters Submitted between July through September 2026\n|  |  |  |\n|---|---|---|\n| Type of Submission | Number of Pre-Litigation Letters and Complaints in July - September 2026 | Percent |\n| State Court | 524 | 53.41% |\n| Federal Court | 116 | 11.82% |\n| Both Courts | 0 | 0.0% |\n| Neither | 341 | 34.76% |\n| Total | 981 | 100% |",
+        "rawContent": null,
+        "score": 0.7929457,
+        "id": "704e6e-02",
+        "images": []
+      },
+      {
+        "title": "Resources",
+        "url": "https://www.dgs.ca.gov/CCDA/Resources?page=2",
+        "content": "# Resources\nCCDA may provide links to outside resources that CCDA is not the author of. If you find any website that we have provided a link for to be inaccessible, please let us know at ccda@dgs.ca.gov.\n\n## Filter Resources\n\n## Looking for a CCDA Report?\n\nTo search for any CCDA reports (Top Ten Alleged Construction-Related Disability Access Violations, State and Federal Complaints and Demand Letters, Annual Report to Legislature) [...] Please use 'Filter Resources', select 'Resource Type' drop down, and checkmark 'Report'\n\nADA Inquiries - All publications on this website are available in alternative formats. If you would like a copy of a publication in an alternative format, please contact ccda@dgs.ca.gov",
+        "rawContent": null,
+        "score": 0.5626572,
+        "id": "d5a302-03",
+        "images": []
+      },
+      {
+        "title": "2024 - 2025 CCDA Strategic Goals",
+        "url": "https://www.dgs.ca.gov/CCDA/Resources/Page-Content/California-Commission-on-Disability-Access-Resources-List-Folder/2024-2025-CCDA-Strategic-Goals",
+        "content": "# 2024 - 2025 CCDA Strategic Goals\nThe mission of the California Commission on Disability Access (CCDA) is to promote disability access in California through dialogue and collaboration with stakeholders including, but not limited to, the disability and business communities as well as all levels of government. [...] CCDA is empowered by statute to act as a disability access compliance information resource, gathering and disseminating data to stakeholders and the public on the various types of construction-related physical access violations alleged in prelitigation letters and complaints.\n\nCCDA’s 2024–25 strategic goals are intended to promote efficiency in data collection and analysis and further CCDA’s mission to improve access for all Californians. Specifically, in 2024–25 CCDA will: [...] \n- Enhance regional outreach to small businesses. Plans are underway to conduct listening forums, online trainings, and outreach activities to small businesses in different regions of the state.  \n  CCDA 2024-2025 Strategic Goal 2: Increase Technical Assistance Outreach 2026-2027 Action Plan\n<!--THE END-->",
+        "rawContent": null,
+        "score": 0.17064618,
+        "id": "41c1ce-04",
+        "images": []
+      },
+      {
+        "title": "Top Ten Alleged Construction-Related Disability Access Violations January through June 2024",
+        "url": "https://www.dgs.ca.gov/CCDA/Resources/Page-Content/California-Commission-on-Disability-Access-Resources-List-Folder/Top-Ten-Alleged-Construction-Related-Disability-Access-Violations-January-through-June-2024",
+        "content": "# Top Ten Alleged Construction-Related Disability Access Violations January through June 2024\nView a list of top ten alleged construction-related ADA violations compiled by CCDA\n\nNote: Represents only copies of legal complaints received from attorneys adhering to California Civil Code Section 55.32, and not the entire California region of public accommodation cases.\n\nTop Ten Alleged Construction-Related Disability Access Violations: [...] Monday, January 01, 2024 – Sunday, June 30, 2024\n|  |  |  |\n|---|---|---|\n| Rank | Violation Description | Total Selected |\n| 1 | Parking: Existing spaces are non-compliant (e.g., excessive slopes/cross-slopes, improper dimensions, striping, etc.). | 1,122 |\n| 2 | Path of Travel- Exterior: Routes to and from parking lot or public right of way are not accessible (e.g., non-compliant surfaces, excessive slope/cross-slope, lack of detectable warnings, not protected from traffic, etc.). | 751 | [...] \n| 3 | Parking: Designated accessible directional and/or parking signage is missing or non-compliant. | 700 |\n| 4 | Websites: Text alternatives were not provided for non-text content on website. (e.g., alt text for images and form buttons were not provided, text labels for form inputs were not provided, etc.) | 652 |",
+        "rawContent": null,
+        "score": 0.10484336,
+        "id": "717f2c-05",
+        "images": []
+      },
+      {
+        "title": "Top Ten Alleged Construction-Related Disability Access Violations January through June 2025",
+        "url": "https://www.dgs.ca.gov/CCDA/Resources/Page-Content/California-Commission-on-Disability-Access-Resources-List-Folder/Top-Ten-Alleged-Construction-Related-Disability-Access-Violations-January-through-June-2025",
+        "content": "# Top Ten Alleged Construction-Related Disability Access Violations January through June 2025\nView a list of top ten alleged construction-related ADA violations compiled by CCDA\n\nNote: Represents only copies of legal complaints received from attorneys adhering to California Civil Code Section 55.32, and not the entire California region of public accommodation cases.\n\nTop Ten Alleged Construction-Related Disability Access Violations: [...] \nWednesday, January 01, 2025 – Monday, June 30, 2025\n|  |  |  |\n|---|---|---|\n| 3 | Access to Goods, Support, Services and Equipment: Surface heights and space requirements for counters, tables, bars, or seating are not compliant. | 588 |\n| 4 | Path of Travel - Exterior: Vertical transitions (ramps and/or stairs) are not compliant (e.g., excessive slope/cross-slope; landings are non-compliant, lack of guardrails and/or wheel guard, etc.). | 500 | [...] \n| 5 | Parking: Designated accessible directional and/or parking signage is missing or non-compliant. | 473 |\n| 6 | Websites: Text alternatives were not provided for non-text content on website. (e.g., alt text for images and form buttons were not provided, text labels for form inputs were not provided, etc.) | 432 |",
+        "rawContent": null,
+        "score": 0.103748634,
+        "id": "fb620f-06",
+        "images": []
+      },
+      {
+        "title": "Guide to Accessible Parking",
+        "url": "https://www.dgs.ca.gov/CCDA/Resources/Page-Content/California-Commission-on-Disability-Access-Resources-List-Folder/Guide-to-Accessible-Parking",
+        "content": "# Guide to Accessible Parking\nCCDA produced two accessible parking guides: one for business owners and operators, and the other for the construction industry. Did you know that at least one-third of formal complaints involve issues with accessible parking and accessible routes? This toolkit provides awareness, summarizes requirements, and offers resources to help avoid these complaints. [...] The Americans with Disabilities Act (ADA) was signed into law in 1990 and requires businesses to provide independent access to goods and services, with additional California state laws enforcing these requirements. Noncompliance can lead to costly legal actions. Providing accessibility is both a legal obligation and the right thing to do because it can help to improve the lives of individuals with disabilities and benefits the community.",
+        "rawContent": null,
+        "score": 0.041307304,
+        "id": "d976ca-07",
+        "images": []
+      },
+      {
+        "title": "ADA Compliance - Existing Facitlities",
+        "url": "https://www.dgs.ca.gov/CCDA/Resources/Page-Content/California-Commission-on-Disability-Access-Resources-List-Folder/ADA-Compliance---Existing-Facitlities",
+        "content": "# ADA Compliance - Existing Facilities\n## The ADA Statute and Existing Facilities\n(See 42 U.S.C. Section 12181(9))\n\nIt is important to be aware of these factors because a court will consider them in a case alleging ADA non-compliance. However, it is necessary to look at court decisions from a variety of federal jurisdictions to really understand how these factors are interpreted.\n\nAlso, it is not clear from the statutory language who has the burden of proving that removal of an architectural barrier is or is not readily achievable, the government or the facility being sued. [...] While the plaintiff would need to assert that barrier removal is “readily achievable,” many courts have viewed “readily achievable” as a defense. Thus, the defendant facility would need to ultimately prove that barrier removal could not be readily achieved. In addition, It is important to note that a form of barrier removal that is not readily achievable at one point in time might be possible to accomplish at a later date. [...] \n## ADA Checklists for Existing Facilities\nAfter conducting a survey, the DOJ recommends developing an implementation plan identifying the steps to eliminate barriers and a timeline for undertaking the improvements. The DOJ checklist notes that an implementation plan may serve as a piece of evidence showing a “good faith effort to comply.” It is important to note that this checklist does not include the new elements from the 2010 Standards.",
+        "rawContent": null,
+        "score": 0.03601607,
+        "id": "25cefd-08",
+        "images": []
+      },
+      {
+        "title": "CCDA Annual Reports to Legislature",
+        "url": "https://www.dgs.ca.gov/CCDA/Resources/Page-Content/California-Commission-on-Disability-Access-Resources-List-Folder/CCDA-Annual-Reports-to-Legislature-",
+        "content": "# Annual Reports to Legislature\nView all the California Commission on Disability Access (CCDA) Annual Reports to California State Legislature\n\nCommencing in 2014, the commission shall make an annual report to the Legislature and the Chairs of the Senate and Assembly Committees on Judiciary by January 31 of each year of the tabulated data for the preceding calendar year as set forth in subdivisions.\n\nThe CCDA Annual Reports to the Legislature, downloadable versions from previous years. [...] 2013 CCDA Annual Report (PDF)\n\n2014 CCDA Annual Report (PDF)\n\n2015 CCDA Annual Report (PDF)\n\n2016 CCDA Annual Report (PDF)\n\n2017 CCDA Annual Report (PDF)\n\n2018 CCDA Annual Report (PDF)\n\n2019 CCDA Annual Report (PDF)\n\n2020 CCDA Annual Report (PDF)\n\n2021 CCDA Annual Report (PDF)\n\n2022 CCDA Annual Report (PDF)\n\n2023 CCDA Annual Report (PDF)\n\n2024 CCDA Annual Report (PDF)\n\n2025 CCDA Annual Report (PDF) [...] For a full view of the Department of General Services Legislative Reports please visit: DGS Legislative Reports",
+        "rawContent": null,
+        "score": 0.023153411,
+        "id": "829738-09",
+        "images": []
+      }
+    ],
+    "answer": null,
+    "requestId": "293d7bd8-62f6-4a00-8083-991b33a56d94",
+    "usage": {
+      "credits": 1
+    }
+  }
+}

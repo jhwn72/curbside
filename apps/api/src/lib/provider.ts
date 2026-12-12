@@ -89,6 +89,12 @@ export function fixturePath(dir: string, provider: string, operation: string, ke
 }
 
 export class ProviderRuntime {
+  /**
+   * Runs before every live provider call (not cache or fixture hits). Throw to stop the call.
+   * `pnpm record-fixtures` uses it to enforce a spending cap.
+   */
+  beforeLive?: (c: ProviderCall<unknown>) => void;
+
   constructor(
     readonly db: DB,
     readonly settings: ProviderSettings,
@@ -126,6 +132,7 @@ export class ProviderRuntime {
 
     let result: { value: T; usage?: UsageInfo };
     try {
+      this.beforeLive?.(c as ProviderCall<unknown>);
       result = await c.live();
     } catch (err) {
       this.log(c, key, "live", started, { model: c.model }, err);
@@ -160,7 +167,17 @@ export class ProviderRuntime {
       .run(key, c.provider, c.operation, JSON.stringify(value), expires);
   }
 
-  private writeFixture(file: string, c: ProviderCall<unknown>, value: unknown) {
+  /**
+   * In record mode, saves `value` as the fixture for this request without calling the provider.
+   * For callers with their own store (the geocoder's geocode_cache) whose hits never reach call().
+   */
+  saveFixture(c: Pick<ProviderCall<unknown>, "provider" | "operation" | "request">, value: unknown): void {
+    if (this.settings.fixtures !== "record") return;
+    const key = requestKey(c.provider, c.operation, c.request);
+    this.writeFixture(fixturePath(this.settings.fixturesDir, c.provider, c.operation, key), c, value);
+  }
+
+  private writeFixture(file: string, c: Pick<ProviderCall<unknown>, "provider" | "operation" | "request">, value: unknown) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const body = {
       provider: c.provider,

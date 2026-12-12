@@ -1,0 +1,153 @@
+{
+  "provider": "claude",
+  "operation": "structured:report_match",
+  "recorded_at": "2026-12-12T20:04:58.783Z",
+  "request": {
+    "params": {
+      "model": "claude-sonnet-5-5",
+      "max_tokens": 800,
+      "system": "You match a federal court docket to a public business listing. Source 1 is the docket from CourtListener (a disability-access lawsuit filed in the Santa Ana division of the Central District of California). Sources 2 and up are web search results.\nDecide whether one result is clearly a listing for one of the sued businesses: the business's own website, or a directory listing (Yelp, Google, TripAdvisor, Yellow Pages, a chain's store locator) for that business at a specific place.\nRules:\n- The listing must name the business with the same distinctive words as a defendant in source 1 (a trade name matching the legal name without \"Inc\"/\"LLC\" is fine). A similar but different name is not a match.\n- Many businesses share names. If more than one location or business could fit, or nothing ties the listing to this defendant beyond a common name, set ambiguous=true.\n- Landlords, shopping centers and property owners named in the case are not the business. Court, case-tracker, news and company-registry pages are not listings.\n- Quote text exactly as it appears in the listing. Never invent an address or city; if the listing shows no location, match=false.\n- Orange County, California cities include Anaheim, Santa Ana, Irvine, Huntington Beach, Garden Grove, Westminster, Fullerton, Costa Mesa, Orange, Tustin, Buena Park, Placentia, Yorba Linda, Mission Viejo, Lake Forest, Newport Beach, Laguna Niguel, San Clemente and others. Report the city as the listing shows it even if it is outside Orange County.\nUse the report_match tool.\n\nAnswer only by calling the `report_match` tool exactly once. Do not reply with plain text.",
+      "tools": [
+        {
+          "name": "report_match",
+          "description": "Report whether a search result is a listing for one of the sued businesses",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "match": {
+                "type": "boolean",
+                "description": "True only if one listing clearly is one of the sued businesses (not a namesake elsewhere, not its landlord or shopping center) and shows where it is"
+              },
+              "source": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Index of that listing (2 or higher); 0 if no match"
+              },
+              "page_kind": {
+                "type": "string",
+                "enum": [
+                  "business_site",
+                  "directory_listing",
+                  "registry",
+                  "news_or_legal",
+                  "property_or_landlord",
+                  "other"
+                ]
+              },
+              "defendant": {
+                "type": "string",
+                "description": "The defendant name, exactly as in source 1, that the listing is for"
+              },
+              "business_name": {
+                "type": "string",
+                "description": "The business name as the listing shows it (its trade name)"
+              },
+              "name_quote": {
+                "type": "string",
+                "description": "Verbatim text from the listing that names the business"
+              },
+              "location_quote": {
+                "type": "string",
+                "description": "Verbatim text from the listing with the address or city"
+              },
+              "address": {
+                "description": "Street address if the location quote has one",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "city": {
+                "type": "string"
+              },
+              "zip": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "business_type": {
+                "type": "string",
+                "enum": [
+                  "restaurant",
+                  "cafe_bakery",
+                  "bar",
+                  "retail",
+                  "grocery_market",
+                  "salon_nail_spa",
+                  "medical_dental",
+                  "auto_service",
+                  "hotel_motel",
+                  "gym_studio",
+                  "professional_office",
+                  "gas_station",
+                  "other"
+                ]
+              },
+              "ambiguous": {
+                "type": "boolean",
+                "description": "True if two or more different businesses could fit, or the listing might be a different business with a similar name"
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "reason": {
+                "type": "string",
+                "description": "One short sentence"
+              }
+            },
+            "required": [
+              "match",
+              "source",
+              "page_kind",
+              "defendant",
+              "business_name",
+              "name_quote",
+              "location_quote",
+              "address",
+              "city",
+              "zip",
+              "business_type",
+              "ambiguous",
+              "confidence",
+              "reason"
+            ]
+          },
+          "eager_input_streaming": true
+        }
+      ],
+      "tool_choice": {
+        "type": "auto"
+      },
+      "messages": [
+        {
+          "role": "user",
+          "content": "<source index=\"1\">\nTitle: Jerry Ong v. Wilshire Fireplace Shop, Inc., 8:26-cv-02284 (C.D. Cal.)\nPublisher: CourtListener\nPublished: 2026-08-17\nText:\nCase: Jerry Ong v. Wilshire Fireplace Shop, Inc.\nDocket number: 8:26-cv-02284\nCourt: U.S. District Court, Central District of California\nDate filed: 2026-08-17\nNature of suit: 446 Civil Rights: Americans with Disabilities - Other\nCause: 42:12101 Americans With Disabilities Act\nPlaintiff: Jerry Ong\nDefendants: Wilshire Fireplace Shop, Inc.; F. Richard Digiorgio\nPlaintiff's firm: Open Access Law, APC\n</source>\n\n<source index=\"2\">\nTitle: Contact Wilshire Fireplace Shop | Fireplace Equipment Shop | California\nPublisher: wilshirefireplace.com\nText:\nContact Wilshire Fireplace Shop | Fireplace Equipment Shop | California\nCustom Designed Fireplaces | Fireplace Mantels | Fireplace\n\n8924 W. Olympic Blvd., Beverly Hills, CA 90211 Tel: (310) 657 8183 Fax: (310) 657 9399 Store Hours: 9:00AM 5.30PM (M-F) 10:00AM 5:00PM (Saturday) Sunday Closed Email : wilshirefireplacebh@gmail.com\n\n1522 Newport Blvd. Costa Mesa, CA 92627 Tel: (949) 650 2640 Fax: (949) 650 7945 Store Hours: 9:00AM – 5.30PM (T-F) 9:00AM – 5:00PM (Saturday) Monday Closed Email : info@www.wilshirefireplace.com [...] 134 Pacific Coast Highway Hermosa Beach, CA 90254 Tel: (310) 376 3448 Fax: (310) 374 9917 Store Hours: 9:00AM – 5.30PM (T-F) 9:00AM – 5:00PM (Saturday) Monday Closed Email : Okellsinc@gmail.com\n</source>\n\n<source index=\"3\">\nTitle: Contact Wilshire Fireplace Shop| Fireplace Equipment Shop | California\nPublisher: wilshirefireplace.com\nText:\nContact Wilshire Fireplace Shop| Fireplace Equipment Shop | California\nSkip to content\n\nCustom Designed Fireplaces | Fireplace Mantels | Fireplace\n\n# Contact Us\n\n## BEVERLY HILLS\n\n8924 W. Olympic Blvd.,  \nBeverly Hills, CA 90211  \nTel: (310) 657 8183  \nFax: (310) 657 9399  \nStore Hours: 9:00AM 5.30PM (M-F)  \n10:00AM 5:00PM (Saturday)  \nSunday Closed  \nEmail : wilshirefireplacebh@gmail.com [...] \n\n## COSTA MESA\n1522 Newport Blvd.  \nCosta Mesa, CA 92627  \nTel: (949) 650 2640  \nFax: (949) 650 7945  \nStore Hours:  \n9:00AM – 5.30PM (T-F)  \n9:00AM – 5:00PM (Saturday)  \nMonday Closed  \nEmail : info@www.wilshirefireplace.com\n\n## HERMOSA BEACH\n\n134 Pacific Coast Highway  \nHermosa Beach, CA 90254  \nTel: (310) 376 3448  \nFax: (310) 374 9917  \nStore Hours:  \n9:00AM – 5.30PM (T-F)  \n9:00AM – 5:00PM (Saturday)  \nMonday Closed  \nEmail : Okellsinc@gmail.com\n\nScroll to top\n</source>\n\n<source index=\"4\">\nTitle: Fireplace Glass Doors | Glass Doors for Fireplace | Fireplace Shop\nPublisher: wilshirefireplace.com\nText:\nFireplace Glass Doors | Glass Doors for Fireplace | Fireplace Shop\nSkip to content\n\nImage 1: Wilshire Fireplace Shops\n\nCustom Designed Fireplaces | Fireplace Mantels | Fireplace\n\nACCESSORIZING YOUR FIREPLACE\n*   Home\n*   About Us\n*   Product\n    *                             #### Product Column1\n                *   Andirons & Chenets\n                *   Barbeques\n                *   Firepits\n                *   Fireplace Glass\n                *   Glass Doors\n                *   Outdoor Fireplaces\n                *   Stoves [...] \n                *   Electric Fireplaces\n                *   Fireplace Accessories\n                *   Gaslogs & Accessories\n                *   Mantels\n                *   Weathervanes\n                *   Custom Fireplace Sculpture\n                *   Custom Logs & Coal Baskets\n*   Gallery\n*   FAQ’s\n*   Contact Us\nSearch for: \n\nImage 2: Wilshire Fireplace Shops\n\nCustom Designed Fireplaces | Fireplace Mantels | Fireplace\n\nSearch for:\n*   Home\n*   About Us [...] \n*   Product\n    *   Andirons & Chenets\n    *   Antique Reproductions\n    *   Barbeques\n    *   Custom Fire Screens\n    *   Electric Fireplaces\n    *   Firepits\n    *   Fireplace\n    *   Fireplace Accessories\n    *   Fireplace Glass\n    *   Fireplace Screens\n    *   Gaslogs & Accessories\n    *   Glass Doors\n    *   Glass Products\n    *   Mantels\n    *   Outdoor Fireplaces\n    *   Outdoor Heaters\n    *   Toolsets\n    *   Weathervanes\n    *   Stoves\n    *   Custom Fireplace Sculpture\n</source>\n\nDefendants in source 1: Wilshire Fireplace Shop, Inc.; F. Richard Digiorgio"
+        }
+      ],
+      "betas": [
+        "server-side-fallback-2026-07-01"
+      ],
+      "fallbacks": "default"
+    }
+  },
+  "response": {
+    "match": true,
+    "source": 3,
+    "page_kind": "business_site",
+    "defendant": "Wilshire Fireplace Shop, Inc.",
+    "business_name": "Wilshire Fireplace Shop",
+    "name_quote": "Contact Wilshire Fireplace Shop| Fireplace Equipment Shop | California",
+    "location_quote": "1522 Newport Blvd.  \nCosta Mesa, CA 92627",
+    "address": "1522 Newport Blvd.",
+    "city": "Costa Mesa",
+    "zip": "92627",
+    "business_type": "retail",
+    "ambiguous": false,
+    "confidence": 0.8,
+    "reason": "The business's own site lists a Costa Mesa store, the only one of its three locations within the Santa Ana division (Orange County)."
+  }
+}

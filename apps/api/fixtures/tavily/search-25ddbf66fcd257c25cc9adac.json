@@ -1,0 +1,38 @@
+{
+  "provider": "tavily",
+  "operation": "search",
+  "recorded_at": "2026-12-12T20:04:58.796Z",
+  "request": {
+    "query": "ADA lawsuit Anaheim business",
+    "options": {
+      "includeUsage": true,
+      "startDate": "2024-12-12",
+      "endDate": "2026-12-12",
+      "includeRawContent": "markdown",
+      "maxResults": 5,
+      "topic": "news"
+    }
+  },
+  "response": {
+    "query": "ADA lawsuit Anaheim business",
+    "responseTime": 2.1,
+    "images": [],
+    "results": [
+      {
+        "title": "Brookdale Senior Living will modify communities, pay $14.5 million to plaintiffs to settle long-running ADA lawsuit",
+        "url": "https://www.mcknightsseniorliving.com/news/brookdale-senior-living-will-modify-communities-pay-14-5-million-to-plaintiffs-to-setting-long-running-ada-lawsuit",
+        "content": "An eight-year-long class action lawsuit against Brookdale Senior Living over accessibility at some of its California assisted living communities has ended",
+        "rawContent": null,
+        "score": 0.20370755,
+        "publishedDate": "Mon, 17 Nov 2025 19:00:00 GMT",
+        "id": "53d4e6-00",
+        "images": []
+      }
+    ],
+    "answer": null,
+    "requestId": "b7cd0185-4ba9-4147-86b6-bb56dd59d00e",
+    "usage": {
+      "credits": 1
+    }
+  }
+}

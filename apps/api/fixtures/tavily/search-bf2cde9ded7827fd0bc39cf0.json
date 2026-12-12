@@ -1,0 +1,102 @@
+{
+  "provider": "tavily",
+  "operation": "search",
+  "recorded_at": "2026-12-12T20:04:49.209Z",
+  "request": {
+    "query": "Dad's Donuts Orange County CA",
+    "options": {
+      "includeUsage": true,
+      "topic": "general",
+      "maxResults": 6,
+      "searchDepth": "basic",
+      "excludeDomains": [
+        "courtlistener.com",
+        "pacermonitor.com",
+        "trellis.law",
+        "unicourt.com",
+        "justia.com",
+        "casetext.com",
+        "law360.com",
+        "plainsite.org",
+        "courthousenews.com",
+        "docketbird.com",
+        "govinfo.gov",
+        "uscourts.gov",
+        "casemine.com",
+        "vlex.com",
+        "bizapedia.com",
+        "opencorporates.com",
+        "corporationwiki.com",
+        "buzzfile.com",
+        "dnb.com",
+        "zoominfo.com"
+      ]
+    }
+  },
+  "response": {
+    "query": "Dad's Donuts Orange County CA",
+    "responseTime": 0.01,
+    "images": [],
+    "results": [
+      {
+        "title": "BATTLE OF THE BALBOA BARS! – OC Weekly",
+        "url": "https://www.ocweekly.com/battle-of-the-balboa-bars-6418900",
+        "content": "# BATTLE OF THE BALBOA BARS!\nAlthough many Newport mom-and-pops sell Balboa bars, even the Iowans know the best ones are those frozen over on Balboa Island at Dad's Donuts and Sugar 'n Spice. But which rules supreme over this toniest of villages? Here's the tale of the tape:\n\nLOCATION:Dad's Donuts occupies a bustling stretch of Marine Avenue where one can sit on a bench and watch the tourists flip-flop by. It's one of the more relaxing spots in Orange County, rivaled only by . . . [...] Sugar 'n Spice, just two shops down from Dad's. ADVANTAGE: Even. FAME: Dad's Donuts is the shop most mentioned in newspaper and magazine dispatches from Balboa Island, usually preceded or followed by the designation “institution.” Sugar 'n Spice, meanwhile, proudly displays an autographed, color cast photo of The O.C.on its storefront window—a good or bad endorsement, depending on your affinity for the show. I vote bad. ADVANTANGE:Dad's Donuts. HERITAGE: “Since 1945,” says Sugar 'n Spice. [...] ADVANTAGE: Dad's. OTHER MENU ITEMS: Each confectionary also sells Dreyer's ice cream and frozen bananas, although I cannot comment on the latter since bananas disgust me. True to its name, Dad's Donuts bakes doughnuts daily—a great pick is the ham-and-cheese croissant, the meat folded within like a mini-accordion, the cheese rather sharp, the croissant buttery and flaky enough to please a Parisian. Sugar 'n Spice, meanwhile, hawks hot dogs and soft pretzels worthy of a Independence Day picnic.",
+        "rawContent": null,
+        "score": 0.6754436,
+        "id": "70bf9e-00",
+        "images": []
+      },
+      {
+        "title": "Dad's Donut & Bakery Shop, Newport Beach - Restaurant menu, prices and reviews",
+        "url": "https://restaurantguru.com/Dads-Donut-Shop-and-Bakery-Irvine",
+        "content": "# Dad's Donut & Bakery Shop\n## Visitors' reviews on Dad's Donut & Bakery Shop\nbochelley com     Request content removal    \n\nbochelley com 2 years ago on Google\n\nstars\n\nThe Balboa Peninsula is a neighborhood of the city of Newport Beach, Orange County, California.This community has been the home to, Lauren Bacall, James Cagney, Joey Bishop, Humphrey Bogart, George Burns, Buddy Ebsen, Shirley Temple and John Wayne. Some very famous people I would say. In the heart of Balboa, is Dads Donut & Bakery Shop. [...] It stands as a beacon of delight, drawing both locals and tourists alike with its irresistible charm and delectable treats.  What truly sets Dad's Donut & Bakery Shop apart, is its commitment to quality. In the County of Orange in southern California, this place is known for it famous Balboa Bar. Dad's doesnt have the only \"Balboa Bar\", but its really GOOD. What is a Balboa Bar. This is my explanation. An ice cream bar dipped in chocolate then coated with many choices of toppings. [...] Simple, Maybe. But its an Orange county tradition. Its like Champagne can only be botlled in the champagne region of France.  Whether you're a lifelong fan or a first-time visitor, Dad's is more than just an ice cream shop—it's a destination, a tradition, and a cherished part of Balboa. With each visit, you're not just treating yourself to a scoop of ice cream—you're creating memories that will last a lifetime. P.S. Its not the only shop that has a Balboa bar. Come to Balboa and try them all.",
+        "rawContent": null,
+        "score": 0.6081287,
+        "id": "a3b76e-01",
+        "images": []
+      },
+      {
+        "title": "101 Places to Find the Best Treats in Orange County - Popsicle Blog",
+        "url": "https://www.sandytoesandpopsicles.com/orange-county/best-treats-orange-county",
+        "content": "# 101 Places to Find the Best Treats in Orange County\nChurned Creamery (Tustin)  \nCloud Poke and Snow (Fullerton)  \nCream (Aliso Viejo & Irvine) - unique ice cream sandwiches  \nColdstone Creamery (Multiple Orange County Locations)  \nCreamistry (Anaheim, Brea, Cerritos, Irvine, Mission Viejo, Tustin & Corona ) - made with nitrogen  \nDad's Donuts & Ice Cream (Newport Beach) - Famous Balboa bars and chocolate dipped bananas  \nH2 Snow (Orange)  \nHoney & Butter (Irvine) [...] \n## Donuts and more\nCrafted Donuts (Fountain Valley)  \nDad's Donuts & Ice Cream (Newport Beach) - Famous Balboa bars and chocolate dipped bananas  \nDK's Donuts of Orange (Orange)  \nDK's Donuts of Tustin (Tustin)  \nDunkin Donuts (Garden Grove, Irvine, Santa Ana, Villa Park, Westminster & Yorba Linda)  \nKrispy Kreme (Orange & Mission Viejo)  \nPoqet Donuts (Irvine) - customize your own donuts",
+        "rawContent": null,
+        "score": 0.5378304,
+        "id": "572c90-02",
+        "images": []
+      },
+      {
+        "title": "Yelp names Orange County donut shop as best in California",
+        "url": "https://www.youtube.com/watch?v=rxqimVBwCzo",
+        "content": "# Yelp names Orange County donut shop as best in California\nYelp says the best donuts in the state come from a small shop started by two dads in Orange County. KCAL's Rina Nakano takes us to JD Flannels in San Juan Capistrano and shows us what made them number one.\n- Author: CBS LA\n- Channel: \n- Published: 2024-08-06\n- View count: 76,999 views [...] \n\n## Transcript\nTHIS HOLMSTROM \"KCAL NEWS.\" JUAN: CALLING OUT THOSE WITH A SWEET TOOTH YELPS IS THE BEST DONUTS IN THE STATE COME FROM A SMALL SHOP STARTED BY TWO ORANGE COUNTY DADS. AMY: RINA NAKANO TAKES US THERE AND SHOWS US HOW THEY MADE IT TO NUMBER ONE. REPORTER: JUST LISTENED TO THE SIZZLE, TASTE THE DRIZZLE. THESE ARE THE AWARD-WINNING DONUTS AT J.D. FLANNEL IN SAN JUAN CAPISTRANO.",
+        "rawContent": null,
+        "score": 0.5258406,
+        "id": "3cd1c1-03",
+        "images": []
+      },
+      {
+        "title": "Dad's Donuts",
+        "url": "https://tavily.com/knowledge/company/FkK5sm5YetF6",
+        "content": "# Dad's Donuts\nID: FkK5sm5YetF6\nWebsite: www.dadsdonuts.com\nHeadquarters: Colorado Springs, Colorado, United States\nLinkedIn: www.linkedin.com/company/dad-s-donuts · 8 followers\nIndustry: Restaurants\nCompany type: Self-Owned\nFounded: 2024\nBusiness model: B2C\nSaaS: no\nEmail: info@dadsdonuts.com\nDescription: Dad's Donuts is a company currently under construction. They provide information about their website and offer assistance. [...] \n\n## Products and services\nBusiness areas: Artisanal Bakery, Specialty Donut Production\nProducts: Artisanal Donuts, Cronuts\n## Headcount\n- Now: 2 · 0 yearly (0%) · -1 quarterly · 0 monthly\n## Web traffic\n- Monthly visits: 5,128 (16.3% change)\n- Pages per visit: 2.35\n- Average visit duration: 33 seconds\n- Bounce rate: 33%\n- Global rank: 3,274,865\n- Country rank: 958,813\n## Reputation\n- Open roles: 0",
+        "rawContent": null,
+        "score": 0.421508816,
+        "id": "16b072-04",
+        "images": []
+      },
+      {
+        "title": "TOP 10 DONUT SPOTS OF 2025 (Southern CA)",
+        "url": "https://www.youtube.com/watch?v=OrdprXlrRRo",
+        "content": "# TOP 10 DONUT SPOTS OF 2025 (Southern CA)\n00:00-00:48 - Ace Donuts (Irvine) \n00:49-01:36 - Earl’s Donuts (Chatsworth)\n01:37-02:24 - Urban Dripp (Riverside) \n02:25-03:13 - Doughnut Hut (Burbank)\n03:14-04:07 - Friendly’s (Orange)\n04:08-05:21 - Blinkie’s (Woodland Hills)\n05:22-06:30 - Oliboli (Tustin)\n06:31-07:15 - Colorado Donuts (Eagle Rock)\n07:16-08:25 - K’s Donuts (Sherman Oaks)\n08:26-09:42 - Dad’s Donuts (Burbank) \n\n#lafood #ocfood [...] \n- Author: Forking Around\n- Channel: \n- Published: 2025-12-26\n- View count: 999 views\n- Chapters: Ace Donuts (Irvine), Earl’s Donuts (Chatsworth), Urban Dripp (Riverside), Doughnut Hut (Burbank), Friendly’s (Orange), Blinkie’s (Woodland Hills), Oliboli (Tustin), Colorado Donuts (Eagle Rock), K’s Donuts (Sherman Oaks), 09:42 - Dad’s Donuts (Burbank)",
+        "rawContent": null,
+        "score": 0.37239107,
+        "id": "09b775-05",
+        "images": []
+      }
+    ],
+    "answer": null,
+    "requestId": "59a5ee4b-ccf5-4a54-9a88-0bbebe1788ab",
+    "usage": {
+      "credits": 1
+    }
+  }
+}

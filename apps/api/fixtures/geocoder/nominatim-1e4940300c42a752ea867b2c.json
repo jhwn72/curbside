@@ -1,0 +1,14 @@
+{
+  "provider": "geocoder",
+  "operation": "nominatim",
+  "recorded_at": "2026-12-12T20:04:59.141Z",
+  "request": {
+    "address": "1522 newport blvd costa mesa ca 92627"
+  },
+  "response": {
+    "lat": 33.6309251,
+    "lng": -117.9242649,
+    "display_name": "1522, Newport Boulevard, Costa Mesa, Orange County, California, 92627, United States",
+    "provider": "nominatim"
+  }
+}

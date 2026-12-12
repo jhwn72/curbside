@@ -1,0 +1,64 @@
+{
+  "provider": "tavily",
+  "operation": "search",
+  "recorded_at": "2026-12-12T20:07:35.371Z",
+  "request": {
+    "query": "California Commission on Disability Access resources for businesses toolkit",
+    "options": {
+      "includeUsage": true,
+      "searchDepth": "advanced",
+      "maxResults": 4,
+      "includeDomains": [
+        "dgs.ca.gov"
+      ]
+    }
+  },
+  "response": {
+    "query": "California Commission on Disability Access resources for businesses toolkit",
+    "responseTime": 0.01,
+    "images": [],
+    "results": [
+      {
+        "title": "CCDA Winter Newsletter 2026 - DGS.ca.gov",
+        "url": "https://www.dgs.ca.gov/-/media/Divisions/CCDA/Tabs/Resources-Page/Newsletter/Newsletter-2026/CCDA--Access-Foward-Winter-Newsletter-2026.pdf",
+        "content": "CCDA will continue to build on this momentum in 2026 by creating new opportunities to connect, share resources, and advance accessibility for all Californians. In 2025, CCDA continued the CCDA Lunch & Learn Webinar Series, developed in collaboration with the Pacific ADA Center for the second consecutive year. The 2025 CCDA Lunch and Learn Webinar Series featured two sessions aimed at providing stakeholders with valuable information and resources to promote accessibility across California. The first session of the 2025 CCDA Lunch & Learn Webinar Series focused on accessible parking and spotlighted CCDA’s Accessible Parking Toolkit for Business Owners and Operators. [...] Special tools and training can help people use the vision they have and stay independent. This month, let’s remind everyone to get regular eye exams and support resources that help people with low vision keep doing the things they enjoy. 3 Disability Access and Community Resources Business Awareness Pacific ADA Center The Pacific ADA Center is a regional resource that helps individuals, businesses, governments, nonprofits and employers understand the ADA and other federal disability rights laws. They provide free, confidential technical assistance, training sessions, and guidance on topics like accessibility standards, employment accommodations, service animals, and effective communication. [...] CFILC also powers statewide programs like Ability Tools (assistive technology lending, reuse and financing), Disability Disaster Access and Resources, and the Digital Access Project—making it easier to get devices, backup power, and affordable connectivity. Find your local center at cfilc.org/ilcs-search or the California State Independent Living Council’s locator at calsilc.ca.gov/independent-locator. 4 Business Awareness Resources for Promoting Disability Access Guide to Accessible Parking: Business Owners and Operators Topics included in the Business Owners and Operators Guide are guidance on using the toolkit, understanding the importance of accessibility, and defining key terms.",
+        "rawContent": null,
+        "score": 0.63928574,
+        "id": "585eb6-00",
+        "images": []
+      },
+      {
+        "title": "California Consumer Toolkit for the Restaurant Industry",
+        "url": "https://www.dgs.ca.gov/-/media/Divisions/CCDA/Tabs/Business-Connect/CCDA-CA-Consumer-Toolkit-Plain-Text.pdf?la=en&hash=FB0236820FC2C99948D369FB91AA259677306407",
+        "content": "# California Consumer Toolkit for the Restaurant Industry\n## Page 2 of 30\nCONTRIBUTORS......................................................................................... 29\n\nHow to use This Toolkit: This toolkit is intended to provide a general overview of disability access laws, how to ensure your business is disability access compliant, and other generally useful information regarding disability access. Towards the end of the toolkit, there is a page for you to fill out disability access resources from your local community. [...] \n# MESSAGE FROM THE EXECUTIVE DIRECTOR\nWe would like to express our heartfelt gratitude toward the Checklist Committee members, the access specialists, the disability advocates, and the supporting community leaders for their productive time, energy, and true dedication in putting this toolkit together. We gratefully acknowledge that without their complete support CCDA could not have produced this consumer-friendly toolkit.\n\nThe Checklist Committee is open to your thoughtful review of the information provided in this toolkit and will happily address any questions or suggestions you may have. It is our sincere hope that we provide to you-the food service operators-the guidance, knowledge, ideas and inspiration so that disability access will simply be a part of your business culture.\n\nHighest regards, [...] \n\nAngela Jemmott Executive Director California Commission on Disability Access\n\n### Page 5 of 30\n\n# GLANCE AT THE LEGAL LANDSCAPE\n\nThe California Commission on Disability Access (CCDA) receives thousands of complaints against state businesses. Since 2013, CCDA has received, reviewed, and reported on over 16,000 complaints (CCDA 2017 Annual Report). The number of alleged violations continues to grow, and this growing number of complaints received annually by CCDA is reflective of the current challenges within the community and the need for information to empower businesses in achieving greater disability access compliance.",
+        "rawContent": null,
+        "score": 0.5971121083346635,
+        "id": "482f83-01",
+        "images": []
+      },
+      {
+        "title": "California Commission on Disability Access",
+        "url": "https://www.dgs.ca.gov/ccda",
+        "content": "# Business Connect to Compliance\nCalling all California small business owners!\n\nLearn the essentials of ADA compliance and create an inclusive space for all. Explore resources to make your business accessible to individuals with disabilities.\n\n## Quarterly CCDA Newsletter\n\nCheck out the most recently released copy of the CCDA's Access Forward!",
+        "rawContent": null,
+        "score": 0.47679197447003185,
+        "id": "2a2a76-02",
+        "images": []
+      },
+      {
+        "title": "Business Connect",
+        "url": "https://www.dgs.ca.gov/CCDA/Business-Connect",
+        "content": "# Business Connect\n## Business Connect to Compliance\n2. Five Steps for Business Accessibility (PDF) – Prevent costly lawsuits and build a wider customer base with these five steps.\n   *  \n3. United Spinal Association: Disability Etiquette - The guide aims to enhance understanding and accessibility for individuals with disabilities.\n   *  \n4. Disability Access: Tips for the Small Business (YouTube) – This video provides access information and tips for businesses to improve accessibility.\n   *  \n5. Boost Your Business: Disability Access Requirements for Business (YouTube) - A video produced by the Department of Rehabilitation designed to provide information to businesses on how to comply with disability access requirements. [...] *  \n6. To read the transcript-Title lll Alleged Disability Access Violations: Case Filing Compliance - Judge Joseph Spero has served as the Chief Magistrate for the United Sates District Court for Northern California for the last five years. He served as a Magistrate for twenty-one years prior to that. On April 28th,2021, Judge Spero shared his insights of how ADA cases are reported within court systems.Transcript | To listen to Judge Spero's remarks - Audio File\n   *  \n<!--THE END-->\n1. California Consumer Toolkit for the Restaurant Industry  (PDF)Alternative Formats:\n   - Text-Only English (PDF)\n     *  \n2. Text-Only English (\n3. Serving Customers with Disabilities – Tools for Success (PPT) [...] \n1. Resources for Small Businesses regarding physical barriers and accessible design standards\n   *  \n2. Legal Rights of Persons with Disabilities – Introduction to State and Federal Disability Rights Laws (PDF)\n   *  \n3. Legal Rights of Persons with Disabilities – Access to Businesses and Other Public Accommodations for People with Disabilities (PDF)",
+        "rawContent": null,
+        "score": 0.46692097476424455,
+        "id": "fc0ce8-03",
+        "images": []
+      }
+    ],
+    "answer": null,
+    "requestId": "487a1458-f622-4731-b5db-2850b99885c1",
+    "usage": {
+      "credits": 2
+    }
+  }
+}

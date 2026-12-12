@@ -1,0 +1,48 @@
+{
+  "provider": "tavily",
+  "operation": "search",
+  "recorded_at": "2026-12-12T20:04:58.789Z",
+  "request": {
+    "query": "ADA lawsuit Orange County restaurant",
+    "options": {
+      "includeUsage": true,
+      "startDate": "2024-12-12",
+      "endDate": "2026-12-12",
+      "includeRawContent": "markdown",
+      "maxResults": 8,
+      "topic": "news"
+    }
+  },
+  "response": {
+    "query": "ADA lawsuit Orange County restaurant",
+    "responseTime": 1.83,
+    "images": [],
+    "results": [
+      {
+        "title": "Southern California man awarded $21 million in disability lawsuit against In-N-Out Burger",
+        "url": "https://ktla.com/news/california/socal-man-disability-lawsuit-in-n-out",
+        "content": "A jury has awarded $21 million to a disabled Rancho Cucamonga man after he sued the company, saying it discriminated against him when he was seeking a job there.\n\nJonathan Williams, 20, has been using a crutch since he was 3 years old due to a health condition.\n\nHis lawyer, David P. Myers, told the Orange County Register that a fever had attacked Williams’ spinal cord and left him paralyzed when he was young. [...] Following a trial hearing, on Dec. 4, 2026, the jury sided with Williams and found that In-N-Out had illegally discriminated against him due to his disability, according to a statement from The Myers Law Group.\n\nHe was awarded $1.1 million in damages and $20 million in punitive damages. [...] “In-N-Out is a California institution,” Myers said. “It is a shame that it treated Mr. Williams, who loved the brand and wanted to be part of their team, with such callous disregard. Jonathan Williams has always been much more than a young man with a disability. In-N-Out lost  \nfirst when they refused to hire Jonathan, and in court they lost again today. We both hope this  \nwill cause In-N-Out to change its employment practices.”",
+        "rawContent": "A jury has awarded $21 million to a disabled Rancho Cucamonga man after he sued the company, saying it discriminated against him when he was seeking a job there.\n\nJonathan Williams, 20, has been using a crutch since he was 3 years old due to a health condition.\n\nHis lawyer, David P. Myers, [told the Orange County Register](https://www.ocregister.com/2026/12/05/man-awarded-21-million-in-disability-lawsuit-against-in-n-out-burger/) that a fever had attacked Williams’ spinal cord and left him paralyzed when he was young.\n\nHe was diagnosed with [transverse myelitis,](https://www.mayoclinic.org/diseases-conditions/transverse-myelitis/symptoms-causes/syc-20354726) a neurological disorder caused by inflammation of the spinal cord.\n\nHowever, over the years, Williams built up his strength and eventually went from using a walker to crutches.\n\nWhen he was 15, he applied for a job at his local In-N-Out restaurant. The interview went well and he was offered a store associate position.\n\nHowever, about two weeks later, Myers said the company rescinded the job offer and told him that it could not accommodate his use of a crutch.\n\nWilliams filed a lawsuit against the burger chain, alleging disability discrimination, failure to accommodate disability and other claims.\n\nThe teenage Williams eventually found another job at a local nonprofit.\n\nFollowing a trial hearing, on Dec. 4, 2026, the jury sided with Williams and found that In-N-Out had illegally discriminated against him due to his disability, according to a statement from The Myers Law Group.\n\nHe was awarded $1.1 million in damages and $20 million in punitive damages.\n\n“In-N-Out is a California institution,” Myers said. “It is a shame that it treated Mr. Williams, who loved the brand and wanted to be part of their team, with such callous disregard. Jonathan Williams has always been much more than a young man with a disability. In-N-Out lost  \nfirst when they refused to hire Jonathan, and in court they lost again today. We both hope this  \nwill cause In-N-Out to change its employment practices.”",
+        "score": 0.31048527,
+        "publishedDate": "Sun, 06 Dec 2026 03:11:31 GMT",
+        "id": "80a19c-00",
+        "images": []
+      },
+      {
+        "title": "Man awarded $21.1M in disability discrimination lawsuit against In-N-Out - ABC7 Los Angeles",
+        "url": "https://abc7.com/post/man-awarded-211m-disability-discrimination-lawsuit/20124924",
+        "content": "IRVINE, Calif. (CNS) -- A San Bernardino County jury awarded $21.1 million to a 20-year-old man who sued Irvine-based In-N-Out Burger for disability discrimination after the company withdrew a job offer when he was a teenager, his attorney confirmed.\n\nThe verdict, reached Friday in Rancho Cucamonga, included $20 million in punitive damages, while the remainder was for past and future emotional distress, attorney David P. Myers told City News Service. [...] In-N-Out representatives did not immediately respond to a request for comment on Saturday.\n\nJonathan Williams was 15 when he applied for a store associate position at an In-N-Out restaurant on Foothill Boulevard in Rancho Cucamonga in August 2022.\n\nWilliams has a disability stemming from a childhood spinal cord injury and uses crutches for balance when walking, according to his lawsuit. [...] According to the first amended complaint, Williams participated in two job interviews on Aug. 12 and 13, 2022, during which he told restaurant managers that he could perform the required duties and could use one crutch if necessary.",
+        "rawContent": "IRVINE, Calif. (CNS) -- A San Bernardino County jury awarded $21.1 million to a 20-year-old man who sued Irvine-based In-N-Out Burger for disability discrimination after the company withdrew a job offer when he was a teenager, his attorney confirmed.\n\nThe verdict, reached Friday in Rancho Cucamonga, included $20 million in punitive damages, while the remainder was for past and future emotional distress, attorney David P. Myers told City News Service.\n\nIn-N-Out representatives did not immediately respond to a request for comment on Saturday.\n\nJonathan Williams was 15 when he applied for a store associate position at an In-N-Out restaurant on Foothill Boulevard in Rancho Cucamonga in August 2022.\n\nWilliams has a disability stemming from a childhood spinal cord injury and uses crutches for balance when walking, according to his lawsuit.\n\nAccording to the first amended complaint, Williams participated in two job interviews on Aug. 12 and 13, 2022, during which he told restaurant managers that he could perform the required duties and could use one crutch if necessary.\n\nWilliams was offered the position, assigned an employee number and provided with paperwork to complete the company's onboarding process, according to the complaint. His anticipated duties included taking and calling out orders, wiping down tables and working at the drive-through window.\n\nThe complaint alleged that a human resources representative contacted Williams on Aug. 16 to inquire about his disability. Williams explained that he needed crutches for balance, could use one crutch while working and might move more slowly.\n\nOn Aug. 23, Williams was informed that the company would not accommodate his use of a crutch, according to the lawsuit.\n\nWilliams subsequently sued the company, alleging disability discrimination, failure to accommodate his disability, retaliation and other claims.\n\nThe jury found that In-N-Out had discriminated against Williams because of his disability, according to a statement issued by The Myers Law Group.\n\n\"In-N-Out is a California institution,\" Myers said in the statement. \"It is a shame that it treated Mr. Williams, who loved the brand and wanted to be part of their team, with such callous disregard.\"\n\nMyers said he and his client hoped the verdict would prompt the company to change its employment practices.\n\nThe case was heard before a jury and San Bernardino County Superior Court Judge Jay H. Robinson.\n\n*Copyright 2026, City News Service, Inc.*",
+        "score": 0.14792407,
+        "publishedDate": "Sun, 06 Dec 2026 15:26:00 GMT",
+        "id": "3c9e11-01",
+        "images": []
+      }
+    ],
+    "answer": null,
+    "requestId": "a85c831a-f833-4c63-a836-cae3360aa2a9",
+    "usage": {
+      "credits": 1
+    }
+  }
+}

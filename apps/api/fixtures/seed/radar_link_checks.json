@@ -1,0 +1,110 @@
+{
+  "table": "radar_link_checks",
+  "exported_at": "2026-12-12T20:07:46.582Z",
+  "columns": [
+    "lawsuit_id",
+    "url",
+    "status",
+    "http",
+    "checked_at",
+    "last_live"
+  ],
+  "rows": [
+    {
+      "lawsuit_id": "ls_6c49bf0a736fe6b66345",
+      "url": "https://www.courtlistener.com/docket/74987150/1/julio-cruz-v-mnnns-inc/",
+      "status": "live",
+      "http": null,
+      "checked_at": "2026-12-12T20:04:48.062Z",
+      "last_live": "2026-12-12T20:04:48.062Z"
+    },
+    {
+      "lawsuit_id": "ls_6c49bf0a736fe6b66345",
+      "url": "https://www.courtlistener.com/docket/74987150/julio-cruz-v-mnnns-inc/",
+      "status": "live",
+      "http": null,
+      "checked_at": "2026-12-12T20:04:48.062Z",
+      "last_live": "2026-12-12T20:04:48.062Z"
+    },
+    {
+      "lawsuit_id": "ls_7a24e333427d00b63ab1",
+      "url": "https://www.courtlistener.com/docket/74661102/jerry-ong-v-wilshire-fireplace-shop-inc/",
+      "status": "live",
+      "http": null,
+      "checked_at": "2026-12-12T20:04:48.062Z",
+      "last_live": "2026-12-12T20:04:48.062Z"
+    },
+    {
+      "lawsuit_id": "ls_7a24e333427d00b63ab1",
+      "url": "https://www.wilshirefireplace.com?p=67",
+      "status": "live",
+      "http": null,
+      "checked_at": "2026-12-12T20:04:48.062Z",
+      "last_live": "2026-12-12T20:04:48.062Z"
+    },
+    {
+      "lawsuit_id": "ls_992274ae58a3cc1ab105",
+      "url": "https://www.courtlistener.com/docket/74720161/1/dena-peterson-v-rapid-gas-inc/",
+      "status": "live",
+      "http": null,
+      "checked_at": "2026-12-12T20:04:48.062Z",
+      "last_live": "2026-12-12T20:04:48.062Z"
+    },
+    {
+      "lawsuit_id": "ls_992274ae58a3cc1ab105",
+      "url": "https://www.courtlistener.com/docket/74720161/dena-peterson-v-rapid-gas-inc/",
+      "status": "live",
+      "http": null,
+      "checked_at": "2026-12-12T20:04:48.062Z",
+      "last_live": "2026-12-12T20:04:48.062Z"
+    },
+    {
+      "lawsuit_id": "ls_99391724bf4cbd070e49",
+      "url": "https://www.courtlistener.com/docket/74720000/1/dena-peterson-v-mygalley/",
+      "status": "live",
+      "http": null,
+      "checked_at": "2026-12-12T20:04:48.062Z",
+      "last_live": "2026-12-12T20:04:48.062Z"
+    },
+    {
+      "lawsuit_id": "ls_99391724bf4cbd070e49",
+      "url": "https://www.courtlistener.com/docket/74720000/dena-peterson-v-mygalley/",
+      "status": "live",
+      "http": null,
+      "checked_at": "2026-12-12T20:04:48.062Z",
+      "last_live": "2026-12-12T20:04:48.062Z"
+    },
+    {
+      "lawsuit_id": "ls_ac77f116ff18d44732e1",
+      "url": "https://www.courtlistener.com/docket/74719999/1/jerry-ong-v-balboa-beach-bicycle-boutique-llc/",
+      "status": "live",
+      "http": null,
+      "checked_at": "2026-12-12T20:04:48.062Z",
+      "last_live": "2026-12-12T20:04:48.062Z"
+    },
+    {
+      "lawsuit_id": "ls_ac77f116ff18d44732e1",
+      "url": "https://www.courtlistener.com/docket/74719999/jerry-ong-v-balboa-beach-bicycle-boutique-llc/",
+      "status": "live",
+      "http": null,
+      "checked_at": "2026-12-12T20:04:48.062Z",
+      "last_live": "2026-12-12T20:04:48.062Z"
+    },
+    {
+      "lawsuit_id": "ls_cc5ce83c0fc1616d9d8b",
+      "url": "https://www.courtlistener.com/docket/74720004/1/dena-peterson-v-grounded-coffee-house-llc/",
+      "status": "live",
+      "http": null,
+      "checked_at": "2026-12-12T20:04:48.062Z",
+      "last_live": "2026-12-12T20:04:48.062Z"
+    },
+    {
+      "lawsuit_id": "ls_cc5ce83c0fc1616d9d8b",
+      "url": "https://www.courtlistener.com/docket/74720004/dena-peterson-v-grounded-coffee-house-llc/",
+      "status": "live",
+      "http": null,
+      "checked_at": "2026-12-12T20:04:48.062Z",
+      "last_live": "2026-12-12T20:04:48.062Z"
+    }
+  ]
+}

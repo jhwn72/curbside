@@ -1,0 +1,102 @@
+{
+  "provider": "tavily",
+  "operation": "search",
+  "recorded_at": "2026-12-12T20:04:49.158Z",
+  "request": {
+    "query": "Mcfadden Place Orange County CA",
+    "options": {
+      "includeUsage": true,
+      "topic": "general",
+      "maxResults": 6,
+      "searchDepth": "basic",
+      "excludeDomains": [
+        "courtlistener.com",
+        "pacermonitor.com",
+        "trellis.law",
+        "unicourt.com",
+        "justia.com",
+        "casetext.com",
+        "law360.com",
+        "plainsite.org",
+        "courthousenews.com",
+        "docketbird.com",
+        "govinfo.gov",
+        "uscourts.gov",
+        "casemine.com",
+        "vlex.com",
+        "bizapedia.com",
+        "opencorporates.com",
+        "corporationwiki.com",
+        "buzzfile.com",
+        "dnb.com",
+        "zoominfo.com"
+      ]
+    }
+  },
+  "response": {
+    "query": "Mcfadden Place Orange County CA",
+    "responseTime": 0.01,
+    "images": [],
+    "results": [
+      {
+        "title": "Who Lives at 310 E McFadden Ave, Santa Ana, CA 92707 | Spokeo",
+        "url": "https://www.spokeo.com/CA/Santa-Ana/310-E-Mcfadden-Ave",
+        "content": "# 310 E McFadden Ave\n## Property Details for 310 E McFadden Ave, Santa Ana, CA\nSubdivision\n\nMCFADDEN HOME PLACE #2\n\nCounty\n\nCounty\n\nOrange\n\nParcel Number\n\nParcel Number\n\n014-013-02\n\nProperty Risks\n\nFlood Risk\n\nFlood Risk\n\nThis property is located in a minimal flood risk area, falling outside of the 1% and 0.2% annual chance of flooding. A flood event is still possible due to severe rainfall and inadequate local drainage. Flood insurance is recommended but not required by federal regulation.",
+        "rawContent": null,
+        "score": 0.54846185,
+        "id": "63febf-00",
+        "images": []
+      },
+      {
+        "title": "Things To Do | Residence Inn Tustin Orange County",
+        "url": "https://www.marriott.com/en-us/hotels/snatu-residence-inn-tustin-orange-county/experiences",
+        "content": "# Welcome to Residence Inn by Marriott Tustin Orange County\n## Nearby Things To Do\n### Local Attractions\n71 Fortune Dr Irvine, Irvine, CA, USA, 92618\n\n  South Coast Plaza\n\n  3333 Bristol Street, Costa Mesa, CA, USA, 92626\n\n  Fashion Island\n\n  401 Newport Ctr Drive, Newport Beach, CA, USA, 92660\n\n  Centennial Park\n\n  14722 Devonshire Avenue, Tustin, CA, USA, 92780\n\n  Segerstrom Center for the Arts\n\n  600 Town Center Drive, Costa Mesa, CA, USA, 92626\n\n  Newport Beach\n\n  Mcfadden Place And Ocean Front St, Newport Beach, CA, USA, 92663\n\n  Universal Studios Hollywood",
+        "rawContent": null,
+        "score": 0.476671,
+        "id": "fc95e5-01",
+        "images": []
+      },
+      {
+        "title": "Orange County Canes | UF vs. UM Game Watch - University of Miami",
+        "url": "https://events.miami.edu/event/Orange-County-canes-uf-vs-um-game-watch-party",
+        "content": "About this Event\n\n114 McFadden Place, Newport Beach, CA 92663\n\n🏈 Calling all Orange County Canes and friends of the U!\n\nJoin us in cheering on our Miami Hurricanes football team as they take on the Florida Gators. Show your Canes pride by wearing orange and green as we come together to support our beloved alma mater. This isn’t just a game—it’s a celebration of our shared spirit and passion for the U. [...] 🕓 Kickoff: 4:30 p.m. (PT)  \n📍 Location: Baja Sharkeez  \n📫 Address: 114 McFadden Place, Newport Beach, CA 92663\n\nRegister today and let us know you’ll be there. Go Canes! 🧡💚\n\nEvent Type\n\nTopics\n\nCopyright: 2025 University of Miami. All Rights Reserved.  \nEmergency Information  \nPrivacy Statement & Legal Notices",
+        "rawContent": null,
+        "score": 0.43860483,
+        "id": "e7048b-02",
+        "images": []
+      },
+      {
+        "title": "Nearby Attractions & Experiences | Fairfield Inn & Suites Tustin Orange County",
+        "url": "https://www.marriott.com/en-us/hotels/snatf-fairfield-inn-and-suites-tustin-orange-county/experiences",
+        "content": "# Welcome to Fairfield by Marriott Inn & Suites Tustin Orange County\n## Nearby Things To Do\n### Local Attractions\n3333 Bristol Street, Costa Mesa, CA, USA, 92626\n\n  Fashion Island\n\n  401 Newport Ctr Drive, Newport Beach, CA, USA, 92660\n\n  Centennial Park\n\n  14722 Devonshire Avenue, Tustin, CA, USA, 92780\n\n  Segerstrom Center for the Arts\n\n  600 Town Center Drive, Costa Mesa, CA, USA, 92626\n\n  Newport Beach\n\n  Mcfadden Place And Ocean Front St, Newport Beach, CA, USA, 92663\n\n  Universal Studios Hollywood\n\n  100 Universal City Plz, Hollywood, CA, USA, 91608\n\n  Knotts Berry Farm",
+        "rawContent": null,
+        "score": 0.43392146,
+        "id": "011ee9-03",
+        "images": []
+      },
+      {
+        "title": "1354 Mc Fadden Drive, Fullerton, CA · 3bd 2.5ba 1,524sqft Property Data API | Realie",
+        "url": "https://www.realie.ai/data/CA/ORANGE/FULLERTON/1354-MC-FADDEN-DR/06059-936-243-56",
+        "content": "---\n\n# 1354 Mc Fadden Drive\n\nProperty details·Fullerton, Orange County, California·936-243-56\n\n3Beds\n\n2.5Baths\n\n1,524Sq ft\n\n2003Built\n\n## Location\n\n### Address\n\n1354 Mc Fadden Drive\n\nFullerton, CA92833\n\nOrangeCounty\n\n### Parcel ID\n\n936-243-56\n\n### Coordinates\n\n33.883536, -117.964336\n\n## Building details\n\nBedrooms\n:   3\n\nBathrooms\n:   2.5\n\nFull / half\n:   2 full · 1 half\n\nSquare feet\n:   1,524\n\nYear built\n:   2003\n\nStyle\n:   K\n\nGarage\n:   2-car K\n\n## Land & lot\n\nSubdivision\n:   Tract No 16281 [...] \n## Orange County, California: Where the Postcard Meets the Pressure Cooker\nThe headline number is a median home price of $1,175,000 — more than 3.5 times the national median home value. But the spread tells an even sharper story. The bottom tenth of sales start at $595,000, meaning even the county's most accessible homes sit nearly double the national benchmark. At the top end, the 90th percentile clears $2.6 million, a figure that wouldn't look out of place in Beverly Hills. [...] This is not a monolithic luxury market — it's a county of profound housing range, from the dense apartment corridors of Santa Ana to the guard-gated hillside estates of Coto de Caza.\n\n## The Affordability Paradox\n\nHouseholds here earn a strong $113,702 at the median — 51% above the national figure — yet the price-to-income ratio still sits at roughly 10x, more than twice the traditional affordability benchmark of 4x income. That compression explains almost everything else in the data.",
+        "rawContent": null,
+        "score": 0.38041362,
+        "id": "585984-04",
+        "images": []
+      },
+      {
+        "title": "Info Found for 16421 Mcfadden Ave Apt 356 Tustin, CA",
+        "url": "https://www.cyberbackgroundchecks.com/address/16421-mcfadden-ave-apt-356/tustin/ca",
+        "content": "730 S Lyon ST Apt 443, Santa Ana, CA 92705 7252 \\[Orange County]\n\n18522 Woodwind Ln, Anaheim, CA 92807 1108 \\[Orange County]\n\n16421 Mcfadden Ave APT 356, Tustin, CA 92780 4891 \\[Orange County]\n\n6030 Mulholland Hwy, Los Angeles, CA 90068 1600 \\[Los Angeles County]\n\n6018 Mulholland Hwy UNIT HGHWA, Los Angeles, CA 90068 1600 \\[Los Angeles County]\n\n6010 Mulholland HWY, Hollywood, CA 90068 1600 \\[Los Angeles County]\n\n146 W 93rd ST, Los Angeles, CA 90003 4034 \\[Los Angeles County]\n\n\\ more... [...] \n\n275 E 6th St Apt 233, Tustin, CA 92780 4490 \\[Orange County]\n\n839 River RD Unit 210, Corona, CA 92878 5876 \\[Riverside County]\n\nPO Box 6722, Corona, CA 92878 6722 \\[Riverside County]\n\n16421 Mcfadden Ave Apt 356, Tustin, CA 92780 4891 \\[Orange County]\n\n\\ more...\n\n1508 W 9th ST, Santa Ana, CA 92703 2934 \\[Orange County]\n\n18522 Woodwind LN, Anaheim, CA 92807 1108 \\[Orange County]\n\n1633 266th St, Harbor City, CA 90710 3609 \\[Los Angeles County] [...] 16421 Mcfadden Ave, Tustin, CA 92780 4802 \\[Orange County]",
+        "rawContent": null,
+        "score": 0.30012983,
+        "id": "ac237b-05",
+        "images": []
+      }
+    ],
+    "answer": null,
+    "requestId": "e44ca474-7ce8-47b0-8ab3-543ab903cf04",
+    "usage": {
+      "credits": 1
+    }
+  }
+}

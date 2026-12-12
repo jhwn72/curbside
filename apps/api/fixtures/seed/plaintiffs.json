@@ -1,0 +1,42 @@
+{
+  "table": "plaintiffs",
+  "exported_at": "2026-12-12T20:07:46.582Z",
+  "columns": [
+    "id",
+    "name",
+    "normalized_name",
+    "official_designation",
+    "designation_source_url",
+    "first_seen",
+    "last_seen"
+  ],
+  "rows": [
+    {
+      "id": "pl_ZGVuYSBwZXRlcnNvbg",
+      "name": "Dena Peterson",
+      "normalized_name": "dena peterson",
+      "official_designation": null,
+      "designation_source_url": null,
+      "first_seen": "2026-12-12T20:01:40.384Z",
+      "last_seen": "2026-12-12T20:01:40.384Z"
+    },
+    {
+      "id": "pl_amVycnkgb25n",
+      "name": "Jerry Ong",
+      "normalized_name": "jerry ong",
+      "official_designation": null,
+      "designation_source_url": null,
+      "first_seen": "2026-12-12T20:01:40.384Z",
+      "last_seen": "2026-12-12T20:04:48.062Z"
+    },
+    {
+      "id": "pl_anVsaW8gY3J1eg",
+      "name": "Julio Cruz",
+      "normalized_name": "julio cruz",
+      "official_designation": null,
+      "designation_source_url": null,
+      "first_seen": "2026-12-12T19:18:46.567Z",
+      "last_seen": "2026-12-12T19:18:46.567Z"
+    }
+  ]
+}
