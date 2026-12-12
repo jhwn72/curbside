@@ -6,6 +6,8 @@ import { SNAPSHOT_COOKIE } from "../src/onboarding/snapshot.js";
 import { sessionToken, SESSION_COOKIE } from "../src/onboarding/session.js";
 import { createVercelApp } from "../src/vercel.js";
 import onboarding from "../src/onboarding/routes.js";
+import { Hono } from "hono";
+import { defineModule, type AppEnv } from "../src/modules.js";
 import { tempDir } from "./helpers.js";
 import { insertBusiness, profile } from "./matching-fixtures.js";
 
@@ -20,9 +22,9 @@ afterAll(() => {
   else process.env.SESSION_SECRET = saved;
 });
 
-function instance() {
+function instance(extra: Parameters<typeof createVercelApp>[0] = []) {
   const dir = tempDir();
-  return createVercelApp([onboarding], { bundleDir: dir, databasePath: path.join(dir, "db.sqlite") });
+  return createVercelApp([...extra, onboarding], { bundleDir: dir, databasePath: path.join(dir, "db.sqlite") });
 }
 
 const cookieValue = (res: Response, name: string) =>
@@ -77,5 +79,46 @@ describe("profile snapshot across instances", () => {
     const res = await a.app.request("/dev/usage");
     expect(res.status).toBe(404);
     expect(a.ctx.env.NODE_ENV).toBe("production");
+  });
+
+  it("lets POST /v1/auth/session right after extract work on another instance", async () => {
+    const p = profile({ id: "biz-snap-3" });
+    // Stands in for the real extract route: saves the profile, then streams a final event with the session token.
+    const fakeExtract = defineModule({
+      name: "fake-extract",
+      router: new Hono<AppEnv>().post("/v1/onboard/extract", (c) => {
+        insertBusiness(c.get("ctx").db, p);
+        const token = sessionToken(c.get("ctx").env, p.id);
+        return c.body(`{"type":"start","profile_id":"${p.id}"}\n{"type":"final","session_token":"${token}"}\n`, 200, {
+          "Content-Type": "application/x-ndjson; charset=UTF-8",
+        });
+      }),
+    });
+    const a = instance([fakeExtract]);
+    const b = instance();
+
+    const lines = (await (await a.app.request("/v1/onboard/extract", { method: "POST" })).text()).trim().split("\n");
+    expect(JSON.parse(lines[0]!).type).toBe("start");
+    const final = JSON.parse(lines[1]!) as { session_token: string };
+
+    const res = await b.app.request("/v1/auth/session", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ session_token: final.session_token }),
+    });
+    expect(res.status).toBe(204);
+    const session = cookieValue(res, SESSION_COOKIE)!;
+    expect(session.length).toBeLessThan(400); // the cookie session stays small
+    const profileRes = await b.app.request("/v1/profile", { headers: { cookie: `${SESSION_COOKIE}=${session}` } });
+    expect(profileRes.status).toBe(200);
+
+    // A plain token (no snapshot) on a third instance still gets the honest 404.
+    const c = instance();
+    const plain = await c.app.request("/v1/auth/session", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ session_token: sessionToken(c.ctx.env, p.id) }),
+    });
+    expect(plain.status).toBe(404);
   });
 });
