@@ -12,12 +12,12 @@ if (missing.length && env.CURBSIDE_FIXTURES !== "1") {
   process.exit(1);
 }
 
-const { records, dropped, topics, added, updated } = await refreshRules(createContext(env), { log: console.log });
+const { records, dropped, gone, topics, added, updated } = await refreshRules(createContext(env), { log: console.log });
 
 console.log("\nTOPICS");
 for (const t of topics) console.log(`  ${t.topic}: ${t.pages} pages, ${t.found} found${t.error ? ` (${t.error})` : ""}`);
 
-console.log(`\nRULE CHANGES (${records.length}: ${added} new, ${updated} already known)`);
+console.log(`\nRULE CHANGES (${records.length}: ${added} new, ${updated} already known, ${gone.length} removed)`);
 for (const r of records) {
   const affects = r.affects_business_types === "all" ? "all businesses" : r.affects_business_types.join(", ");
   console.log(`\n* ${r.title}
