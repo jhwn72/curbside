@@ -1,4 +1,4 @@
-/* Curbside design tokens: "Clear Day" re-colored for Curbside (v0.1).
+/* Curbside design tokens: "Clear Day" re-colored for Curbside (v1.0).
    Structure, type scale approach, radii, glass and motion come from the Scout system
    (archive/scout/design). Colors follow brief section 7: warm off-white, deep navy text,
    one teal accent for "you", amber for recent suits. No red anywhere.
@@ -6,6 +6,7 @@
    theme.css maps these to Tailwind v4 utilities. See apps/web/DESIGN.md. */
 
 :root {
+  --cs-header-h: 61px;              /* app header height (lg), for the full-bleed map */
   /* ---------- Surfaces (kept from Scout: warm paper) ---------- */
   --cs-ground: #F3EEE6;             /* page background */
   --cs-card: #FFFBF5;               /* solid card */
@@ -16,7 +17,18 @@
   --cs-hairline: rgba(20, 35, 60, .12);
   --cs-line: rgba(20, 35, 60, .28);              /* input borders: 3:1 non-text contrast */
   --cs-fill-subtle: rgba(20, 35, 60, .06);       /* neutral chips, skeletons */
-  --cs-dim: rgba(48, 36, 24, .40);
+  --cs-dim: rgba(48, 36, 24, .40);            /* Clear Day page dim behind a dialog */
+  --cs-dim-blur: blur(8px) saturate(.9);
+  --cs-chip-bg: rgba(255, 255, 255, .72);      /* Clear Day source chip / pill on glass */
+  --cs-field-bg: rgba(255, 255, 255, .66);     /* inset field on glass */
+
+  /* ---------- Map basemap (placeholder tones derived from the palette; see DESIGN.md 2) ---------- */
+  --cs-map-land: #F3EEE6;            /* ground */
+  --cs-map-land-deep: #EBE4D8;       /* parks, campuses, buildings: deeper paper */
+  --cs-map-water: #D7D8D8;           /* navy 14% on paper */
+  --cs-map-road: #FFFBF5;            /* card */
+  --cs-map-road-casing: #E2D8C8;     /* warm hairline */
+  --cs-map-label: #536178;           /* ink-muted */
 
   /* ---------- Ink: deep navy (contrast on --cs-card / --cs-ground) ---------- */
   --cs-ink: #14233C;                /* 15.3 / 13.6, titles and body */
@@ -36,12 +48,17 @@
   --cs-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
   --cs-text-scale: 1;               /* larger-text setting sets this to 1.25 */
 
-  --cs-hero: calc(44px * var(--cs-text-scale));    /* onboarding headline, 400 */
+  --cs-display: calc(56px * var(--cs-text-scale)); /* onboarding headline, 300 (Clear Day landing hero) */
+  --cs-display-phone: calc(36px * var(--cs-text-scale));
+  --cs-title-lg: calc(32px * var(--cs-text-scale)); /* dialog and card titles, 400 (Clear Day card title) */
+  --cs-figure: calc(44px * var(--cs-text-scale));  /* header stat figures, 300 */
+  --cs-hero: calc(44px * var(--cs-text-scale));    /* kept for v0.1 callers */
   --cs-title: calc(28px * var(--cs-text-scale));   /* card titles, 400 */
   --cs-lede: calc(20px * var(--cs-text-scale));    /* prompt text, 400, line 1.5 */
   --cs-body: calc(17px * var(--cs-text-scale));    /* body, 400, line 1.55. Brief: 17px minimum */
   --cs-button: calc(18px * var(--cs-text-scale));  /* 500 */
-  --cs-chip: calc(17px * var(--cs-text-scale));    /* 500 */
+  --cs-chip: calc(16px * var(--cs-text-scale));    /* 500, Clear Day chips and labels */
+  --cs-small: calc(15px * var(--cs-text-scale));   /* captions, tile labels */
   --cs-eyebrow: 15px;                               /* 600, uppercase, .12em tracking */
 
   /* ---------- Shape (kept from Scout) ---------- */
@@ -69,6 +86,9 @@
   --cs-shadow-raised: inset 0 1px 0 #fff, 0 4px 14px rgba(60, 40, 20, .14);
   --cs-shadow-toast: 0 12px 30px rgba(60, 40, 20, .20);
   --cs-shadow-dialog: inset 0 1px 0 #fff, 0 40px 90px rgba(48, 30, 10, .35);
+  --cs-shadow-panel: inset 0 1px 0 rgba(255,255,255,.9), 0 24px 60px rgba(48, 30, 10, .18);  /* glass panels floating over the map */
+  --cs-shadow-chip: 0 1px 3px rgba(60, 40, 20, .12);   /* Clear Day source chip */
+  --cs-halo-you: rgba(15, 118, 110, .45);
 
   /* ---------- Motion (Scout's curves + patterns from designbookmark.com/motion) ---------- */
   --cs-ease: cubic-bezier(.2, .6, .2, 1);          /* calm easing: fades, rises */
@@ -80,4 +100,28 @@
   --cs-field-in: 480ms;             /* profile field "rise and sharpen" */
   --cs-stagger: 70ms;               /* gap between fields arriving together */
   --cs-flyto: 2000ms;               /* map fly-to, brief 7 */
+
+  /* ---------- Night (landing hero only; see MOTION.md "Night to dawn") ----------
+     Q-style: near-black, thin light type, the glows are the only bright things. */
+  --cs-night: #070B12;              /* page */
+  --cs-night-raise: #0D1420;        /* raised panels on night */
+  --cs-night-line: rgba(220, 235, 255, .10);
+  --cs-night-ink: #EEF2F7;          /* 18:1 on --cs-night */
+  --cs-night-ink-soft: #A9B4C4;     /* 9.4:1 */
+  --cs-night-ink-muted: #7D899B;    /* 5.6:1 */
+  --cs-you-glow: #2DD4BF;           /* teal light on night (and glow core on light) */
+  --cs-recent-glow: #FBBF24;        /* amber light on night */
+  --cs-dawn: linear-gradient(180deg, #070B12 0%, #1B2433 38%, #C9B9A4 78%, #F3EEE6 100%); /* night-to-dawn sweep */
+
+  /* ---------- Glow (light app accents; one meaning each, never decoration) ---------- */
+  --cs-glow-you: 0 0 0 1px rgba(45, 212, 191, .55), 0 0 18px rgba(45, 212, 191, .45), 0 0 48px rgba(15, 118, 110, .25);
+  --cs-glow-you-soft: 0 0 24px rgba(45, 212, 191, .28);
+  --cs-glow-recent: 0 0 0 1px rgba(251, 191, 36, .6), 0 0 16px rgba(251, 191, 36, .5), 0 0 40px rgba(245, 165, 36, .25);
+  --cs-glow-edge: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 0 0 1px rgba(255, 255, 255, .5); /* soft light edge on glass */
+  --cs-glow-focus: 0 0 0 3px rgba(20, 35, 60, 1), 0 0 0 6px rgba(45, 212, 191, .35); /* navy ring (AA) + teal light */
+  --cs-glow-night-you: 0 0 12px rgba(45, 212, 191, .8), 0 0 36px rgba(45, 212, 191, .45), 0 0 90px rgba(45, 212, 191, .2);
+  --cs-glow-night-recent: 0 0 10px rgba(251, 191, 36, .8), 0 0 30px rgba(251, 191, 36, .4);
+  --cs-pulse: 2400ms;               /* one slow breath for live glows */
+  --cs-route: 900ms;                /* page transition */
+  --cs-dawn-dur: 1600ms;            /* night-to-dawn */
 }

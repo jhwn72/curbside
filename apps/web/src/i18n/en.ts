@@ -48,6 +48,7 @@ export const en = {
   "card.followup.label": "One quick question",
   "card.followup.send": "Send answer",
   "card.toMap": "See lawsuits near me",
+  "onb.skipToMap": "Skip for now, show my map",
   "toast.saved": "Saved to your profile.",
   "toast.saveFailed": "That change didn't save. Please try again.",
   "card.followup.failed": "That answer didn't go through. You can fix fields on the card instead.",
@@ -165,6 +166,8 @@ export const en = {
   "map.retry": "Try again",
   "map.you": "You",
   "map.noCoords": "We couldn't place your address on the map yet. Check the address on your profile.",
+  "map.confirmEmail": "Alerts are off until you confirm your email.",
+  "map.confirmEmailLink": "Add my email",
   "map.tilesFailed": "The background map didn't load. The list view still works.",
 
   "filters.title": "Filters",
@@ -261,6 +264,24 @@ export const en = {
   "inbox.retry": "Try again",
   "inbox.close": "Close inbox preview",
   "source": "Source",
+  "card.filling": "Filling in your profile",
+  "card.readIn": "Read in {s}s",
+  "card.notSureGroup": "Not sure yet",
+  "card.notSureCount": "{n} details",
+  "card.notSureHint": "You didn't mention these. Tap one to fill it in, or leave it for later.",
+  "map.zoom": "Zoom",
+  "map.zoomIn": "Zoom in",
+  "map.zoomOut": "Zoom out",
+  "card.fromLabel": "From what you said:",
+  // Voice into profile (john/voice-profile)
+  "onb.step.sending": "Sending your words",
+  "onb.step.reading": "Reading what you wrote",
+  "onb.step.found": "Found: {field}",
+  "onb.lang.detected": "Looks like {lang}",
+  "onb.landed": "{field}: {value}",
+  "onb.source.label": "What you wrote",
+  "onb.source.edit": "Edit what I wrote",
+  "onb.fieldsFound": "{n} details found",
 };
 
 export type MessageKey = keyof typeof en;

@@ -3,6 +3,7 @@
 @import "./design/theme.css";
 @import "./design/motion.css";
 @import "maplibre-gl/dist/maplibre-gl.css";
+@import "./design/surfaces.css";
 
 @layer base {
 html { font-size: 100%; }
@@ -23,6 +24,9 @@ body {
 
 a { color: var(--cs-ink); text-underline-offset: 3px; }
 
+/* Long words (translations, 125% text, narrow phones) wrap instead of pushing the layout wider. */
+:where(h1, h2, h3, h4, p, li, label, dt, dd, figcaption, blockquote) { overflow-wrap: break-word; }
+
 .cs-eyebrow {
   font-size: var(--cs-eyebrow); font-weight: 600; letter-spacing: .12em;
   text-transform: uppercase; color: var(--cs-ink-muted);
@@ -39,27 +43,3 @@ a { color: var(--cs-ink); text-underline-offset: 3px; }
 }
 }
 
-/* MapLibre popups in Curbside style */
-.maplibregl-popup-content {
-  border-radius: var(--cs-r-sheet);
-  background: var(--cs-card);
-  box-shadow: var(--cs-shadow-toast);
-  padding: 0;
-  font-family: var(--cs-font);
-}
-.maplibregl-popup-close-button {
-  width: 44px; height: 44px; font-size: 24px; color: var(--cs-ink-soft); border-radius: 0 var(--cs-r-sheet) 0 12px;
-}
-.maplibregl-ctrl-attrib { font-size: 13px; }
-.maplibregl-ctrl-attrib a { color: var(--cs-ink); }
-
-/* The owner's own business on the map: the one teal element ("you"). */
-.cs-you-pin {
-  display: grid; place-items: center;
-  min-width: 52px; height: 34px; padding: 0 12px;
-  border-radius: var(--cs-r-pill);
-  background: var(--cs-you); color: #fff;
-  border: 3px solid var(--cs-card);
-  box-shadow: var(--cs-shadow-raised);
-  font: 600 15px/1 var(--cs-font);
-}
