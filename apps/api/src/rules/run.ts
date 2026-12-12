@@ -17,7 +17,7 @@ const { records, dropped, gone, topics, added, updated } = await refreshRules(cr
 console.log("\nTOPICS");
 for (const t of topics) console.log(`  ${t.topic}: ${t.pages} pages, ${t.found} found${t.error ? ` (${t.error})` : ""}`);
 
-console.log(`\nRULE CHANGES (${records.length}: ${added} new, ${updated} already known, ${gone.length} stored bills removed)`);
+console.log(`\nRULE CHANGES (${records.length}: ${added} new, ${updated} already known, ${gone.length} removed)`);
 for (const r of records) {
   const affects = r.affects_business_types === "all" ? "all businesses" : r.affects_business_types.join(", ");
   console.log(`\n* ${r.title}

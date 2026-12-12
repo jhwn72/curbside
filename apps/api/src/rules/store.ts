@@ -4,30 +4,41 @@ import type { AppContext } from "../modules.js";
 import { billIdOf, isProposedBill, sessionIsOver } from "./bills.js";
 import type { Log } from "./collect.js";
 import { runRuleRadar, type RadarResult } from "./radar.js";
-import { joinSources, statusOn, undoesAdoption } from "./verify.js";
+import { compareAge, joinReadings, joinSources, statusOn, type Finding } from "./verify.js";
 
 const CURSOR = "rules";
 
+const onDay = (rule: Finding, day: Date): Finding => ({ ...rule, status: statusOn(rule.status, rule.effective_date, day) });
+
+/** What to store after a new reading of a rule already on file. */
+function mergeStored(record: Finding, old: Finding, day: Date): Finding {
+  const sources = joinSources(old.sources, record.sources);
+  if (compareAge(record, old) < 0) return { ...old, sources };
+  const joined = onDay(joinReadings(record, old), day);
+  const changed = joined.status !== old.status || joined.effective_date !== old.effective_date || joined.last_action !== old.last_action;
+  // Same news in other words: keep ours, because new wording makes matching write every owner's note again.
+  return changed ? joined : { ...old, sources, confidence: record.confidence };
+}
+
 /** Adds new rules and updates known ones. Rules missing from a run stay: a search not finding one proves nothing. */
-export function saveRules(db: DB, records: RuleChange[], seenAt = nowIso()): { added: number; updated: number } {
-  const find = db.prepare("SELECT record FROM rule_changes WHERE id = ?");
+export function saveRules(db: DB, records: Finding[], seenAt = nowIso()): { added: number; updated: number } {
+  const find = db.prepare("SELECT record, last_action FROM rule_changes WHERE id = ?");
   const write = db.prepare(
-    `INSERT INTO rule_changes (id, title, jurisdiction, kind, status, effective_date, record, confidence, first_seen, last_seen)
-     VALUES (@id, @title, @jurisdiction, @kind, @status, @effective_date, @record, @confidence, @seenAt, @seenAt)
-     ON CONFLICT (id) DO UPDATE SET title = excluded.title, kind = excluded.kind, status = excluded.status,
-       effective_date = excluded.effective_date, record = excluded.record, confidence = excluded.confidence, last_seen = excluded.last_seen`,
+    `INSERT INTO rule_changes (id, title, jurisdiction, kind, status, effective_date, last_action, record, confidence, first_seen, last_seen)
+     VALUES (@id, @title, @jurisdiction, @kind, @status, @effective_date, @last_action, @record, @confidence, @seenAt, @seenAt)
+     ON CONFLICT (id) DO UPDATE SET title = excluded.title, kind = excluded.kind, status = excluded.status, effective_date = excluded.effective_date,
+       last_action = excluded.last_action, record = excluded.record, confidence = excluded.confidence, last_seen = excluded.last_seen`,
   );
+  const day = new Date(seenAt);
   let added = 0;
   db.transaction(() => {
     for (const record of records) {
-      const old = parseJson<RuleChange | null>((find.get(record.id) as { record: string } | undefined)?.record, null);
-      if (!old) added++;
-      // The newest reading wins, keeping sources and a date found earlier. A date planned for a proposal isn't kept once it's adopted.
-      const [best, rest] = old && undoesAdoption(record, old) ? [old, record] : [record, old];
-      const effective_date = best.effective_date ?? (rest && !undoesAdoption(rest, best) ? rest.effective_date : undefined);
-      const status = statusOn(best.status, effective_date, new Date(seenAt));
-      const merged: RuleChange = { ...best, status, sources: joinSources(best.sources, rest?.sources ?? []), ...(effective_date && { effective_date }) };
-      write.run({ ...merged, effective_date: effective_date ?? null, record: JSON.stringify(merged), seenAt });
+      const row = find.get(record.id) as { record: string; last_action: string | null } | undefined;
+      if (!row) added++;
+      const old = RuleChangeSchema.safeParse(parseJson(row?.record, null)).data;
+      const merged = old ? mergeStored(record, onDay({ ...old, ...(row?.last_action && { last_action: row.last_action }) }, day), day) : onDay(record, day);
+      const rule = RuleChangeSchema.parse(merged); // leaves out last_action, which has its own column
+      write.run({ ...rule, effective_date: rule.effective_date ?? null, last_action: merged.last_action ?? null, record: JSON.stringify(rule), seenAt });
     }
   })();
   return { added, updated: records.length - added };
@@ -77,11 +88,11 @@ export function updateStatuses(db: DB, now = new Date()): number {
   return changed.length;
 }
 
-/** Rules worth showing this business, best match first. */
+/** Rules worth showing this business, best match first. One that covers every business but no physical feature scores low, yet still applies. */
 export function rulesFor(profile: BusinessProfile, rules: RuleChange[]): RuleChange[] {
   return rules
-    .map((rule) => ({ rule, score: scoreRuleChange(profile, rule).score }))
-    .filter(({ score }) => score >= WEEKLY_SUMMARY_THRESHOLD)
+    .map((rule) => ({ rule, ...scoreRuleChange(profile, rule) }))
+    .filter(({ rule, score, applies }) => score >= WEEKLY_SUMMARY_THRESHOLD || (applies && rule.affects_business_types === "all" && !rule.affects_features.length))
     .sort((a, b) => b.score - a.score)
     .map(({ rule }) => rule);
 }
@@ -109,6 +120,12 @@ export function refreshRules(ctx: AppContext, options: { log?: Log; fetch?: type
   })().finally(() => (running = undefined));
   return running;
 }
+
+/**
+ * A run costs money, so only a production server starts one by itself. RADAR_SCHEDULE=1 turns the daily run on anywhere,
+ * and 0 turns it off, as for the lawsuit radar.
+ */
+export const runsDaily = (schedule: string | undefined, nodeEnv: string) => schedule === "1" || (schedule !== "0" && nodeEnv === "production");
 
 /** True when the last finished run was at least a day ago. Stored, so a restart doesn't trigger another run. */
 export function refreshIsDue(db: DB, now = new Date()): boolean {
