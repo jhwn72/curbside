@@ -263,4 +263,5 @@ export const zhHant: Messages = {
   "map.zoom": "縮放",
   "map.zoomIn": "放大",
   "map.zoomOut": "縮小",
+  "card.fromLabel": "來自您說的話：",
 };

@@ -6,7 +6,9 @@ import { useId } from "react";
 import type { Loadable } from "@/lib/useEndpoint";
 import { useI18n } from "@/i18n";
 import type { MessageKey } from "@/i18n/en";
-import { Button, Card } from "@/components/ui";
+import { BRAND } from "@curbside/shared";
+import { Button } from "@/components/ui";
+import { Eyebrow, GlassPanel, MailFrame, StateCard, StatusPill } from "@/components/clearday";
 import { NearItem, StateLine } from "./SidePanel";
 import { useFirstAlert, withBaseTarget } from "./useFirstAlert";
 import type { NearMe } from "./feed";
@@ -33,16 +35,20 @@ export function InboxPreview({
   const { res, retry } = useFirstAlert();
 
   return (
-    <Card as="section" aria-labelledby={titleId} className="cs-slide-in flex flex-col gap-3 !p-6 ring-2 ring-you">
+    // Grows out of the page like Clear Day's warning dialog (spring, one teal halo pulse).
+    <GlassPanel kind="dialog" aria-labelledby={titleId} className="cs-pop cs-arrive relative flex origin-top-right flex-col gap-4 p-6">
       <div className="flex items-start justify-between gap-3">
-        <h2 id={titleId} className="text-[22px] leading-snug font-semibold text-ink">
-          {t("inbox.title")}
-        </h2>
+        <div className="flex flex-col gap-1">
+          <Eyebrow>{t("inbox.from")}</Eyebrow>
+          <h2 id={titleId} className="text-title leading-snug font-normal text-ink">
+            {t("inbox.title")}
+          </h2>
+        </div>
         <button
           type="button"
           onClick={onClose}
           aria-label={t("inbox.close")}
-          className="cs-gel grid h-11 w-11 flex-none place-items-center rounded-full text-ink-soft hover:bg-fill-subtle hover:text-ink"
+          className="cs-gel grid h-11 w-11 flex-none place-items-center rounded-full bg-pill text-ink-soft shadow-raised hover:bg-card hover:text-ink"
         >
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" />
@@ -52,30 +58,33 @@ export function InboxPreview({
 
       <div aria-live="polite" className="flex flex-col gap-3">
         {res.state === "loading" && (
-          <p className="cs-thinking text-body font-medium" role="status">
-            {t("inbox.loading")}
-          </p>
+          <div role="status" className="flex flex-col gap-4">
+            <StatusPill phases={[t("inbox.loading")]} />
+            <div className="cs-skeleton h-[220px] rounded-[22px]" aria-hidden="true" />
+          </div>
         )}
 
         {res.state === "ok" && (
-          <article className="cs-slide-in flex flex-col gap-2">
-            <p className="text-[15px] text-ink-muted">{t("inbox.from")}</p>
-            <p className="font-semibold text-ink">{res.data.subject}</p>
-            {STATUS[res.data.status] && <p className="text-[15px] text-you-text">{t(STATUS[res.data.status])}</p>}
-            {/* The email's own HTML, isolated: no scripts, links open in a new tab. */}
-            <iframe
-              title={t("inbox.frame")}
-              srcDoc={withBaseTarget(res.data.html)}
-              sandbox="allow-popups allow-popups-to-escape-sandbox"
-              className="h-[480px] w-full rounded-field border border-hairline bg-white"
-            />
-          </article>
+          <div className="cs-rise">
+            <MailFrame
+              from={BRAND.name}
+              subject={res.data.subject}
+              status={STATUS[res.data.status] && <StateCard tone="you" bare title={t(STATUS[res.data.status])} />}
+            >
+              {/* The email's own HTML, isolated: no scripts, links open in a new tab. */}
+              <iframe
+                title={t("inbox.frame")}
+                srcDoc={withBaseTarget(res.data.html)}
+                sandbox="allow-popups allow-popups-to-escape-sandbox"
+                className="block h-[480px] w-full bg-white"
+              />
+            </MailFrame>
+          </div>
         )}
 
         {res.state === "none_yet" && (
           <div className="cs-slide-in flex flex-col gap-3">
-            <p className="font-semibold text-ink">{t("inbox.soon.title")}</p>
-            <p className="text-ink-soft">{t("inbox.soon.body")}</p>
+            <StateCard title={t("inbox.soon.title")}>{t("inbox.soon.body")}</StateCard>
             <StateLine res={near} empty="panel.near.empty" isEmpty={(d) => d.items.length === 0}>
               {(d) => (
                 <ul className="flex flex-col gap-5">
@@ -92,16 +101,19 @@ export function InboxPreview({
 
         {(res.state === "api_down" || res.state === "error") && (
           <div className="flex flex-col gap-3">
-            <p className="text-ink">
+            <StateCard
+              action={
+                <Button variant="secondary" className="min-h-11 px-5" onClick={retry}>
+                  {t("inbox.retry")}
+                </Button>
+              }
+            >
               {t("inbox.error")} {res.state === "api_down" ? t("panel.api_down") : res.message ? `(${res.message})` : ""}
-            </p>
-            <Button variant="secondary" className="min-h-11 self-start px-5" onClick={retry}>
-              {t("inbox.retry")}
-            </Button>
+            </StateCard>
           </div>
         )}
       </div>
-    </Card>
+    </GlassPanel>
   );
 }
 

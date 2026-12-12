@@ -263,4 +263,5 @@ export const es: Messages = {
   "map.zoom": "Zoom",
   "map.zoomIn": "Acercar",
   "map.zoomOut": "Alejar",
+  "card.fromLabel": "De lo que usted dijo:",
 };

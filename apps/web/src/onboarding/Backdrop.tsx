@@ -16,8 +16,11 @@ export function Backdrop() {
     };
   }, []);
   return (
-    <div className="cs-fade pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
-      <MapView decorative records={records} />
+    <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+      {/* The map stays put while the page scrolls over it. */}
+      <div className="cs-fade sticky top-0 h-[100svh] overflow-hidden">
+        <MapView decorative records={records} />
+      </div>
     </div>
   );
 }

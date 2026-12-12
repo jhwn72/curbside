@@ -137,16 +137,26 @@ export function StateCard({
   children,
   action,
   tone = "neutral",
+  bare,
   className,
 }: {
   title?: string;
   children?: ReactNode;
   action?: ReactNode;
   tone?: "neutral" | "you" | "quiet";
+  /** No surface of its own: for a state that sits directly on a glass panel. */
+  bare?: boolean;
   className?: string;
 }) {
   return (
-    <div role="status" className={cx("cs-rise flex flex-col gap-2 rounded-banner px-5 py-4", tone === "quiet" ? "bg-fill-subtle" : "cs-tile !px-5 !py-4", className)}>
+    <div
+      role="status"
+      className={cx(
+        "cs-rise flex flex-col gap-2",
+        bare ? "" : tone === "quiet" ? "rounded-banner bg-fill-subtle px-5 py-4" : "cs-tile rounded-banner !px-5 !py-4",
+        className,
+      )}
+    >
       {title && (
         <p className="flex items-center gap-2.5 text-body font-semibold text-ink">
           {tone === "you" ? (

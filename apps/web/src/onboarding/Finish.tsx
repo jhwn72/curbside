@@ -4,7 +4,8 @@
 import { useId, useState } from "react";
 import { useI18n } from "@/i18n";
 import type { MessageKey } from "@/i18n/en";
-import { Button, Field, Input, LoadingButton, Notice, Switch } from "@/components/ui";
+import { Field, Input, LoadingButton, Notice, Switch } from "@/components/ui";
+import { ChoicePair, Eyebrow, SourceChip, StateCard, StatusPill } from "@/components/clearday";
 import type { PartialProfile } from "./extract";
 import { devLinkHere, useLookup, useMagicLink, type Suggestion } from "./useFinish";
 
@@ -20,24 +21,24 @@ export function Lookup({ profileId, onProfile }: { profileId: string; onProfile:
 
   if (state === "loading") {
     return (
-      <p className="cs-thinking text-body font-medium" role="status">
-        {t("lookup.searching")}
-      </p>
+      <div role="status">
+        <StatusPill phases={[t("lookup.searching")]} />
+      </div>
     );
   }
-  if (state === "failed") return <Notice>{t("lookup.failed")}</Notice>;
+  if (state === "failed") return <StateCard tone="quiet">{t("lookup.failed")}</StateCard>;
   if (state.status === "not_needed") return null;
-  if (!state.suggestions.length) return <Notice>{t("lookup.none")}</Notice>;
+  if (!state.suggestions.length) return <StateCard tone="quiet">{t("lookup.none")}</StateCard>;
 
   return (
-    <section aria-labelledby={titleId} className="cs-rise flex flex-col gap-3 rounded-banner border border-hairline bg-card p-5">
-      <h3 id={titleId} className="text-[20px] font-semibold text-ink">
+    <section aria-labelledby={titleId} className="cs-rise cs-tile flex flex-col gap-4 !rounded-[28px] !p-6">
+      <h3 id={titleId} className="text-title font-semibold text-ink">
         {t("lookup.title")}
       </h3>
-      <p className="text-[15px] leading-snug text-ink-soft">
+      <p className="text-body leading-snug text-ink-soft">
         {t(state.status === "several_matches" ? "lookup.several" : "lookup.hint")}
       </p>
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-5">
         {state.suggestions.map((s) => (
           <SuggestionRow key={s.id} s={s} onDecide={(accept) => decide(s, accept)} />
         ))}
@@ -57,37 +58,35 @@ function SuggestionRow({ s, onDecide }: { s: Suggestion; onDecide: (accept: bool
     setBusy(false);
   };
   return (
-    <li className="flex flex-col gap-2 border-t border-hairline pt-3 first:border-t-0 first:pt-0">
-      <p className="text-[15px] font-medium text-ink-muted">{label}</p>
-      <p className="text-body break-words text-ink">{s.value}</p>
-      {s.candidate && <p className="text-[15px] text-ink-soft">{t("lookup.candidate", { name: s.candidate })}</p>}
-      <p className="text-[15px] text-ink-soft">
-        {t("lookup.sources")}{" "}
-        {s.sources.map((src, i) => (
-          <span key={src.url}>
-            {i > 0 && ", "}
-            <a href={src.url} target="_blank" rel="noreferrer" className="underline">
+    <li className="flex flex-col gap-3 border-t border-hairline pt-5 first:border-t-0 first:pt-0">
+      <div className="flex flex-col gap-1">
+        <Eyebrow>{label}</Eyebrow>
+        <p className="text-[22px] leading-snug font-normal break-words text-ink">{s.value}</p>
+        {s.candidate && <p className="text-small text-ink-soft">{t("lookup.candidate", { name: s.candidate })}</p>}
+      </div>
+      <div className="flex flex-col gap-2">
+        <p className="text-small text-ink-muted">{t("lookup.sources")}</p>
+        <div className="flex flex-wrap gap-2">
+          {s.sources.map((src, i) => (
+            <SourceChip key={src.url} n={i + 1} href={src.url} title={src.title}>
               {src.publisher || src.title}
-            </a>
-          </span>
-        ))}
-      </p>
+            </SourceChip>
+          ))}
+        </div>
+      </div>
       <div aria-live="polite">
         {s.status === "pending" ? (
-          <div className="flex flex-wrap gap-3">
-            <Button className="min-h-11 px-5" disabled={busy} onClick={() => go(true)}>
-              {t("lookup.yes")}
-            </Button>
-            <Button variant="secondary" className="min-h-11 px-5" disabled={busy} onClick={() => go(false)}>
-              {t("lookup.no")}
-            </Button>
-          </div>
+          <ChoicePair
+            disabled={busy}
+            first={{ label: t("lookup.yes"), onClick: () => void go(true) }}
+            second={{ label: t("lookup.no"), onClick: () => void go(false) }}
+          />
+        ) : s.status === "confirmed" ? (
+          <StateCard tone="you" title={t("lookup.confirmed")} />
         ) : (
-          <p className={s.status === "confirmed" ? "font-medium text-you-text" : "text-ink-muted"}>
-            {t(s.status === "confirmed" ? "lookup.confirmed" : "lookup.rejected")}
-          </p>
+          <p className="text-body text-ink-muted">{t("lookup.rejected")}</p>
         )}
-        {failed && <p className="text-ink-soft">{t("toast.saveFailed")}</p>}
+        {failed && <p className="mt-2 text-body text-ink-soft">{t("toast.saveFailed")}</p>}
       </div>
     </li>
   );
@@ -116,12 +115,12 @@ export function EmailStep({ profileId, linkIssue }: { profileId?: string; linkIs
     : null;
 
   return (
-    <section aria-labelledby={titleId} className="cs-rise flex flex-col gap-4 rounded-banner border border-hairline bg-card p-5">
-      <h3 id={titleId} className="text-[20px] font-semibold text-ink">
+    <section aria-labelledby={titleId} className="cs-rise cs-tile flex flex-col gap-4 !rounded-[28px] !p-6">
+      <h3 id={titleId} className="text-title font-semibold text-ink">
         {t("email.title")}
       </h3>
       {linkIssue && <Notice>{t(linkIssue === "in_use" ? "onb.emailInUse" : "onb.linkExpired")}</Notice>}
-      <p id={hintId} className="text-[15px] leading-snug text-ink-soft">
+      <p id={hintId} className="text-body leading-snug text-ink-soft">
         {profileId ? t("email.hint") : t("email.needsProfile")}
       </p>
       {profileId && (
@@ -162,12 +161,12 @@ export function EmailStep({ profileId, linkIssue }: { profileId?: string; linkIs
       )}
       <div aria-live="polite" className="flex flex-col gap-3">
         {message && <p className="text-body text-ink">{t(message)}</p>}
-        {answer?.status === "sent" && <p className="text-body text-ink">{t("email.sent", { email: sentTo })}</p>}
+        {answer?.status === "sent" && <StateCard tone="you" title={t("email.sentLabel")}>{t("email.sent", { email: sentTo })}</StateCard>}
         {/* Dev builds only: without an email provider the link stays in the outbox; the API returns it in development. */}
         {import.meta.env.DEV && answer?.status === "outbox" && answer.dev_link && (
-          <div className="flex flex-col gap-2 rounded-field border border-dashed border-line p-4">
+          <div className="flex flex-col gap-2 rounded-sheet border border-dashed border-line p-4">
             <p className="font-semibold text-ink">{t("email.dev.title")}</p>
-            <p className="text-[15px] leading-snug text-ink-soft">{t("email.dev.hint")}</p>
+            <p className="text-small leading-snug text-ink-soft">{t("email.dev.hint")}</p>
             <a
               href={devLinkHere(answer.dev_link)}
               className="cs-gel inline-flex min-h-11 items-center self-start rounded-full bg-ink px-5 font-medium text-card no-underline"

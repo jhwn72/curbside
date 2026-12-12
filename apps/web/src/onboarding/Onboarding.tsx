@@ -191,7 +191,7 @@ export function Onboarding({
                     <label className="cs-pill relative min-h-12 cursor-pointer pr-4 pl-4">
                       <span className="sr-only">{t("onb.mic.lang")}</span>
                       <GlobeIcon />
-                      <span aria-hidden="true" className="max-w-36 truncate">
+                      <span aria-hidden="true" className="max-w-28 truncate">
                         {speechOptions(speechLang).find((o) => o.tag === speechLang)?.label ?? speechLang}
                       </span>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">

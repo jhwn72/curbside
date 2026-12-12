@@ -282,7 +282,7 @@ export function MapView({
         {...(decorative ? { "aria-hidden": true, inert: true } : { role: "region", "aria-label": t("map.region") })}
       />
       {!decorative && (
-        <div className="absolute top-4 right-4 z-10 hidden sm:block">
+        <div className="absolute top-4 right-4 z-10 hidden sm:block lg:top-auto lg:right-[464px] lg:bottom-10">
           <GlassButtonGroup aria-label={t("map.zoom")} orientation="vertical" size="lg" material="clear">
             <GlassButtonGroupItem aria-label={t("map.zoomIn")} onClick={() => map.current?.zoomIn({ duration: reduced ? 0 : 300 })}>
               <ZoomIcon plus />

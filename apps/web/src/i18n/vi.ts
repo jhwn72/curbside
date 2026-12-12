@@ -263,4 +263,5 @@ export const vi: Messages = {
   "map.zoom": "Thu phóng",
   "map.zoomIn": "Phóng to",
   "map.zoomOut": "Thu nhỏ",
+  "card.fromLabel": "Từ lời bạn nói:",
 };

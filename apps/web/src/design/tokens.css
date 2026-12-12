@@ -6,6 +6,7 @@
    theme.css maps these to Tailwind v4 utilities. See apps/web/DESIGN.md. */
 
 :root {
+  --cs-header-h: 61px;              /* app header height (lg), for the full-bleed map */
   /* ---------- Surfaces (kept from Scout: warm paper) ---------- */
   --cs-ground: #F3EEE6;             /* page background */
   --cs-card: #FFFBF5;               /* solid card */

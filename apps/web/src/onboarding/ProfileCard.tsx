@@ -103,6 +103,12 @@ export function ProfileCard({
   );
 }
 
+/** A quote that only repeats the value ("Westminster" → Westminster) adds nothing, so it isn't shown. */
+const norm = (x: string) => x.toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+const sameWords = (quote: string, shown: string) => {
+  const q = norm(quote);
+  return q === norm(shown) || norm(shown).includes(q);
+};
 const isUnknown = (v: unknown) => v === undefined || v === null || v === "" || (Array.isArray(v) && v.length === 0);
 const WIDE = new Set(["name", "business_type", "address", "online.website_url", "languages", "facility.entrance.door_type"]);
 
@@ -237,7 +243,9 @@ function FieldRow({
         {display(def, value, detail, t, locale)}
         {edited && <span className="ml-2 inline-flex rounded-full bg-you-tint px-2.5 py-0.5 align-middle text-small font-medium text-you-text">{t("card.edited")}</span>}
       </p>
-      {quote && !editing && <QuoteChip>{t("card.from", { quote })}</QuoteChip>}
+      {quote && !editing && !sameWords(quote, display(def, value, detail, t, locale)) && (
+        <QuoteChip label={t("card.fromLabel")}>“{quote}”</QuoteChip>
+      )}
       {!editing && (
         <button
           ref={editBtn}

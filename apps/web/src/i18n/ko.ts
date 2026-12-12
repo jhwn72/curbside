@@ -263,4 +263,5 @@ export const ko: Messages = {
   "map.zoom": "확대/축소",
   "map.zoomIn": "확대",
   "map.zoomOut": "축소",
+  "card.fromLabel": "말씀하신 내용:",
 };

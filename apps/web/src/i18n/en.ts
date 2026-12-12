@@ -269,6 +269,7 @@ export const en = {
   "map.zoom": "Zoom",
   "map.zoomIn": "Zoom in",
   "map.zoomOut": "Zoom out",
+  "card.fromLabel": "From what you said:",
 };
 
 export type MessageKey = keyof typeof en;
