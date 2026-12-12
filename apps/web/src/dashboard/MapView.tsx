@@ -173,6 +173,8 @@ export function MapView({
     if (!m || !r.coords) return;
     popup.current?.remove();
     setPopupRecord(r);
+    // Leave room above the pin for the popup card.
+    m.easeTo({ center: r.coords, offset: [0, Math.min(180, m.getContainer().clientHeight / 3)], duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 400 });
     popup.current = new maplibregl.Popup({ maxWidth: "360px", focusAfterOpen: true, closeButton: true })
       .setLngLat(r.coords)
       .setDOMContent(popupNode.current)

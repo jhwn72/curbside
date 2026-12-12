@@ -69,7 +69,7 @@ export function ProfileCard({
         return (
           <div key={g} className="flex flex-col gap-1">
             <h3 className="cs-eyebrow cs-fade">{t(g)}</h3>
-            <dl className="flex flex-col divide-y divide-hairline">
+            <ul className="flex flex-col divide-y divide-hairline">
               {rows.map((f) => (
                 <FieldRow
                   key={f.path}
@@ -82,7 +82,7 @@ export function ProfileCard({
                   onSave={(v) => onEdit(f.path, v)}
                 />
               ))}
-            </dl>
+            </ul>
           </div>
         );
       })}
@@ -122,14 +122,14 @@ function FieldRow({
   };
 
   return (
-    <div className="group cs-field-in py-3" style={{ ["--i" as string]: index }}>
+    <li className="group cs-field-in py-3" style={{ ["--i" as string]: index }}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <dt className="text-[15px] font-medium text-ink-muted">{label}</dt>
-          <dd className={unknown ? "text-body text-ink-muted italic" : "text-body break-words text-ink"}>
+          <p className="text-[15px] font-medium text-ink-muted">{label}</p>
+          <p className={unknown ? "text-body text-ink-muted italic" : "text-body break-words text-ink"}>
             {unknown ? t("card.notSure") : display(def, value, detail, t, locale)}
             {edited && <span className="ml-2 rounded-full bg-you-tint px-2 py-0.5 text-[15px] font-medium text-you-text not-italic">{t("card.edited")}</span>}
-          </dd>
+          </p>
           {quote && (
             <p
               id={quoteId}
@@ -171,7 +171,7 @@ function FieldRow({
           }}
         />
       )}
-    </div>
+    </li>
   );
 }
 

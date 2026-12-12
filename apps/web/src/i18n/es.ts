@@ -144,7 +144,7 @@ export const es: Messages = {
   "filters.similar": "Parecidos a usted",
   "filters.similarHint": "Solo demandas contra negocios como el suyo que citaron cosas que usted tiene.",
   "filters.similarNeedsProfile": "Cree su perfil para usar esto.",
-  "filters.count": "{n} registros mostrados",
+  "filters.count": "Registros mostrados: {n}",
 
   "p.filed": "Presentada",
   "p.court": "Tribunal",

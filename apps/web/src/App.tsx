@@ -21,6 +21,7 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    window.scrollTo(0, 0);
     document.getElementById("main")?.focus({ preventScroll: true });
   }, [route]);
 
@@ -46,12 +47,12 @@ export function App() {
       <a href="#main" className="sr-only-focusable fixed top-3 left-3 z-50 rounded-full bg-ink px-5 py-3 text-card">
         {t("app.skip")}
       </a>
-      <header className="cs-glass sticky top-0 z-40 border-b border-hairline">
+      <header className="cs-glass z-40 border-b border-hairline sm:sticky sm:top-0">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 sm:px-6">
           <a href="#/" className="mr-auto text-[22px] font-semibold tracking-tight text-ink no-underline">
             {BRAND.name}
           </a>
-          <nav aria-label={t("nav.label")} className="flex gap-1">
+          <nav aria-label={t("nav.label")} className="order-last flex w-full gap-1 sm:order-none sm:w-auto">
             {navLink("profile", t("nav.profile"))}
             {navLink("map", t("nav.map"))}
           </nav>

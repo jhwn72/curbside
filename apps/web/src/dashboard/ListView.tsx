@@ -9,7 +9,10 @@ export function ListView({ records, onShowOnMap }: { records: MapRecord[]; onSho
   const { t, locale } = useI18n();
   const sorted = [...records].sort((a, b) => (b.filed_date ?? "").localeCompare(a.filed_date ?? ""));
   return (
-    <section aria-label={t("list.caption")} className="h-full overflow-y-auto">
+    <section aria-labelledby="list-caption" className="h-full overflow-y-auto">
+      <h2 id="list-caption" className="sr-only">
+        {t("list.caption")}
+      </h2>
       <ul className="flex flex-col gap-3 p-1">
         {sorted.map((r, i) => (
           <li key={r.id} className="cs-rise" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>

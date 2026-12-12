@@ -4,6 +4,7 @@
 @import "./design/motion.css";
 @import "maplibre-gl/dist/maplibre-gl.css";
 
+@layer base {
 html { font-size: 100%; }
 body {
   margin: 0;
@@ -35,6 +36,7 @@ a { color: var(--cs-ink); text-underline-offset: 3px; }
 
 .sr-only-focusable:not(:focus) {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
 }
 
 /* MapLibre popups in Curbside style */

@@ -12,12 +12,14 @@ createRoot(document.getElementById("root")!).render(
   </StrictMode>,
 );
 
-// Dev-only accessibility check: open the app with ?axe to log axe-core results to the console.
+// Dev-only accessibility check: open the app with ?axe, then call window.__runAxe() in the
+// console on any screen. Results are logged and returned.
 if (import.meta.env.DEV && new URLSearchParams(location.search).has("axe")) {
-  import("axe-core").then(async ({ default: axe }) => {
-    await new Promise((r) => setTimeout(r, 1500));
+  (window as unknown as { __runAxe: () => Promise<unknown> }).__runAxe = async () => {
+    const { default: axe } = await import("axe-core");
     const res = await axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"] });
-    (window as unknown as { __axe: unknown }).__axe = res;
-    console.info("[axe]", res.violations.map((v) => `${v.impact} ${v.id}: ${v.nodes.length}`));
-  });
+    const summary = res.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.map((n) => n.target.join(" ")) }));
+    console.info("[axe]", summary);
+    return summary;
+  };
 }

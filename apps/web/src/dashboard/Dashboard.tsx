@@ -73,8 +73,8 @@ export function Dashboard({ profile }: { profile: PartialProfile }) {
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(340px,1fr)]">
         <div className="flex min-w-0 flex-col gap-4">
-          <details className="group rounded-card bg-card shadow-card" open={typeof window !== "undefined" && window.innerWidth >= 1024}>
-            <summary className="flex min-h-14 cursor-pointer items-center justify-between px-6 text-[20px] font-semibold text-ink">
+          <details className="group rounded-card bg-card shadow-card">
+            <summary className="flex min-h-[var(--cs-button-h)] cursor-pointer items-center justify-between px-6 text-[20px] font-semibold text-ink">
               {t("filters.title")}
               <span aria-hidden="true" className="text-ink-muted transition-transform duration-300 ease-calm group-open:rotate-180">
                 ▾
