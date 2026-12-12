@@ -136,6 +136,10 @@ export function markSaved(db: DB, id: string) {
   })();
 }
 
+/** Lets an email that was only ever saved be sent after all. False when Resend may already have it. */
+export const reopenSaved = (db: DB, id: string): boolean =>
+  db.prepare("UPDATE alert_deliveries SET state = 'pending' WHERE email_id = ? AND state = 'outbox' AND attempts = 0").run(id).changes === 1;
+
 /** Resend accepted the email, so its matches count as alerted. */
 export function markSent(db: DB, email: StoredEmail, now: Date, providerId: string | null) {
   db.transaction(() => {

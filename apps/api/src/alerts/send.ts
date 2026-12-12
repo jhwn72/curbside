@@ -1,8 +1,7 @@
 // The one way an alert email goes out. Safe to call repeatedly.
-import type { AlertEmailInput } from "@curbside/shared";
 import type { AppContext } from "../context.js";
 import type { ApplicabilityProvider } from "../matching/applicability.js";
-import { findProblems, renderAlertEmail } from "./emails.js";
+import { findProblems, renderEmail, type Alert } from "./emails.js";
 import {
   beginAttempt, claim, emailedRecords, getByKey, getEmail, instantInProgress, markSaved, markSent, markUnsent, needsReview, recordKey,
   type StoredEmail,
@@ -30,7 +29,8 @@ export function precheck({ db }: AppContext, businessId: string, kind: AlertKind
   if (kind === "instant" && instantInProgress(db, businessId, now)) return { skip: "an earlier instant alert went out today or is still being sent" };
 }
 
-export async function sendAlert(ctx: AppContext, input: AlertEmailInput, deps: AlertDeps = {}): Promise<SendResult> {
+export async function sendAlert(ctx: AppContext, alert: Alert, deps: AlertDeps = {}): Promise<SendResult> {
+  const { input } = alert;
   const { kind, profile } = input;
   const now = clock(deps);
   const check = precheck(ctx, profile.id, kind, now);
@@ -45,7 +45,7 @@ export async function sendAlert(ctx: AppContext, input: AlertEmailInput, deps: A
   const fresh = { ...input, items };
   const problems = findProblems(fresh);
   if (problems.length) return { status: "rejected", reason: problems.join("; ") };
-  const rendered = await renderAlertEmail(fresh);
+  const rendered = await renderEmail(ctx, { ...alert, input: fresh });
 
   // The owner may have unsubscribed or deleted the profile while the email was being written.
   const owner = getOwner(ctx.db, profile.id);

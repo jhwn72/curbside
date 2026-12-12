@@ -22,11 +22,11 @@ export const confirmedOwners = (db: DB) =>
 
 /** Why this owner must not get this kind of email, or undefined when it's fine. */
 export function blockedReason(owner: Owner | undefined, kind: AlertKind): string | undefined {
-  if (!owner) return "business not found";
-  if (!owner.email || !owner.email_confirmed_at) return "email address not confirmed";
+  if (!owner) return "business_not_found";
+  if (!owner.email || !owner.email_confirmed_at) return "email_not_confirmed";
   if (owner.unsubscribed_at) return "unsubscribed";
-  if (kind === "instant" && !owner.alert_instant) return "instant alerts are turned off";
-  if (kind === "weekly" && !owner.alert_weekly) return "weekly alerts are turned off";
+  if (kind === "instant" && !owner.alert_instant) return "instant_alerts_off";
+  if (kind === "weekly" && !owner.alert_weekly) return "weekly_alerts_off";
 }
 
 export type LinkAction = "unsubscribe" | "delete";

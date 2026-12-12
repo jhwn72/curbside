@@ -23,13 +23,13 @@ export function alertOwner(ctx: AppContext, businessId: string, kind: AlertKind,
 async function buildAndSend(ctx: AppContext, businessId: string, kind: AlertKind, deps: AlertDeps): Promise<SendResult> {
   const check = precheck(ctx, businessId, kind, clock(deps));
   if (check) return "skip" in check ? { status: "skipped", reason: check.skip } : deliver(ctx, check.existing.id, deps);
-  const { input, withheld } = await buildAlert(ctx, getOwner(ctx.db, businessId)!, kind, deps);
-  if (!input.items.length) {
-    if (kind === "instant") return { status: withheld ? "not_ready" : "skipped", reason: "nothing new to send" };
+  const alert = await buildAlert(ctx, getOwner(ctx.db, businessId)!, kind, deps);
+  if (!alert.input.items.length) {
+    if (kind === "instant") return { status: alert.withheld ? "not_ready" : "skipped", reason: "nothing new to send" };
     // The empty templates say nothing matched, which isn't true here.
-    if (withheld) return { status: "not_ready", reason: "records matched, but none has an explanation that can be sent" };
+    if (alert.withheld) return { status: "not_ready", reason: "records matched, but none has an explanation that can be sent" };
   }
-  return sendAlert(ctx, input, deps);
+  return sendAlert(ctx, alert, deps);
 }
 
 export type DispatchResults = Map<string, SendResult["status"] | "error">;

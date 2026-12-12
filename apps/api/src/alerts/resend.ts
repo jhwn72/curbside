@@ -7,11 +7,14 @@ export type ResendResult = { outcome: "sent"; id: string | null } | { outcome: "
 
 const sameAddress = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-/** Undefined means outbox: no key or sender, offline fixture mode, or (outside production) anyone but the team's test inbox. */
+// Resend's test sender. It only delivers to the Resend account owner's own inbox.
+const TEST_SENDER = "Curbside <onboarding@resend.dev>";
+
+/** Undefined means outbox: no key, offline fixture mode, or (outside production) anyone but the team's test inbox. */
 export function resendConfig({ env }: AppContext, to: string): ResendConfig | undefined {
-  if (!env.RESEND_API_KEY || !env.EMAIL_FROM || env.CURBSIDE_FIXTURES === "1") return undefined;
+  if (!env.RESEND_API_KEY || env.CURBSIDE_FIXTURES === "1") return undefined;
   if (env.NODE_ENV !== "production" && !sameAddress(process.env.ALERTS_TEST_TO ?? "", to)) return undefined;
-  return { apiKey: env.RESEND_API_KEY, from: env.EMAIL_FROM };
+  return { apiKey: env.RESEND_API_KEY, from: env.EMAIL_FROM ?? TEST_SENDER };
 }
 
 /**
@@ -46,6 +49,7 @@ export async function sendWithResend(email: StoredEmail, { apiKey, from }: Resen
     const body = (await response.json().catch(() => null)) as { id?: unknown } | null;
     return { outcome: "sent", id: typeof body?.id === "string" ? body.id : null };
   }
+  // 409 means Resend already has this key: still being handled, or sent before with another sender address.
   // Only the status is kept: response bodies can repeat the recipient's address.
   const error = `Resend answered ${response.status}`;
   const maybeSent = response.status >= 500 || response.status === 408 || response.status === 409;
