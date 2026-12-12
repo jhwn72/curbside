@@ -81,15 +81,15 @@ function itemPicker(ctx: AppContext, input: AlertEmailInput, deps: AlertDeps) {
     // The text is stored now. `provider: null` makes this a plain read, so it needs no limit: it can't write text for other matches.
     const ready = await alertItemsFor(ctx, profile.id, { tier: kind, now: clock(deps), unalertedOnly: false, provider: null });
     const wanted = new Set(batch.map(recordKey));
-    const items = (ready?.items ?? []).filter((item) => wanted.has(recordKey(item)) && isSendable(item));
+    const items = (ready?.items ?? []).filter((item) => wanted.has(recordKey(item)));
     // Keep the list each text was written against now: the dashboard may have the same text rewritten meanwhile.
     for (const { kind, record } of items) sources[record.id] = sourcesFor(ctx.db, profile.id, kind, record);
-    return items;
+    return items.filter(isSendable);
   }
 
   /** One item that breaks a product rule is left out, so it can't block the others. */
   function isSendable(item: AlertItem): boolean {
-    const problems = findProblems({ ...input, items: [item] });
+    const problems = findProblems({ ...input, items: [item] }, { applicabilitySources: sources });
     if (problems.length) logError(`left out ${item.kind} ${item.record.id}`, new Error(problems.join("; ")));
     return !problems.length;
   }

@@ -44,7 +44,7 @@ export async function sendAlert(ctx: AppContext, alert: Alert, deps: AlertDeps =
     if (input.items.length && !items.length) return { status: "skipped", reason: "already emailed about these records" };
   }
   const fresh = { ...input, items };
-  const problems = findProblems(fresh);
+  const problems = findProblems(fresh, { applicabilitySources: alert.applicabilitySources });
   if (problems.length) return { status: "rejected", reason: problems.join("; ") };
   const rendered = await renderEmail(ctx, { ...alert, input: fresh });
 

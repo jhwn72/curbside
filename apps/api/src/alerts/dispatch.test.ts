@@ -182,15 +182,17 @@ describe("first alert", () => {
       // The text was written when the record had another first source, so the numbers no longer line up.
       saveSources(c.db, ID, "lawsuit", "a", [source("removed"), source("kept"), source("official")]);
       const text = (await write(req, c))!;
-      return { ...text, checks: [{ text: "[check one]", source_index: 0 }, { text: "[check two]", source_index: 1 }] };
+      return { ...text, checks: [{ text: "[check one]", source_index: 0 }, { text: "[check two]", source_index: 1 }, { text: "[check three]", source_index: 2 }] };
     };
     insertLawsuit(ctx.db, suit("a", { sources: [source("kept")] }));
     await dispatchFirst(ctx, deps);
     const html: string = calls[0]!.body.html;
     const one = html.slice(html.indexOf("[check one]"), html.indexOf("[check two]"));
-    const two = html.slice(html.indexOf("[check two]"));
+    const two = html.slice(html.indexOf("[check two]"), html.indexOf("[check three]"));
+    const three = html.slice(html.indexOf("[check three]"), html.indexOf("[check three]") + 400);
     expect(one).not.toContain("placeholder.invalid/kept");
     expect(two).toContain("placeholder.invalid/kept");
+    expect(three).toContain("placeholder.invalid/official");
   });
 
   it("the job sends it once, to confirmed owners only", async () => {
