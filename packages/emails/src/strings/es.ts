@@ -10,9 +10,9 @@ const BUSINESS: Record<BusinessType, { one: string; many: string }> = {
   bar: { one: "un bar", many: "bares" },
   retail: { one: "una tienda", many: "tiendas" },
   grocery_market: { one: "un supermercado o mercado", many: "supermercados o mercados" },
-  salon_nail_spa: { one: "un salón de belleza, uñas o spa", many: "salones de belleza, uñas o spa" },
+  salon_nail_spa: { one: "un salón de belleza o spa", many: "salones de belleza o spas" },
   medical_dental: { one: "un consultorio médico o dental", many: "consultorios médicos o dentales" },
-  auto_service: { one: "un negocio de servicio automotriz", many: "negocios de servicio automotriz" },
+  auto_service: { one: "un taller mecánico", many: "talleres mecánicos" },
   hotel_motel: { one: "un hotel o motel", many: "hoteles o moteles" },
   gym_studio: { one: "un gimnasio o estudio", many: "gimnasios o estudios" },
   professional_office: { one: "una oficina profesional", many: "oficinas profesionales" },
@@ -20,10 +20,10 @@ const BUSINESS: Record<BusinessType, { one: string; many: string }> = {
   other: { one: "un negocio", many: "negocios" },
 };
 
-// Each one has to read well after "problemas de" and inside a list.
+// Each one has to read well after "accesibilidad" in parentheses and inside a list.
 const ISSUE: Record<IssueCategory, string> = {
   parking: "estacionamiento",
-  path_of_travel: "pasillos",
+  path_of_travel: "áreas de paso",
   entrance_ramp: "rampas de entrada",
   door_hardware: "manijas de puertas",
   door_width_threshold: "ancho de puertas",
@@ -32,20 +32,20 @@ const ISSUE: Record<IssueCategory, string> = {
   dining_surfaces: "mesas",
   signage: "letreros",
   fitting_room: "probadores",
-  pool_spa: "acceso a albercas o spas",
+  pool_spa: "albercas o jacuzzis",
   lodging_room: "habitaciones",
-  website: "accesibilidad del sitio web",
+  website: "sitio web",
   service_animal: "animales de servicio",
   other: "otros problemas de acceso",
 };
 const issues = (cited: IssueCategory[]) => list(cited.map((i) => ISSUE[i]));
 
-const OUTCOME = { settled: "Acuerdo", dismissed: "Desestimada", judgment: "Sentencia", pending: "Pendiente" };
+const OUTCOME = { settled: "Acuerdo", dismissed: "Desestimada", judgment: "Fallo judicial", pending: "Pendiente" };
 
 // "Demandaron a ..." avoids having to match demandado/demandada to the business.
 const suitSubject = ({ count, type, city = "el Condado de Orange", issues: shared }: SuitGroup) => {
   const who = count === 1 ? BUSINESS[type].one : `${count} ${BUSINESS[type].many}`;
-  return `Demandaron a ${who} en ${city} por problemas de ${shared.length ? issues(shared) : "accesibilidad"}`;
+  return `Demandaron a ${who} en ${city} por accesibilidad${shared.length ? ` (${issues(shared)})` : ""}`;
 };
 
 export const es: Strings = {
@@ -59,28 +59,28 @@ export const es: Strings = {
 
   suitSubject,
   suitAndRuleSubject: (suits, rules) =>
-    `${suitSubject(suits)}, además de ${rules} ${rules === 1 ? "cambio" : "cambios"} de reglas`,
-  rulesSubject: (rules) => `${rules} cambios de reglas de accesibilidad para su negocio`,
+    `${suitSubject(suits)}, además de ${rules} ${rules === 1 ? "novedad" : "novedades"} sobre reglas`,
+  rulesSubject: (rules) => `${rules} novedades sobre reglas de accesibilidad para su negocio`,
   nothingSubject: "No hay novedades para su negocio",
 
   firstHeading: `Su primera alerta de ${BRAND.name}`,
   firstIntro: "Gracias por contarnos sobre su negocio. Esto es lo que encontramos que le puede importar, y qué revisar.",
   firstEmpty:
-    "Gracias por contarnos sobre su negocio. Por ahora, nada en nuestros registros se parece mucho a su caso. Seguiremos pendientes.",
+    "Gracias por contarnos sobre su negocio. Por ahora, nada en nuestros registros se parece mucho a su negocio. Seguiremos pendientes.",
   instantIntro: "Esto es nuevo en nuestros registros y coincide con lo que nos contó sobre su negocio.",
   weeklyHeading: "Su resumen semanal",
   weeklyIntro: "Estas son las novedades de esta semana para su negocio.",
   weeklyEmpty: "Esta semana no hay novedades para su negocio. Seguiremos pendientes.",
   weeklySuits: "Demandas contra negocios como el suyo",
-  weeklyRules: "Cambios de reglas",
+  weeklyRules: "Novedades sobre reglas",
 
   suitLabel: "Demanda de accesibilidad",
   suit: ({ type, city, miles, cityOnly, filed }) => {
-    const what = `por problemas de accesibilidad a ${BUSINESS[type].one} en ${city}${miles ? `, a unas ${miles} millas de usted` : ""}.`;
+    const what = `por temas de accesibilidad a ${BUSINESS[type].one} en ${city}${miles ? `, a unas ${miles} millas de usted` : ""}.`;
     return [
       filed ? `${filed.day ? "El" : "En"} ${filed.text} demandaron ${what}` : `Demandaron ${what}`,
       cityOnly && "La dirección exacta no está en la fuente.",
-      !filed && "La fuente no indica la fecha de la demanda.",
+      !filed && "La fuente no indica cuándo se presentó la demanda.",
     ].filter(Boolean).join(" ");
   },
   issuesCited: "Problemas citados",
@@ -97,8 +97,8 @@ export const es: Strings = {
   whatToCheck: "Qué revisar",
   openDashboard: "Abrir mi panel",
 
-  notLegalAdvice: `${BRAND.name} comparte información pública, no consejos legales. Para una inspección formal, busque a un Certified Access Specialist (CASp), es decir, un Especialista Certificado en Accesibilidad.`,
-  whyYouGetThis: (name) => `Recibe estos correos porque se inscribió a las alertas de ${BRAND.name}${name ? ` para ${name}` : ""}.`,
+  notLegalAdvice: `${BRAND.name} comparte información pública, no asesoría legal. Para una inspección formal, busque a un Certified Access Specialist (CASp), es decir, un Especialista Certificado en Acceso.`,
+  whyYouGetThis: (name) => `Recibe estos correos porque se inscribió para recibir alertas de ${BRAND.name}${name ? ` para ${name}` : ""}.`,
   unsubscribe: "Cancelar la suscripción",
   deleteData: "Eliminar mi perfil y mis correos",
 };
