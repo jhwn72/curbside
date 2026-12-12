@@ -5,7 +5,12 @@
   "packageManager": "pnpm@9.15.0",
   "scripts": {
     "typecheck": "pnpm -r typecheck",
-    "backfill": "pnpm --filter @curbside/api backfill"
+    "backfill": "pnpm --filter @curbside/api backfill",
+    "api": "pnpm --filter @curbside/api dev",
+    "web": "pnpm --filter @curbside/web dev",
+    "test": "pnpm -r test",
+    "seed": "pnpm --filter @curbside/api seed",
+    "record-fixtures": "pnpm --filter @curbside/api record-fixtures"
   },
   "devDependencies": {
     "@types/node": "22",
