@@ -4,6 +4,7 @@ import { BusinessProfileSchema, type BusinessProfile } from "@curbside/shared";
 import { createApp } from "../app.js";
 import type { ClaudeTransport } from "../lib/claude.js";
 import type { TavilyTransport } from "../lib/tavily.js";
+import { sessionToken } from "../onboarding/session.js";
 import { testContext, toolReply } from "../../test/helpers.js";
 import type { FoundProgram } from "./extract.js";
 import { listPrograms, refreshDue, refreshPrograms } from "./refresh.js";
@@ -240,6 +241,22 @@ describe("routes", () => {
     expect(await get("?city=tustin")).toEqual({ programs: [program] });
     expect(await get("?city=Brea")).toEqual({ programs: [] });
     expect((await app.request("/v1/programs?city=Nowhere")).status).toBe(400);
+  });
+
+  it("shows a signed-in owner the programs that fit, with notes, and nobody else", async () => {
+    const ctx = testContext();
+    const { deadline: _, ...program } = record();
+    ctx.db.prepare("INSERT INTO help_programs (id, topic, record, checked_at) VALUES (?, ?, ?, ?)").run(program.id, TUSTIN.topic, JSON.stringify(program), program.checked_at);
+    const profile = BusinessProfileSchema.parse({
+      id: "b1", business_type: "restaurant", city: "Tustin", facility: {}, online: {}, languages: [], owner_language: "en", source_quotes: {}, confidence: {},
+    });
+    ctx.db.prepare("INSERT INTO businesses (id, profile) VALUES (?, ?)").run(profile.id, JSON.stringify(profile));
+    const app = createApp(ctx, [programs]);
+    const res = await app.request("/v1/programs?relevant=1", { headers: { authorization: `Bearer ${sessionToken(ctx.env, "b1")}` } });
+    const body = (await res.json()) as { programs: { id: string; notes: string[] }[] };
+    expect(body.programs.map((p) => p.id)).toEqual([program.id]);
+    expect(body.programs[0]!.notes).toContain("Check whether you need to own the building to apply.");
+    expect((await app.request("/v1/programs?relevant=1")).status).toBe(401);
   });
 
   it("needs the admin token to refresh, and says when keys are missing", async () => {

@@ -14,19 +14,17 @@ export type Target = {
   domains: string[];
 };
 
-const IRS_OVERVIEW = "https://www.irs.gov/businesses/small-businesses-self-employed/tax-benefits-for-businesses-who-accommodate-people-with-disabilities";
 const civilCode = (section: string) =>
   `https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&sectionNum=${section}`;
 
 const FIXED: Target[] = [
   {
     topic: "Disabled Access Credit (IRS Form 8826)", jurisdiction: "federal", domains: ["irs.gov"],
-    urls: ["https://www.irs.gov/forms-pubs/about-form-8826", IRS_OVERVIEW],
+    urls: ["https://www.irs.gov/forms-pubs/about-form-8826"],
     query: "Form 8826 Disabled Access Credit eligible small business",
   },
   {
     topic: "Barrier removal tax deduction (IRC Section 190)", jurisdiction: "federal", domains: ["irs.gov"],
-    urls: [IRS_OVERVIEW],
     query: "Section 190 deduction removing architectural barriers people with disabilities business",
   },
   {

@@ -1,11 +1,14 @@
 // GET  /v1/programs?city=              help programs; with a city, only its own plus state and federal ones
+// GET  /v1/programs?relevant=1         those that fit the signed-in business, each with "Check whether ..." notes
 // POST /v1/admin/programs/refresh?city= re-read the official pages (admin); with a city, skips the other cities
-// Choosing by profile needs the owner session: call programsFor(profile, listPrograms(db)) from ./select.js there.
 import { Hono } from "hono";
 import { z } from "zod";
 import { requireAdmin, sendJson, validate } from "../lib/http.js";
 import { defineModule, type AppContext, type AppEnv } from "../modules.js";
+import { loadBusiness } from "../matching/records.js";
+import { sessionProfileId } from "../onboarding/session.js";
 import { listPrograms, ocCity, refreshDue, refreshPrograms } from "./refresh.js";
+import { programsFor } from "./select.js";
 import { HelpProgramSchema } from "./types.js";
 
 const Query = z.object({
@@ -15,12 +18,19 @@ const Query = z.object({
     .optional(),
 });
 
+const Listed = z.object({ programs: z.array(HelpProgramSchema.extend({ notes: z.array(z.string()).optional() })) });
+
 const router = new Hono<AppEnv>()
-  .get("/v1/programs", validate("query", Query), (c) =>
-    sendJson(c, z.object({ programs: z.array(HelpProgramSchema) }), {
-      programs: listPrograms(c.get("ctx").db, c.req.valid("query").city),
-    }),
-  )
+  .get("/v1/programs", validate("query", Query.extend({ relevant: z.enum(["0", "1"]).default("0") })), (c) => {
+    const { db, env } = c.get("ctx");
+    const { city, relevant } = c.req.valid("query");
+    if (relevant === "0") return sendJson(c, Listed, { programs: listPrograms(db, city) });
+    // Outside production ?business_id= works too, for testing.
+    const id = sessionProfileId(c) ?? (env.NODE_ENV === "production" ? undefined : c.req.query("business_id"));
+    const profile = id ? loadBusiness(db, id) : undefined;
+    if (!profile) return c.json({ error: "not_signed_in" }, 401);
+    return sendJson(c, Listed, { programs: programsFor(profile, listPrograms(db)).map(({ program, notes }) => ({ ...program, notes })) });
+  })
   .post("/v1/admin/programs/refresh", requireAdmin, validate("query", Query), async (c) =>
     c.json(await refreshPrograms(c.get("ctx"), c.req.valid("query"))),
   );
