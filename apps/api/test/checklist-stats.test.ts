@@ -7,7 +7,7 @@ import matchingModule from "../src/matching/routes.js";
 import { headerStats } from "../src/matching/stats.js";
 import type { TavilyTransport } from "../src/lib/tavily.js";
 import { fakeClaude, testContext, toolReply } from "./helpers.js";
-import { HOME, MILE, NOW, daysAgo, insertBusiness, insertLawsuit, lawsuit, profile } from "./matching-fixtures.js";
+import { HOME, MILE, NOW, bearer, daysAgo, insertBusiness, insertLawsuit, lawsuit, profile, sessionCookie } from "./matching-fixtures.js";
 
 describe("header stats", () => {
   it("counts from the database: window, type, radius, and leaves out what it can't stand behind", () => {
@@ -28,16 +28,32 @@ describe("header stats", () => {
 
     const s = headerStats(db, p, NOW);
     expect(s.oc_last_12_months.count).toBe(6);
-    expect(s.same_type.count).toBe(5);
+    expect(s.same_type!.count).toBe(5);
     expect(s.within_radius!.count).toBe(3);
     expect(s.window).toEqual({ since: daysAgo(365), until: "2026-12-01", days: 365 });
     expect(s.oc_last_12_months.filter).toEqual({ since: daysAgo(365) });
-    expect(s.same_type.filter).toEqual({ since: daysAgo(365), type: ["restaurant"] });
+    expect(s.same_type!.filter).toEqual({ since: daysAgo(365), type: ["restaurant"] });
     const [w, so, e, n] = s.within_radius!.filter.bbox!;
     expect(w).toBeLessThan(HOME.lng);
     expect(e).toBeGreaterThan(HOME.lng);
     expect(n - so).toBeCloseTo(10 * MILE, 3);
     expect(s.within_radius!.filter.near).toEqual({ ...HOME, miles: 5, exclude_approximate: true });
+  });
+
+  it("signed out: only the public OC total", async () => {
+    const ctx = testContext();
+    insertBusiness(ctx.db, profile());
+    insertLawsuit(ctx.db, lawsuit({ filed_date: new Date().toISOString().slice(0, 10) }));
+    const app = createApp(ctx, [matchingModule]);
+    const idOnly: Record<string, string>[] = [{}, { cookie: "curbside_business=biz-test-1" }, { "x-curbside-business": "biz-test-1" }];
+    for (const headers of idOnly) {
+      const res = await app.request("/v1/stats?business_id=biz-test-1", { headers });
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as Record<string, unknown>;
+      expect(body.oc_last_12_months).toMatchObject({ count: 1 });
+      expect(body.same_type).toBeUndefined();
+      expect(body.within_radius).toBeUndefined();
+    }
   });
 
   it("has no radius stat without coordinates", () => {
@@ -50,7 +66,7 @@ describe("header stats", () => {
     const ctx = testContext();
     insertBusiness(ctx.db, profile());
     insertLawsuit(ctx.db, lawsuit({ filed_date: new Date().toISOString().slice(0, 10) }));
-    const res = await createApp(ctx, [matchingModule]).request("/v1/stats", { headers: { cookie: "curbside_business=biz-test-1" } });
+    const res = await createApp(ctx, [matchingModule]).request("/v1/stats", { headers: sessionCookie(ctx) });
     expect(res.status).toBe(200);
     const body = (await res.json()) as { oc_last_12_months: { count: number }; within_radius: { count: number } };
     expect(body.oc_last_12_months.count).toBe(1);
@@ -89,9 +105,9 @@ describe("checklist ranking", () => {
     insertBusiness(ctx.db, profile());
     const app = createApp(ctx, [matchingModule]);
     const patch = (body: unknown) =>
-      app.request("/v1/checklist?business_id=biz-test-1", {
+      app.request("/v1/checklist", {
         method: "PATCH",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", ...bearer(ctx) },
         body: JSON.stringify(body),
       });
     expect((await patch({ item_key: "issue:nonsense", checked: true })).status).toBe(400);
@@ -106,7 +122,7 @@ describe("checklist ranking", () => {
   it("GET /v1/checklist without provider keys returns items with reference_status not_configured", async () => {
     const ctx = testContext();
     insertBusiness(ctx.db, profile());
-    const res = await createApp(ctx, [matchingModule]).request("/v1/checklist?business_id=biz-test-1");
+    const res = await createApp(ctx, [matchingModule]).request("/v1/checklist", { headers: bearer(ctx) });
     expect(res.status).toBe(200);
     const body = (await res.json()) as { items: { reference_status: string; reference?: unknown }[] };
     expect(body.items).toHaveLength(2);

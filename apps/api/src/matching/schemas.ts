@@ -44,7 +44,7 @@ const Stat = z.object({ count: z.number().int().nonnegative(), filter: MapFilter
 export const StatsResponse = z.object({
   window: z.object({ since: z.iso.date(), until: z.iso.date(), days: z.number() }),
   oc_last_12_months: Stat,
-  same_type: Stat.extend({ business_type: BusinessTypeSchema }),
+  same_type: Stat.extend({ business_type: BusinessTypeSchema }).optional(),
   within_radius: Stat.extend({ miles: z.number() }).optional(),
 });
 
